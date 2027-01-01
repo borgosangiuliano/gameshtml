@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sudoku Arcade</title>
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#fafafa;
+  text-align:center;
+}
+.ad-slot {
+  width:100%;
+  height:90px;
+  background:#f0f0f0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#game {
+  max-width:500px;
+  margin:auto;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(9,1fr);
+  gap:1px;
+  background:#000;
+}
+.cell {
+  background:#fff;
+  aspect-ratio:1;
+  font-size:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  position:relative;
+}
+.cell.fixed { background:#ddd; }
+.cell.selected { background:#cce5ff; }
+.pencil {
+  font-size:10px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  width:100%;
+  height:100%;
+}
+.controls button {
+  margin:5px;
+  padding:10px;
+}
+.hidden { display:none; }
+</style>
+</head>
+<body>
+<a href="/giochi" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<div id="ad-banner-top" class="ad-slot">Ad Banner Top</div>
+
+<div id="game">
+
+<!-- START -->
+<div id="startScreen">
+  <h1>Sudoku Arcade creato con Chatgpt</h1>
+  <p>Completa la griglia senza ripetizioni.<br>
+  Click o tastiera per inserire numeri.<br>
+  Sarà l'unico gioco che non andrà.<br>
+  Modalità pencil per annotare.</p>
+  <button onclick="startGame()">START</button>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="hidden">
+  <div>Punteggio: <span id="score">0</span> | Best: <span id="best"></span></div>
+  <div class="grid" id="grid"></div>
+  <div class="controls">
+    <button onclick="togglePencil()">✏️ Pencil</button>
+    <button onclick="clearCell()">Cancella</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameOver" class="hidden">
+  <h2>Game Over</h2>
+  <p>Punteggio: <span id="finalScore"></span></p>
+  <button onclick="startGame()">Rigioca</button>
+</div>
+
+</div>
+
+<div id="ad-banner-bottom" class="ad-slot">Ad Banner Bottom</div>
+
+<script>
+// ====== GLOBALS ======
+let grid = [];
+let solution = [];
+let selected = null;
+let pencilMode = false;
+let score = 0;
+
+// ====== UTILS ======
+function shuffle(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+// ====== GENERATE FULL GRID (BACKTRACK) ======
+function generateFullGrid(){
+  let g = Array(81).fill(0);
+
+  function isValid(g, r, c, n){
+    for(let i=0;i<9;i++){
+      if(g[r*9+i]==n || g[i*9+c]==n) return false;
+    }
+    let br = Math.floor(r/3)*3;
+    let bc = Math.floor(c/3)*3;
+    for(let i=0;i<3;i++)
+      for(let j=0;j<3;j++)
+        if(g[(br+i)*9+(bc+j)]==n) return false;
+    return true;
+  }
+
+  function fill(idx=0){
+    if(idx==81) return true;
+    let r=Math.floor(idx/9), c=idx%9;
+    let nums=shuffle([1,2,3,4,5,6,7,8,9]);
+    for(let n of nums){
+      if(isValid(g,r,c,n)){
+        g[idx]=n;
+        if(fill(idx+1)) return true;
+      }
+    }
+    g[idx]=0;
+    return false;
+  }
+
+  fill();
+  return g;
+}
+
+// ====== REMOVE NUMBERS ======
+function makePuzzle(full){
+  let puzzle = [...full];
+  let holes = 45;
+  while(holes--){
+    let i = Math.floor(Math.random()*81);
+    puzzle[i]=0;
+  }
+  return puzzle;
+}
+
+// ====== START ======
+function startGame(){
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("gameOver").classList.add("hidden");
+  document.getElementById("gameScreen").classList.remove("hidden");
+
+  let full = generateFullGrid();
+  solution = [...full];
+  grid = makePuzzle(full);
+
+  score = 0;
+  drawGrid();
+  updateScore();
+
+  document.getElementById("best").innerText =
+    localStorage.getItem("best") || 0;
+}
+
+// ====== DRAW ======
+function drawGrid(){
+  let g = document.getElementById("grid");
+  g.innerHTML="";
+
+  grid.forEach((val,i)=>{
+    let div=document.createElement("div");
+    div.className="cell";
+    if(val!==0){
+      div.textContent=val;
+      div.classList.add("fixed");
+    }
+    div.onclick=()=>selectCell(i,div);
+    g.appendChild(div);
+  });
+}
+
+// ====== SELECT ======
+function selectCell(i,el){
+  document.querySelectorAll(".cell").forEach(c=>c.classList.remove("selected"));
+  el.classList.add("selected");
+  selected=i;
+}
+
+// ====== INPUT ======
+document.addEventListener("keydown", e=>{
+  if(selected===null) return;
+  let n=parseInt(e.key);
+  if(n>=1 && n<=9){
+    placeNumber(n);
+  }
+});
+
+// ====== PLACE ======
+function placeNumber(n){
+  if(grid[selected]!==0) return;
+
+  if(solution[selected]===n){
+    grid[selected]=n;
+    score+=10;
+  } else {
+    score-=5;
+  }
+
+  updateScore();
+  drawGrid();
+  checkWin();
+}
+
+// ====== CLEAR ======
+function clearCell(){
+  if(selected===null) return;
+  grid[selected]=0;
+  drawGrid();
+}
+
+// ====== PENCIL ======
+function togglePencil(){
+  pencilMode=!pencilMode;
+}
+
+// ====== CHECK WIN ======
+function checkWin(){
+  if(grid.every(v=>v!==0)){
+    endGame();
+  }
+}
+
+// ====== END ======
+function endGame(){
+  document.getElementById("gameScreen").classList.add("hidden");
+  document.getElementById("gameOver").classList.remove("hidden");
+  document.getElementById("finalScore").innerText=score;
+
+  let best = localStorage.getItem("best") || 0;
+  if(score>best){
+    localStorage.setItem("best",score);
+  }
+}
+
+// ====== SCORE ======
+function updateScore(){
+  document.getElementById("score").innerText=score;
+}
+
+</script>
+</body>
+</html>
