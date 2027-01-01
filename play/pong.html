@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/pong');}}catch(e){}})();</script>
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="../favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>PONG — Neon Arcade</title>
+<style>
+:root{
+  --cy:#00fff5;--pk:#ff00aa;--ye:#ffee00;--bg:#030a12;
+  --gc:0 0 8px #00fff5,0 0 22px #00fff5aa,0 0 44px #00fff533;
+  --gp:0 0 8px #ff00aa,0 0 22px #ff00aaaa,0 0 44px #ff00aa33;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--cy);font-family:'Courier New',monospace;height:100%;overflow:hidden;user-select:none}
+body{display:flex;flex-direction:column;align-items:center}
+
+.ad-slot{width:100%;height:90px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;color:#aaa;font-family:sans-serif;font-size:11px;letter-spacing:1px;flex-shrink:0}
+
+#gw{flex:1;width:100%;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+
+canvas{display:block;background:var(--bg);border-left:1px solid #00fff522;border-right:1px solid #00fff522;touch-action:none}
+
+/* ── SCREENS ── */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#030a12f0;backdrop-filter:blur(6px);z-index:20;padding:14px;text-align:center;overflow-y:auto}
+.screen.h{display:none}
+
+.big{font-size:clamp(50px,15vw,100px);font-weight:900;letter-spacing:.18em;color:var(--cy);text-shadow:var(--gc);animation:fl 5s infinite;line-height:1}
+.sub{font-size:clamp(10px,3vw,14px);color:var(--pk);text-shadow:var(--gp);letter-spacing:.25em;margin:7px 0 18px;text-transform:uppercase}
+
+.row{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:5px 0}
+.mb{background:transparent;border:1px solid var(--cy);color:var(--cy);font-family:inherit;font-size:clamp(10px,2.8vw,13px);letter-spacing:.14em;padding:8px 18px;cursor:pointer;text-transform:uppercase;transition:all .12s}
+.mb:hover,.mb.on{background:var(--cy);color:var(--bg);box-shadow:var(--gc)}
+.bt{background:transparent;border:2px solid var(--cy);color:var(--cy);font-family:inherit;font-size:clamp(12px,4vw,18px);letter-spacing:.2em;padding:12px 32px;cursor:pointer;text-transform:uppercase;transition:all .12s;box-shadow:0 0 10px #00fff533;margin:4px}
+.bt:hover{background:var(--cy);color:var(--bg);box-shadow:var(--gc)}
+.bt.pk{border-color:var(--pk);color:var(--pk);box-shadow:0 0 10px #ff00aa33}
+.bt.pk:hover{background:var(--pk);color:var(--bg);box-shadow:var(--gp)}
+.bt.dm{border-color:#00fff544;color:#00fff544}
+.bt.dm:hover{background:#00fff511;box-shadow:none}
+
+.ins{font-size:clamp(10px,2.6vw,13px);color:#00fff577;line-height:2;letter-spacing:.07em;margin:10px 0}
+.dlbl{font-size:clamp(9px,2.2vw,11px);color:#00fff555;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px;margin-top:8px}
+
+/* leaderboard */
+#lbs{z-index:30}
+.lbt-title{font-size:clamp(20px,6vw,34px);color:var(--ye);text-shadow:0 0 12px #ffee00,0 0 30px #ffee0055;letter-spacing:.2em;margin-bottom:12px}
+.lbt{width:min(340px,88vw);border-collapse:collapse}
+.lbt th{color:var(--pk);font-size:clamp(9px,2.2vw,12px);letter-spacing:.13em;padding:5px 7px;border-bottom:1px solid #ff00aa44;text-transform:uppercase}
+.lbt td{font-size:clamp(10px,2.4vw,14px);padding:6px 7px;color:var(--cy);letter-spacing:.1em;border-bottom:1px solid #00fff511}
+.lbt tbody tr:nth-child(1) td{color:var(--ye);text-shadow:0 0 8px #ffee0066}
+.lbt tbody tr:nth-child(2) td{color:#ddd}
+.lbt tbody tr:nth-child(3) td{color:#cd7f32}
+
+.niw{display:flex;flex-direction:column;align-items:center;gap:9px;margin:10px 0}
+.nilbl{font-size:clamp(10px,2.4vw,12px);color:var(--ye);letter-spacing:.13em;text-transform:uppercase}
+.nis{display:flex;gap:7px}
+.nis input{width:44px;height:52px;background:transparent;border:2px solid var(--ye);color:var(--ye);font-family:inherit;font-size:22px;text-align:center;text-transform:uppercase;outline:none;box-shadow:0 0 10px #ffee0044;caret-color:transparent}
+.nis input:focus{box-shadow:0 0 20px #ffee00aa}
+
+/* game over */
+.go-big{font-size:clamp(32px,10vw,64px);color:var(--pk);text-shadow:var(--gp);letter-spacing:.16em;animation:fl 3s infinite}
+.go-win{font-size:clamp(12px,4vw,19px);color:var(--ye);letter-spacing:.2em;margin:9px 0 4px;text-transform:uppercase}
+.go-sc{font-size:clamp(24px,8vw,50px);color:var(--cy);text-shadow:var(--gc);letter-spacing:.2em;margin-bottom:14px}
+.rec{font-size:clamp(11px,3vw,15px);color:var(--ye);text-shadow:0 0 14px #ffee00cc;letter-spacing:.2em;text-transform:uppercase;animation:pu 1s infinite;margin-bottom:9px}
+
+/* touch zones — full screen split L/R, only on touch devices */
+#tz{position:absolute;inset:0;pointer-events:none;z-index:5;display:none}
+@media(pointer:coarse){#tz{display:block}}
+#tzl,#tzr{position:absolute;top:0;bottom:0;width:50%;pointer-events:auto;display:flex;align-items:center;justify-content:center;font-size:clamp(26px,8vw,42px);color:#00fff513;border:1px solid #00fff508}
+#tzl{left:0}
+#tzr{right:0}
+#tzl:active,#tzr:active{background:#00fff50a}
+
+@keyframes fl{0%,91%,95%,100%{opacity:1}92%,94%{opacity:.3}}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.4}}
+.lbt-title-g{font-size:clamp(13px,3.6vw,17px);color:var(--ye);text-shadow:0 0 10px #ffee0055;letter-spacing:.18em;margin:16px 0 6px;text-transform:uppercase}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<div id="ad-banner-top" class="ad-slot">[ AD BANNER TOP — 728×90 ]</div>
+
+<div id="gw">
+  <canvas id="c"></canvas>
+
+  <!-- touch zones (touch devices only) -->
+  <div id="tz">
+    <div id="tzl">◀</div>
+    <div id="tzr">▶</div>
+  </div>
+
+  <!-- START -->
+  <div class="screen" id="ss">
+    <div class="big">PONG</div>
+    <div class="sub">★ Neon Arcade ★</div>
+    <div class="dlbl">Difficoltà AI</div>
+    <div class="row">
+      <button class="mb"    id="d-easy"   onclick="setDiff('easy')">Easy</button>
+      <button class="mb on" id="d-medium" onclick="setDiff('medium')">Medium</button>
+      <button class="mb"    id="d-hard"   onclick="setDiff('hard')">Hard</button>
+      <button class="mb"    id="d-god"    onclick="setDiff('god')">God</button>
+    </div>
+    <div class="ins">
+      <span style="color:var(--pk)">Tu (basso)</span> ← → &nbsp;|&nbsp; <span style="color:var(--cy)">AI (alto)</span> automatico<br>
+      Primo a <span style="color:var(--ye)">10 punti</span> vince<br>
+      📱 Mobile: tocca ◀ sinistra / ▶ destra
+    </div>
+    <div class="row">
+      <button class="bt" onclick="startGame()">► GIOCA</button>
+      <button class="bt pk" onclick="openLB('start',false,null)">🏆 CLASSIFICA</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div class="screen h" id="gos">
+    <div class="go-big">GAME OVER</div>
+    <div class="go-win" id="gw2"></div>
+    <div class="go-sc"  id="gsc"></div>
+    <div class="rec h"  id="grec">★ NUOVO RECORD ★</div>
+    <div class="row">
+      <button class="bt" onclick="startGame()">► RIGIOCA</button>
+      <button class="bt pk" id="lb-go-btn">🏆 CLASSIFICA</button>
+      <button class="bt dm" onclick="goHome()">MENU</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="screen h" id="lbs">
+    <div class="lbt-title">🏆 TOP 10</div>
+    <div class="niw h" id="niw">
+      <div class="nilbl">Nuovo Record! Inserisci 3 lettere</div>
+      <div class="nis">
+        <input id="l0" maxlength="1" autocomplete="off" spellcheck="false">
+        <input id="l1" maxlength="1" autocomplete="off" spellcheck="false">
+        <input id="l2" maxlength="1" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="bt" onclick="submitName()">✓ SALVA</button>
+    </div>
+    <table class="lbt">
+      <thead><tr>
+        <th style="width:26px;text-align:center">#</th>
+        <th style="text-align:center">NOME</th>
+        <th style="text-align:right">SCORE</th>
+        <th style="text-align:center;font-size:10px">DIFF</th>
+      </tr></thead>
+      <tbody id="lbb"></tbody>
+    </table>
+    <div class="lbt-title-g">🌍 Classifica Globale</div>
+    <table class="lbt">
+      <thead><tr>
+        <th style="width:26px;text-align:center">#</th>
+        <th style="text-align:center">NOME</th>
+        <th style="text-align:right">SCORE</th>
+      </tr></thead>
+      <tbody id="lbb-global"></tbody>
+    </table>
+    <div class="row" style="margin-top:14px">
+      <button class="bt" onclick="closeLB()">◄ INDIETRO</button>
+      <button class="bt pk" onclick="clearLB()">RESET</button>
+    </div>
+  </div>
+</div>
+
+<div id="ad-banner-bottom" class="ad-slot">[ AD BANNER BOTTOM — 728×90 ]</div>
+
+<script>
+// ── CONFIG ──
+const WIN_SC = 10;
+const BASE_SPD = 5.0;
+const BALL_R = 8;
+const PAD_H  = 13;
+const DFCFG = {
+  easy:  {s:.036, e:58, r:.26},
+  medium:{s:.062, e:22, r:.54},
+  hard:  {s:.098, e:8,  r:.78},
+  god:   {s:.14,  e:1,  r:1.0}
+};
+
+// ── STATE ──
+let diff = 'medium';
+let gs = 'idle'; // idle | playing | over
+let W, H, padW;
+let p1={}, p2={}, bl={}, sc=[0,0], animId=0;
+let aiT = 0;
+const keys = {};
+const tch = {l:false, r:false};
+
+// ── CANVAS ──
+const cv = document.getElementById('c');
+const cx = cv.getContext('2d');
+
+function resize(){
+  const avW = window.innerWidth;
+  const avH = window.innerHeight - 180; // two banners
+  let ch = Math.min(avH, 700);
+  let cw = Math.min(avW, ch*0.6, 380);
+  ch = cw / 0.6;
+  if(ch > avH){ ch = avH; cw = ch * 0.6; }
+  cv.width  = Math.floor(cw);
+  cv.height = Math.floor(ch);
+  W = cv.width; H = cv.height;
+  padW = Math.floor(W * 0.36);
+  if(gs === 'playing') draw();
+}
+window.addEventListener('resize', resize);
+
+// ── INIT ──
+function initGame(){
+  padW = Math.floor(W * 0.36);
+  p1 = {x: W/2 - padW/2, y: H-22};  // player — bottom
+  p2 = {x: W/2 - padW/2, y: 9};     // AI     — top
+  sc = [0, 0];
+  aiT = W/2;
+  spawnBall(true);
+}
+
+function spawnBall(init){
+  const spd = BASE_SPD * (W/300);
+  const angle = (Math.random()*.5 + .2) * (Math.random()<.5 ? 1 : -1);
+  const dy = init ? (Math.random()<.5 ? 1 : -1) : (bl.vy < 0 ? 1 : -1);
+  bl = {x:W/2, y:H/2, vx:Math.sin(angle)*spd, vy:Math.cos(angle)*spd*dy, spd, trail:[]};
+}
+
+// ── AUDIO ──
+let actx;
+function getAC(){ if(!actx) actx = new(window.AudioContext||window.webkitAudioContext)(); return actx; }
+function beep(f,d,t,v){
+  try{
+    const a=getAC(), o=a.createOscillator(), g=a.createGain();
+    o.connect(g); g.connect(a.destination);
+    o.type = t||'square'; o.frequency.value = f;
+    g.gain.setValueAtTime(v||.14, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, a.currentTime+d);
+    o.start(); o.stop(a.currentTime+d);
+  }catch(e){}
+}
+const SFX = {
+  pad:  ()=>beep(340, .07),
+  wall: ()=>beep(200, .05, 'square', .08),
+  pt:   ()=>beep(95,  .28, 'sawtooth', .15),
+  win:  ()=>{ beep(523,.12); setTimeout(()=>beep(659,.12),140); setTimeout(()=>beep(784,.24),280); }
+};
+
+// ── AI ──
+function updateAI(){
+  const d = DFCFG[diff];
+  aiT += (bl.x - aiT) * d.r;
+  const err = (Math.random() - .5) * d.e;
+  const dest = aiT + err - padW/2;
+  p2.x += (dest - p2.x) * d.s * (W/300) * 2;
+  p2.x = clamp(p2.x, 0, W - padW);
+}
+
+// ── UPDATE ──
+function update(){
+  const spd = W * .012;
+  if(keys['ArrowLeft']  || tch.l) p1.x -= spd;
+  if(keys['ArrowRight'] || tch.r) p1.x += spd;
+  p1.x = clamp(p1.x, 0, W - padW);
+
+  updateAI();
+
+  // trail
+  bl.trail.push({x:bl.x, y:bl.y});
+  if(bl.trail.length > 9) bl.trail.shift();
+
+  bl.x += bl.vx;
+  bl.y += bl.vy;
+
+  // side walls
+  if(bl.x - BALL_R <= 0){ bl.x = BALL_R; bl.vx *= -1; SFX.wall(); }
+  if(bl.x + BALL_R >= W){ bl.x = W-BALL_R; bl.vx *= -1; SFX.wall(); }
+
+  // player paddle (bottom)
+  if(bl.vy > 0
+     && bl.y + BALL_R >= p1.y
+     && bl.y + BALL_R <= p1.y + PAD_H
+     && bl.x >= p1.x && bl.x <= p1.x + padW){
+    bl.y = p1.y - BALL_R;
+    const rel = (bl.x - (p1.x + padW/2)) / (padW/2);
+    const ang = rel * Math.PI/3;
+    bl.spd = Math.min(bl.spd * 1.055, BASE_SPD*(W/300)*2.3);
+    bl.vx = Math.sin(ang) * bl.spd;
+    bl.vy = -Math.abs(Math.cos(ang) * bl.spd);
+    SFX.pad();
+  }
+
+  // AI paddle (top)
+  if(bl.vy < 0
+     && bl.y - BALL_R <= p2.y + PAD_H
+     && bl.y - BALL_R >= p2.y
+     && bl.x >= p2.x && bl.x <= p2.x + padW){
+    bl.y = p2.y + PAD_H + BALL_R;
+    const rel = (bl.x - (p2.x + padW/2)) / (padW/2);
+    const ang = rel * Math.PI/3;
+    bl.spd = Math.min(bl.spd * 1.055, BASE_SPD*(W/300)*2.3);
+    bl.vx = Math.sin(ang) * bl.spd;
+    bl.vy = Math.abs(Math.cos(ang) * bl.spd);
+    SFX.pad();
+  }
+
+  // score: ball exits top → player scores; exits bottom → AI scores
+  if(bl.y < -BALL_R*4){ sc[0]++; SFX.pt(); if(sc[0]>=WIN_SC){ endGame(1); return; } spawnBall(false); }
+  if(bl.y > H+BALL_R*4){ sc[1]++; SFX.pt(); if(sc[1]>=WIN_SC){ endGame(2); return; } spawnBall(false); }
+}
+
+// ── DRAW ──
+function draw(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle='#030a12'; cx.fillRect(0,0,W,H);
+
+  // scanlines
+  for(let y=0; y<H; y+=4){ cx.fillStyle='rgba(0,0,0,.16)'; cx.fillRect(0,y,W,2); }
+
+  // center dashed line
+  cx.setLineDash([W*.05, W*.055]);
+  cx.strokeStyle='#00fff519'; cx.lineWidth=2;
+  cx.beginPath(); cx.moveTo(0,H/2); cx.lineTo(W,H/2); cx.stroke();
+  cx.setLineDash([]);
+
+  // scores
+  const fs = Math.floor(H*.09);
+  cx.save();
+  cx.shadowBlur=14; cx.shadowColor='#00fff5';
+  cx.fillStyle='#00fff5';
+  cx.font=`bold ${fs}px 'Courier New',monospace`;
+  cx.textAlign='center';
+  cx.fillText(sc[0], W*.5, H*.62);  // player score (bottom half)
+  cx.fillText(sc[1], W*.5, H*.44);  // AI score (top half)
+  cx.restore();
+
+  // labels
+  const ls = Math.floor(H*.033);
+  cx.font=`${ls}px 'Courier New',monospace`;
+  cx.textAlign='center';
+  cx.fillStyle='#ff00aa77'; cx.fillText('TU', W*.5, H*.67);
+  cx.fillStyle='#00fff566'; cx.fillText('AI', W*.5, H*.39);
+
+  // ball trail
+  bl.trail.forEach((t,i)=>{
+    const a = (i/bl.trail.length) * .28;
+    cx.beginPath();
+    cx.arc(t.x, t.y, BALL_R*(i/bl.trail.length)*.75, 0, Math.PI*2);
+    cx.fillStyle=`rgba(0,255,245,${a})`; cx.fill();
+  });
+
+  // ball
+  cx.save();
+  cx.shadowBlur=22; cx.shadowColor='#00fff5';
+  cx.beginPath(); cx.arc(bl.x, bl.y, BALL_R, 0, Math.PI*2);
+  cx.fillStyle='#00fff5'; cx.fill();
+  cx.restore();
+
+  // paddles
+  drawPad(p1.x, p1.y, padW, PAD_H, '#ff00aa');
+  drawPad(p2.x, p2.y, padW, PAD_H, '#00fff5');
+}
+
+function drawPad(x,y,pw,ph,col){
+  cx.save();
+  cx.shadowBlur=18; cx.shadowColor=col;
+  const g = cx.createLinearGradient(x,y,x+pw,y);
+  g.addColorStop(0, col+'77'); g.addColorStop(.5, col); g.addColorStop(1, col+'77');
+  cx.fillStyle=g;
+  const r=5;
+  cx.beginPath();
+  cx.moveTo(x+r,y); cx.lineTo(x+pw-r,y); cx.quadraticCurveTo(x+pw,y,x+pw,y+r);
+  cx.lineTo(x+pw,y+ph-r); cx.quadraticCurveTo(x+pw,y+ph,x+pw-r,y+ph);
+  cx.lineTo(x+r,y+ph); cx.quadraticCurveTo(x,y+ph,x,y+ph-r);
+  cx.lineTo(x,y+r); cx.quadraticCurveTo(x,y,x+r,y);
+  cx.closePath(); cx.fill();
+  cx.restore();
+}
+
+// ── GAME LOOP ──
+function loop(){
+  if(gs !== 'playing') return;
+  update(); draw();
+  animId = requestAnimationFrame(loop);
+}
+
+function idleLoop(){
+  if(gs === 'idle'){
+    bl.x += bl.vx * .55; bl.y += bl.vy * .55;
+    if(bl.x-BALL_R<=0 || bl.x+BALL_R>=W) bl.vx *= -1;
+    if(bl.y-BALL_R<=0 || bl.y+BALL_R>=H) bl.vy *= -1;
+    draw();
+  }
+  requestAnimationFrame(idleLoop);
+}
+
+function startGame(){
+  hideAll(); gs='playing';
+  document.getElementById('tz').style.pointerEvents='auto';
+  resize(); initGame();
+  cancelAnimationFrame(animId); loop();
+}
+
+let pongGlobalSaved=false;
+function endGame(winner){
+  gs='over'; cancelAnimationFrame(animId); SFX.win();
+  pongGlobalSaved=false;
+  document.getElementById('tz').style.pointerEvents='none';
+  const wn = winner===1 ? '★ HAI VINTO! ★' : 'L\'AI HA VINTO!';
+  document.getElementById('gw2').textContent = wn;
+  document.getElementById('gsc').textContent = `${sc[0]} : ${sc[1]}`;
+  const s = calcSc(winner);
+  const ir = isRec(s);
+  document.getElementById('grec').classList.toggle('h', !ir);
+  const gos = document.getElementById('gos'); gos.classList.remove('h');
+  document.getElementById('lb-go-btn').onclick = ()=>openLB('gameover', ir, s);
+  setTimeout(()=>{ gos.classList.add('h'); openLB('gameover', ir, s); }, 600);
+}
+
+function calcSc(w){
+  const wp = w===1 ? sc[0] : sc[1];
+  const lp = w===1 ? sc[1] : sc[0];
+  const db = {easy:1, medium:2, hard:3, god:5};
+  return wp*10 - lp*2 + (db[diff]||2)*5;
+}
+
+function goHome(){
+  hideAll(); gs='idle';
+  document.getElementById('ss').classList.remove('h');
+  document.getElementById('tz').style.pointerEvents='none';
+}
+
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+// ── INPUT ──
+document.addEventListener('keydown', e=>{
+  keys[e.key] = true;
+  if(['ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  if(e.key===' ' && gs==='idle') startGame();
+});
+document.addEventListener('keyup', e=>{ keys[e.key]=false; });
+
+document.getElementById('tzl').addEventListener('touchstart', e=>{ tch.l=true;  e.preventDefault(); }, {passive:false});
+document.getElementById('tzl').addEventListener('touchend',   e=>{ tch.l=false; e.preventDefault(); }, {passive:false});
+document.getElementById('tzl').addEventListener('touchcancel',  ()=>{ tch.l=false; });
+document.getElementById('tzr').addEventListener('touchstart', e=>{ tch.r=true;  e.preventDefault(); }, {passive:false});
+document.getElementById('tzr').addEventListener('touchend',   e=>{ tch.r=false; e.preventDefault(); }, {passive:false});
+document.getElementById('tzr').addEventListener('touchcancel',  ()=>{ tch.r=false; });
+
+// ── DIFF ──
+function setDiff(d){
+  diff = d;
+  ['easy','medium','hard','god'].forEach(x=>document.getElementById('d-'+x).classList.remove('on'));
+  document.getElementById('d-'+d).classList.add('on');
+}
+
+// ── LEADERBOARD ──
+const LK='pong_lb_v4', BK='pong_best_v4';
+let lbCtx='start', pendSc=null;
+function loadLB(){ try{ return JSON.parse(localStorage.getItem(LK))||[]; }catch{ return []; } }
+function saveLB(d){ localStorage.setItem(LK, JSON.stringify(d)); }
+function isRec(s){ const lb=loadLB(); return lb.length<10 || s>lb[lb.length-1].score; }
+
+function openLB(ctx, rec, score){
+  lbCtx=ctx; pendSc=score??null;
+  hideAll();
+  document.getElementById('lbs').classList.remove('h');
+  const niw = document.getElementById('niw');
+  if(rec && score!=null){
+    niw.classList.remove('h');
+    ['l0','l1','l2'].forEach((id,i)=>{
+      const el = document.getElementById(id); el.value='';
+      el.oninput = function(){
+        this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+        if(this.value && i<2) document.getElementById('l'+(i+1)).focus();
+      };
+      el.onkeydown = function(e){
+        if(e.key==='Enter') submitName();
+        if(e.key==='Backspace' && !this.value && i>0) document.getElementById('l'+(i-1)).focus();
+      };
+    });
+    setTimeout(()=>document.getElementById('l0').focus(), 120);
+  } else { niw.classList.add('h'); }
+  renderLB();
+  renderLBGlobal();
+}
+
+function submitName(){
+  const name = ['l0','l1','l2'].map(id=>document.getElementById(id).value||'_').join('');
+  if(name==='___') return;
+  const scoreToSave = pendSc;
+  const lb = loadLB();
+  lb.push({name:name.toUpperCase(), score:scoreToSave, mode:diff.toUpperCase(), date:Date.now()});
+  lb.sort((a,b)=>b.score-a.score);
+  if(lb.length>10) lb.length=10;
+  saveLB(lb);
+  const prev = parseInt(localStorage.getItem(BK))||0;
+  if(scoreToSave>prev) localStorage.setItem(BK, scoreToSave);
+  document.getElementById('niw').classList.add('h');
+  pendSc=null; renderLB();
+  if(window.ClassificaGlobale && !pongGlobalSaved){
+    pongGlobalSaved=true;
+    ClassificaGlobale.invia('pong', name.toUpperCase(), scoreToSave).then(()=>renderLBGlobal());
+  }
+}
+
+function renderLBGlobal(){
+  const tb=document.getElementById('lbb-global');
+  if(!tb || !window.ClassificaGlobale) return;
+  tb.innerHTML=`<tr><td colspan="3" style="text-align:center;color:#00fff533;padding:12px">Caricamento...</td></tr>`;
+  ClassificaGlobale.top('pong', 10).then(rows=>{
+    if(!rows.length){
+      tb.innerHTML=`<tr><td colspan="3" style="text-align:center;color:#00fff533;padding:16px">Nessun punteggio globale ancora</td></tr>`;
+      return;
+    }
+    tb.innerHTML='';
+    rows.forEach((e,i)=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td style="text-align:center">${i+1}</td><td style="text-align:center">${(e.player_name||'PLAYER').toUpperCase()}</td><td style="text-align:right">${e.score}</td>`;
+      tb.appendChild(tr);
+    });
+  });
+}
+
+function renderLB(){
+  const lb=loadLB(); const tb=document.getElementById('lbb'); tb.innerHTML='';
+  if(!lb.length){
+    tb.innerHTML=`<tr><td colspan="4" style="text-align:center;color:#00fff533;padding:16px">Nessun record ancora</td></tr>`;
+    return;
+  }
+  lb.forEach((e,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="text-align:center">${i+1}</td><td style="text-align:center">${e.name}</td><td style="text-align:right">${e.score}</td><td style="text-align:center;font-size:10px;color:#00fff555">${e.mode||''}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function closeLB(){ hideAll(); gs='idle'; document.getElementById('ss').classList.remove('h'); }
+function clearLB(){
+  if(confirm('Cancellare tutta la classifica?')){
+    localStorage.removeItem(LK); localStorage.removeItem(BK); renderLB();
+  }
+}
+function hideAll(){ ['ss','gos','lbs'].forEach(id=>document.getElementById(id).classList.add('h')); }
+
+// ── BOOT ──
+resize();
+initGame();
+gs='idle';
+document.getElementById('ss').classList.remove('h');
+idleLoop();
+</script>
+</body>
+</html>
