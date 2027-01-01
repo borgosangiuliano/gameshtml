@@ -339,3 +339,45 @@ window.GAMES_COMING_COUNT = GAMES.filter(function(g){ return !g.live; }).length;
     });
   }
 })();
+
+// ============================================================
+// PWA: sito installabile come app su Android e iPhone (01/01/2027)
+// Aggiunto qui, in coda, invece che in ogni singolo file .html:
+// questo script è già incluso su quasi tutte le pagine del sito,
+// stesso identico approccio già usato per hamburger e "Condividi".
+// ============================================================
+(function () {
+  function addLink(rel, href, extra) {
+    if (document.querySelector('link[rel="' + rel + '"][href="' + href + '"]')) return;
+    var l = document.createElement('link');
+    l.rel = rel;
+    l.href = href;
+    if (extra) {
+      for (var k in extra) { l.setAttribute(k, extra[k]); }
+    }
+    document.head.appendChild(l);
+  }
+  function addMeta(name, content) {
+    if (document.querySelector('meta[name="' + name + '"]')) return;
+    var m = document.createElement('meta');
+    m.name = name;
+    m.content = content;
+    document.head.appendChild(m);
+  }
+
+  addLink('manifest', '/manifest.webmanifest');
+  addLink('apple-touch-icon', '/assets/img/apple-touch-icon-180.png', { sizes: '180x180' });
+  addMeta('theme-color', '#0A0A0F');
+  addMeta('apple-mobile-web-app-capable', 'yes');
+  addMeta('apple-mobile-web-app-status-bar-style', 'black-translucent');
+  addMeta('apple-mobile-web-app-title', 'GamesHTML');
+  addMeta('mobile-web-app-capable', 'yes');
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {
+        // se fallisce il sito funziona comunque normalmente, solo senza PWA
+      });
+    });
+  }
+})();
