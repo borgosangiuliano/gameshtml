@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- Pagine principali -->
+  <url><loc>https://www.gameshtml.it/</loc><lastmod>2026-12-13</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi</loc><lastmod>2026-12-13</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://www.gameshtml.it/blog</loc><lastmod>2026-12-13</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.gameshtml.it/storia</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/lavoriamo-insieme</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/siti-web</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi-per-la-tua-attivita</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/sito-piu-gioco</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/applicazioni-personalizzate</loc><lastmod>2026-12-31</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/privacy</loc><lastmod>2026-12-08</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.gameshtml.it/cookie</loc><lastmod>2026-12-08</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://www.gameshtml.it/contatti</loc><lastmod>2026-09-20</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
+
+  <!-- Articoli blog -->
+  <url><loc>https://www.gameshtml.it/blog/ho-rifatto-i-miei-giochi-da-capo</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-claude-vs-chatgpt</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-cloudflare</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-crediti-claude</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-lancio</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-nico-cuoco</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-prompt-universale</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-sessione-autonoma</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-sudoku</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-tool-ai-giochi</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.gameshtml.it/blog/articolo-zero-a-sito</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+
+  <!-- Giochi -->
+  <url><loc>https://www.gameshtml.it/giochi/snake</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/tetris</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/solitario</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/sudoku</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/spaceinvaders</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/ningiaslash</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/breakout</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/pac-man</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/flappybird</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/2048</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/memorymatch</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/minesweeper</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/pong</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/asteroids</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/frogger</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/dinorunner</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/whack-a-mole</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/whack-a-mole-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/simonsays</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/simonsays-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/slotmachine</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/tiroalbersaglio</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/blackjack</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/bubbleshooter</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/connectfour</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/towerdefense</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/mahjongsolitaire</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/scacchi</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/impiccato</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/picchia-duro-v3</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/nicoilcuoco</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/brain-training</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/test-qi</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/number-match</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/number-match-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/sushi-counter</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/ballsort</loc><lastmod>2026-09-20</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/shikaku</loc><lastmod>2026-10-23</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/re</loc><lastmod>2026-10-23</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <url><loc>https://www.gameshtml.it/giochi/dama</loc><lastmod>2026-10-24</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/pizza-rush</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/rissa-ditalia</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/picchia-duro-2-0</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/bubble-chef</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/bubbleshooter-2</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/riviera-run</loc><lastmod>2026-12-05</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/nicoilcuoco-2</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+
+  <!-- Versioni 2.0 mancanti in sitemap, aggiunte l'8/12/2026: erano online ma mai indicizzate -->
+  <url><loc>https://www.gameshtml.it/giochi/tetris-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/solitario-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/pong-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/breakout-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/flappybird-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/scacchi-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/snake-2</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/rally-di-romagna</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/trattoria-del-nonno</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/parola-del-giorno</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/lotteria-dei-rigori</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/asso-del-cuoco</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/pac-man-2</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://www.gameshtml.it/giochi/fionda-romagna</loc><lastmod>2026-12-25</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+</urlset>

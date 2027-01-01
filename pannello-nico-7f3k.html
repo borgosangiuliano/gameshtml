@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Pannello privato — GamesHTML.it</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap');
+:root {
+  --black:#0A0A0F; --dark:#12121A; --card:#1A1A26;
+  --border:#2A2A3E; --text:#E8E8F0; --muted:#6B6B8A;
+  --accent:#00FF88; --accent2:#FF3366; --accent3:#3399FF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--black);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.wrap{max-width:960px;width:100%;}
+
+/* LOGIN */
+.login-box{max-width:380px;margin:0 auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:36px 32px;text-align:center;}
+.login-box h1{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:6px;}
+.login-box h1 span{color:var(--accent);}
+.login-box p{color:var(--muted);font-size:13px;margin-bottom:24px;}
+.login-box input{width:100%;background:var(--dark);border:1px solid var(--border);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;padding:12px 14px;border-radius:6px;outline:none;margin-bottom:14px;text-align:center;letter-spacing:.5px;}
+.login-box input:focus{border-color:var(--accent);}
+.pw-field{position:relative;margin-bottom:14px;}
+.pw-field input{margin-bottom:0;padding-right:44px;}
+.login-box .pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:auto;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:17px;padding:6px 8px;line-height:1;}
+.login-box .pw-toggle:hover{color:var(--accent);}
+.login-box button{width:100%;background:var(--accent);color:var(--black);font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;letter-spacing:.05em;text-transform:uppercase;padding:12px;border:none;border-radius:6px;cursor:pointer;transition:background .2s;}
+.login-box button:hover{background:#00cc6a;}
+.login-box button:disabled{opacity:.6;cursor:not-allowed;}
+.login-msg{margin-top:14px;font-size:13px;font-weight:600;min-height:18px;color:var(--accent2);}
+
+/* DASHBOARD */
+.dash{display:none;}
+.dash.show{display:block;}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:12px;}
+.dash-header h1{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:2px;}
+.dash-header h1 span{color:var(--accent);}
+.header-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.refresh-btn, .toggle-btn, .logout-btn{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;padding:8px 16px;border-radius:6px;cursor:pointer;transition:all .2s;}
+.refresh-btn:hover, .toggle-btn:hover{border-color:var(--accent);color:var(--accent);}
+.toggle-btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:rgba(0,255,136,.08);}
+.logout-btn:hover{border-color:var(--accent2);color:var(--accent2);}
+.owner-info{color:var(--muted);font-size:12px;margin-bottom:24px;}
+.owner-info b{color:var(--accent);}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:32px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--accent);letter-spacing:1px;}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:6px;}
+
+.section{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:24px;margin-bottom:20px;}
+.section h2{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;margin-bottom:16px;color:var(--accent3);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--border);}
+td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text);}
+td.num{text-align:right;color:var(--accent);font-weight:700;}
+.bar-wrap{display:flex;align-items:center;gap:10px;}
+.bar-track{flex:1;height:6px;background:var(--dark);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--accent);border-radius:3px;}
+.empty{color:var(--muted);text-align:center;padding:24px;font-size:13px;}
+.footnote{color:var(--muted);font-size:11px;text-align:center;margin-top:20px;}
+.hint{color:var(--muted);font-size:12px;margin-bottom:16px;}
+.owner-badge{display:inline-block;background:var(--accent);color:var(--black);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:20px;}
+.vid-mono{font-family:monospace;color:var(--text);}
+.mark-btn{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'Outfit',sans-serif;font-size:11px;font-weight:600;padding:5px 10px;border-radius:6px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.mark-btn:hover{border-color:var(--accent3);color:var(--accent3);}
+.mark-btn.unmark:hover{border-color:var(--accent2);color:var(--accent2);}
+.exclude-hint{text-align:center;color:var(--muted);font-size:12px;margin:-18px 0 24px;min-height:16px;}
+.contatti-msg-cell{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;cursor:help;}
+.badge-yes{color:var(--accent);font-weight:700;}
+.badge-no{color:var(--muted);}
+tr.row-unread td{background:rgba(0,255,136,0.04);}
+
+/* VETRINA HOME PAGE */
+.vetrina-toolbar{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap;}
+.vetrina-toolbar button{background:var(--accent);color:var(--black);font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;letter-spacing:.03em;padding:10px 18px;border:none;border-radius:6px;cursor:pointer;}
+.vetrina-toolbar button:hover{background:#00cc6a;}
+.vetrina-toolbar button:disabled{opacity:.6;cursor:not-allowed;}
+.vetrina-msg{font-size:13px;font-weight:600;color:var(--accent);}
+.vetrina-msg.err{color:var(--accent2);}
+.vetrina-game-cell{display:flex;align-items:center;gap:10px;}
+.vetrina-thumb{width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--dark);flex-shrink:0;}
+.vetrina-name{font-weight:600;}
+#vetrina-table td{vertical-align:middle;}
+#vetrina-table select{background:var(--dark);border:1px solid var(--border);color:var(--text);font-family:'Outfit',sans-serif;font-size:12px;padding:6px 8px;border-radius:6px;}
+#vetrina-table input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="login-box" id="login-box">
+    <h1>PANNELLO <span>PRIVATO</span></h1>
+    <p>Accedi con il tuo account proprietario — vedi le statistiche e questo browser viene riconosciuto automaticamente su tutto il sito.</p>
+    <form id="login-form" autocomplete="on">
+      <input type="email" id="email-input" name="email" placeholder="Email" autocomplete="username" required>
+      <div class="pw-field">
+        <input type="password" id="pw-input" name="password" placeholder="Password" autocomplete="current-password" spellcheck="false" autocapitalize="off" required>
+        <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Mostra password">👁</button>
+      </div>
+      <button type="submit" id="pw-btn">Entra →</button>
+    </form>
+    <div class="login-msg" id="pw-msg"></div>
+  </div>
+
+  <div class="dash" id="dash">
+    <div class="dash-header">
+      <h1>LE TUE <span>STATISTICHE</span></h1>
+      <div class="header-actions">
+        <button class="toggle-btn" id="visitor-mode-toggle" aria-pressed="false" title="Se ON, le tue visite su tutto il sito NON vengono registrate come tue, anche restando collegato — utile per navigare e contare come un visitatore vero.">🕵️ Naviga come visitatore: <span id="visitor-mode-state">OFF</span></button>
+        <button class="toggle-btn" id="exclude-toggle" aria-pressed="true">👤 Escludi le mie visite: <span id="exclude-state">ON</span></button>
+        <button class="refresh-btn" id="refresh-btn">↻ Aggiorna</button>
+        <button class="logout-btn" id="logout-btn">Esci</button>
+      </div>
+    </div>
+    <p class="owner-info" id="owner-info"></p>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" id="s-total">—</div><div class="stat-label">Visite totali</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-24h">—</div><div class="stat-label">Ultime 24 ore</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-7d">—</div><div class="stat-label">Ultimi 7 giorni</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-30d">—</div><div class="stat-label">Ultimi 30 giorni</div></div>
+      <div class="stat-card"><div class="stat-num" id="s-unique">—</div><div class="stat-label">Visitatori unici*</div></div>
+    </div>
+    <p class="hint" id="unique-hint" style="text-align:center;margin:-8px 0 8px;">* Non sono persone reali contate una per una: sono browser/dispositivi diversi. Lo stesso Nico, con lo stesso PC, può contare come "2-3 visitatori" se usa più browser, una finestra in incognito, o apre il sito da un link dentro WhatsApp/Instagram — ogni volta il sito non ha modo di sapere che sei sempre tu (niente cookie, niente IP salvato). Il numero è quindi una stima per eccesso, non un conteggio esatto di persone.</p>
+    <div class="exclude-hint" id="exclude-hint"></div>
+
+    <div class="section">
+      <h2>🖱️ Click sul banner pubblicitario</h2>
+      <p class="hint">Quante volte è stato cliccato il banner "Hai bisogno di un sito web o di un gioco per la tua attività?" presente su tutte le pagine (tranne Lavoriamo insieme). Confronta questi numeri con le visite qui sopra per capire quanto converte.</p>
+      <div class="stat-grid" style="margin-bottom:18px;">
+        <div class="stat-card"><div class="stat-num" id="bc-total">—</div><div class="stat-label">Click totali</div></div>
+        <div class="stat-card"><div class="stat-num" id="bc-24h">—</div><div class="stat-label">Ultime 24 ore</div></div>
+        <div class="stat-card"><div class="stat-num" id="bc-7d">—</div><div class="stat-label">Ultimi 7 giorni</div></div>
+        <div class="stat-card"><div class="stat-num" id="bc-30d">—</div><div class="stat-label">Ultimi 30 giorni</div></div>
+      </div>
+      <table id="bc-pages-table">
+        <thead><tr><th>Click dalla pagina</th><th style="text-align:right">Click</th></tr></thead>
+        <tbody id="bc-pages-body"></tbody>
+      </table>
+      <div class="empty" id="bc-pages-empty" style="display:none;">Nessun click registrato ancora.</div>
+    </div>
+
+    <div class="section">
+      <h2>📬 Richieste dal modulo (Lavoriamo insieme)</h2>
+      <p class="hint">Le richieste inviate dal modulo di contatto nella pagina Lavoriamo insieme. "Marketing" indica chi ha accettato anche di ricevere offerte/novità via email: usa quella colonna per la tua lista clienti.</p>
+      <table id="contatti-table">
+        <thead><tr><th>Data</th><th>Nome</th><th>Email</th><th>Progetto</th><th>Messaggio</th><th>Marketing</th><th></th></tr></thead>
+        <tbody id="contatti-body"></tbody>
+      </table>
+      <div class="empty" id="contatti-empty" style="display:none;">Nessuna richiesta ancora.</div>
+    </div>
+
+    <div class="section">
+      <h2>🖥️ Dispositivi che tornano spesso</h2>
+      <p class="hint">Ogni riga è un browser diverso (ID anonimo, nessun IP salvato). Il badge "TU" appare da solo sui browser dove sei loggato — per gli altri (es. il telefono, o visite fatte prima del login) puoi comunque marcarli a mano con "Segna come me".</p>
+      <table id="visitors-table">
+        <thead><tr><th>ID dispositivo</th><th>Fuso orario</th><th style="text-align:right">Visite</th><th></th></tr></thead>
+        <tbody id="visitors-body"></tbody>
+      </table>
+      <div class="empty" id="visitors-empty" style="display:none;">Nessun dato ancora.</div>
+    </div>
+
+    <div class="section">
+      <h2>📄 Pagine più visitate</h2>
+      <table id="top-pages-table">
+        <thead><tr><th>Pagina</th><th style="text-align:right">Visite</th></tr></thead>
+        <tbody id="top-pages-body"></tbody>
+      </table>
+      <div class="empty" id="top-pages-empty" style="display:none;">Nessun dato ancora — le visite arriveranno appena il sito sarà ripubblicato.</div>
+    </div>
+
+    <div class="section">
+      <h2>📅 Ultimi 14 giorni</h2>
+      <table id="days-table">
+        <thead><tr><th>Giorno</th><th style="text-align:right">Visite</th></tr></thead>
+        <tbody id="days-body"></tbody>
+      </table>
+      <div class="empty" id="days-empty" style="display:none;">Nessun dato ancora.</div>
+    </div>
+
+    <div class="section">
+      <h2>🎰 Vetrina Home Page</h2>
+      <p class="hint">Scegli quali giochi mostrare nella vetrina della home page. Fino a 3 "Fissati" restano sempre nelle prime posizioni (1ª, 2ª e 3ª); gli altri che spunti "In vetrina" ruotano a caso nelle posizioni rimanenti e cambiano ad ogni visita. Le modifiche sono subito live, senza bisogno di un nuovo deploy.</p>
+      <div class="vetrina-toolbar">
+        <button type="button" id="vetrina-save-btn">💾 Salva vetrina</button>
+        <span class="vetrina-msg" id="vetrina-msg"></span>
+      </div>
+      <table id="vetrina-table">
+        <thead><tr><th>Gioco</th><th>Genere</th><th>In vetrina</th><th>Fissato</th></tr></thead>
+        <tbody id="vetrina-body"></tbody>
+      </table>
+      <div class="empty" id="vetrina-empty" style="display:none;">Nessun gioco trovato.</div>
+    </div>
+
+    <div class="footnote">Nota: conteggio grezzo delle richieste di pagina (nessun filtro bot). Dati calcolati sulle ultime 20.000 visite registrate.</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var SUPABASE_URL = 'https://ifhidfemvxrzfpfksffg.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_rU-Mkj-uT6lV6vodECq4YA_doaxm7Fr';
+  var FUNCTION_URL = SUPABASE_URL + '/functions/v1/get-stats';
+  var SESSION_KEY = 'ghtml_owner_session';
+
+  var loginBox = document.getElementById('login-box');
+  var dash = document.getElementById('dash');
+  var emailInput = document.getElementById('email-input');
+  var pwInput = document.getElementById('pw-input');
+  var pwBtn = document.getElementById('pw-btn');
+  var pwMsg = document.getElementById('pw-msg');
+  var refreshBtn = document.getElementById('refresh-btn');
+  var logoutBtn = document.getElementById('logout-btn');
+  var loginForm = document.getElementById('login-form');
+  var pwToggle = document.getElementById('pw-toggle');
+  var excludeToggle = document.getElementById('exclude-toggle');
+  var excludeStateSpan = document.getElementById('exclude-state');
+  var visitorModeToggle = document.getElementById('visitor-mode-toggle');
+  var visitorModeStateSpan = document.getElementById('visitor-mode-state');
+  var ownerInfo = document.getElementById('owner-info');
+
+  var excludeOwner = true;
+  try {
+    var savedExclude = localStorage.getItem('ghtml_panel_exclude_owner');
+    if (savedExclude !== null) excludeOwner = savedExclude === '1';
+  } catch (e) {}
+
+  function syncExcludeToggleUI() {
+    excludeToggle.setAttribute('aria-pressed', excludeOwner ? 'true' : 'false');
+    excludeStateSpan.textContent = excludeOwner ? 'ON' : 'OFF';
+  }
+  syncExcludeToggleUI();
+
+  var pretendVisitor = false;
+  try { pretendVisitor = localStorage.getItem('ghtml_pretend_visitor') === '1'; } catch (e) {}
+
+  function syncVisitorModeToggleUI() {
+    visitorModeToggle.setAttribute('aria-pressed', pretendVisitor ? 'true' : 'false');
+    visitorModeStateSpan.textContent = pretendVisitor ? 'ON' : 'OFF';
+  }
+  syncVisitorModeToggleUI();
+
+  function readSession() {
+    try {
+      var raw = localStorage.getItem(SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function saveSession(s) {
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function clearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function signIn(email, password) {
+    return fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
+      body: JSON.stringify({ email: email, password: password })
+    }).then(function(r){ return r.json().then(function(data){ return { ok: r.ok, data: data }; }); });
+  }
+
+  function refreshSession(session) {
+    return fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
+      body: JSON.stringify({ refresh_token: session.refresh_token })
+    }).then(function(r){ return r.json().then(function(data){ return { ok: r.ok, data: data }; }); });
+  }
+
+  function sessionFromAuthResponse(data, fallbackEmail) {
+    var now = Math.floor(Date.now() / 1000);
+    return {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token,
+      expires_at: now + (data.expires_in || 3600),
+      email: (data.user && data.user.email) || fallbackEmail
+    };
+  }
+
+  // Ritorna un access_token valido (rinnovandolo se serve) oppure null se non loggati.
+  function getValidAccessToken() {
+    var session = readSession();
+    if (!session) return Promise.resolve(null);
+    var now = Math.floor(Date.now() / 1000);
+    if (session.expires_at && session.expires_at > now + 30) {
+      return Promise.resolve(session);
+    }
+    return refreshSession(session).then(function(res){
+      if (!res.ok || !res.data || !res.data.access_token) {
+        clearSession();
+        return null;
+      }
+      var updated = sessionFromAuthResponse(res.data, session.email);
+      saveSession(updated);
+      return updated;
+    }).catch(function(){ clearSession(); return null; });
+  }
+
+  function fetchStats(accessToken, extra) {
+    var body = { excludeOwner: excludeOwner };
+    if (extra) { for (var k in extra) { body[k] = extra[k]; } }
+    return fetch(FUNCTION_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + accessToken
+      },
+      body: JSON.stringify(body)
+    }).then(function(r){ return r.json().then(function(data){ return { ok: r.ok, data: data }; }); });
+  }
+
+  var currentSessionEmail = '';
+
+  function updateOwnerInfoText() {
+    if (!currentSessionEmail) return;
+    if (pretendVisitor) {
+      ownerInfo.innerHTML = 'Connesso come <b>' + currentSessionEmail + '</b> — ma "Naviga come visitatore" è ON: le tue visite su tutto il sito NON vengono registrate come tue finché non lo disattivi.';
+    } else {
+      ownerInfo.innerHTML = 'Connesso come <b>' + currentSessionEmail + '</b> — questo browser è riconosciuto automaticamente su tutto il sito.';
+    }
+  }
+
+  function showDash(session) {
+    loginBox.style.display = 'none';
+    dash.classList.add('show');
+    currentSessionEmail = session.email;
+    updateOwnerInfoText();
+    loadStats();
+    window.__ghtmlDashShown = true;
+    if (window.__ghtmlLoadVetrina) window.__ghtmlLoadVetrina();
+    if (window.__ghtmlLoadContatti) window.__ghtmlLoadContatti();
+    if (window.__ghtmlLoadBannerClicks) window.__ghtmlLoadBannerClicks();
+  }
+
+  function showLogin(msg) {
+    dash.classList.remove('show');
+    loginBox.style.display = '';
+    if (msg) pwMsg.textContent = msg;
+  }
+
+  function loadStats(extra) {
+    getValidAccessToken().then(function(session){
+      if (!session) { showLogin('⚠️ Sessione scaduta, accedi di nuovo.'); return; }
+      fetchStats(session.access_token, extra).then(function(res){
+        if (!res.ok) { showLogin('⚠️ Sessione scaduta, accedi di nuovo.'); clearSession(); return; }
+        renderStats(res.data);
+      }).catch(function(){
+        pwMsg.textContent = '';
+      });
+    });
+  }
+
+  function renderStats(data) {
+    document.getElementById('s-total').textContent = data.total;
+    document.getElementById('s-24h').textContent = data.last24h;
+    document.getElementById('s-7d').textContent = data.last7d;
+    document.getElementById('s-30d').textContent = data.last30d;
+    document.getElementById('s-unique').textContent = data.uniqueVisitors != null ? data.uniqueVisitors : '—';
+
+    var hintEl = document.getElementById('exclude-hint');
+    if (data.ownerRowCount > 0 && data.excludeOwnerApplied) {
+      hintEl.textContent = '👤 Le tue visite (' + data.ownerRowCount + ' registrate mentre eri loggato) sono escluse dai numeri qui sopra.';
+    } else if (data.ownerRowCount > 0 && !data.excludeOwnerApplied) {
+      hintEl.textContent = '👤 Stai includendo anche le tue visite (' + data.ownerRowCount + ' registrate mentre eri loggato) nei numeri qui sopra.';
+    } else {
+      hintEl.textContent = '';
+    }
+
+    var vtbody = document.getElementById('visitors-body');
+    if (!data.topVisitors || !data.topVisitors.length) {
+      document.getElementById('visitors-table').style.display = 'none';
+      document.getElementById('visitors-empty').style.display = 'block';
+    } else {
+      document.getElementById('visitors-table').style.display = '';
+      document.getElementById('visitors-empty').style.display = 'none';
+      vtbody.innerHTML = data.topVisitors.map(function(v){
+        var action;
+        if (v.isOwner && v.manuallyMarked) {
+          action = '<span class="owner-badge">TU</span> <button class="mark-btn unmark" data-vid="' + v.visitorId + '" data-action="unmark">Rimuovi</button>';
+        } else if (v.isOwner) {
+          action = '<span class="owner-badge">TU</span>';
+        } else {
+          action = '<button class="mark-btn" data-vid="' + v.visitorId + '" data-action="mark">Segna come me</button>';
+        }
+        return '<tr><td class="vid-mono">' + v.shortId + '…</td><td>' + (v.tz || '—') +
+          '</td><td class="num">' + v.count + '</td><td style="text-align:right">' + action + '</td></tr>';
+      }).join('');
+    }
+
+    var maxPage = Math.max(1, (data.topPages || []).reduce(function(m, p){ return Math.max(m, p.count); }, 0));
+    var tbody = document.getElementById('top-pages-body');
+    if (!data.topPages || !data.topPages.length) {
+      document.getElementById('top-pages-table').style.display = 'none';
+      document.getElementById('top-pages-empty').style.display = 'block';
+    } else {
+      document.getElementById('top-pages-table').style.display = '';
+      document.getElementById('top-pages-empty').style.display = 'none';
+      tbody.innerHTML = data.topPages.map(function(p){
+        var pct = Math.round((p.count / maxPage) * 100);
+        return '<tr><td><div class="bar-wrap"><span>' + (p.path || '/') + '</span></div>' +
+          '<div class="bar-track" style="margin-top:4px;"><div class="bar-fill" style="width:' + pct + '%"></div></div></td>' +
+          '<td class="num">' + p.count + '</td></tr>';
+      }).join('');
+    }
+
+    var dtbody = document.getElementById('days-body');
+    if (!data.last14Days || !data.last14Days.length) {
+      document.getElementById('days-table').style.display = 'none';
+      document.getElementById('days-empty').style.display = 'block';
+    } else {
+      document.getElementById('days-table').style.display = '';
+      document.getElementById('days-empty').style.display = 'none';
+      dtbody.innerHTML = data.last14Days.map(function(d){
+        return '<tr><td>' + d.day + '</td><td class="num">' + d.count + '</td></tr>';
+      }).join('');
+    }
+  }
+
+  function tryLogin() {
+    var email = emailInput.value.trim();
+    var pw = pwInput.value.trim();
+    if (!email || !pw) return;
+    pwBtn.disabled = true; pwBtn.textContent = 'Verifico...'; pwMsg.textContent = '';
+    signIn(email, pw).then(function(res){
+      pwBtn.disabled = false; pwBtn.textContent = 'Entra →';
+      if (!res.ok || !res.data || !res.data.access_token) {
+        pwMsg.textContent = '❌ Email o password errati';
+        return;
+      }
+      var session = sessionFromAuthResponse(res.data, email);
+      saveSession(session);
+      showDash(session);
+    }).catch(function(){
+      pwBtn.disabled = false; pwBtn.textContent = 'Entra →';
+      pwMsg.textContent = '⚠️ Errore di connessione, riprova.';
+    });
+  }
+
+  loginForm.addEventListener('submit', function(e){ e.preventDefault(); tryLogin(); });
+
+  pwToggle.addEventListener('click', function(){
+    var showing = pwInput.type === 'text';
+    pwInput.type = showing ? 'password' : 'text';
+    pwToggle.textContent = showing ? '👁' : '🙈';
+    pwToggle.setAttribute('aria-label', showing ? 'Mostra password' : 'Nascondi password');
+    pwInput.focus();
+  });
+
+  refreshBtn.addEventListener('click', function(){
+    refreshBtn.textContent = '↻ Aggiorno...';
+    loadStats();
+    setTimeout(function(){ refreshBtn.textContent = '↻ Aggiorna'; }, 500);
+  });
+
+  excludeToggle.addEventListener('click', function(){
+    excludeOwner = !excludeOwner;
+    try { localStorage.setItem('ghtml_panel_exclude_owner', excludeOwner ? '1' : '0'); } catch (e) {}
+    syncExcludeToggleUI();
+    loadStats();
+  });
+
+  visitorModeToggle.addEventListener('click', function(){
+    pretendVisitor = !pretendVisitor;
+    try { localStorage.setItem('ghtml_pretend_visitor', pretendVisitor ? '1' : '0'); } catch (e) {}
+    syncVisitorModeToggleUI();
+    updateOwnerInfoText();
+  });
+
+  logoutBtn.addEventListener('click', function(){
+    clearSession();
+    currentSessionEmail = '';
+    emailInput.value = '';
+    pwInput.value = '';
+    showLogin('');
+  });
+
+  document.getElementById('visitors-body').addEventListener('click', function(e){
+    var btn = e.target.closest('.mark-btn');
+    if (!btn) return;
+    var vid = btn.getAttribute('data-vid');
+    var action = btn.getAttribute('data-action');
+    var extra = action === 'mark' ? { markOwnerDevice: vid } : { unmarkOwnerDevice: vid };
+    btn.disabled = true;
+    loadStats(extra);
+  });
+
+  // All'apertura della pagina: se c'e' gia' una sessione valida (salvata da un
+  // login precedente, qui o su qualunque altra pagina del sito), entra subito.
+  getValidAccessToken().then(function(session){
+    if (session) { showDash(session); } else { showLogin(''); }
+  });
+
+  // Esposto per la sezione "Vetrina Home Page" qui sotto, che riusa questa stessa
+  // sessione Supabase Auth invece di autenticarsi di nuovo per conto suo.
+  window.__ghtmlAuth = { getValidAccessToken: getValidAccessToken, SUPABASE_URL: SUPABASE_URL, SUPABASE_KEY: SUPABASE_KEY };
+})();
+</script>
+<script>
+// Qui nel pannello carichiamo games-data.js SEMPRE fresco (cache-busting con l'ora attuale),
+// a differenza del resto del sito dove la cache di 4 ore va benissimo: qui invece Nico deve
+// vedere subito ogni nuovo gioco appena aggiunto, senza dover fare un refresh forzato.
+document.write('<script src="/assets/js/games-data.js?v=' + Date.now() + '"><' + '/script>');
+</script>
+<script>
+(function(){
+  var auth = window.__ghtmlAuth;
+  var REST_URL = auth.SUPABASE_URL + '/rest/v1/vetrina_giochi';
+  var tbody = document.getElementById('vetrina-body');
+  var table = document.getElementById('vetrina-table');
+  var emptyEl = document.getElementById('vetrina-empty');
+  var saveBtn = document.getElementById('vetrina-save-btn');
+  var msgEl = document.getElementById('vetrina-msg');
+
+  function games() {
+    return (window.GAMES_DATA || []).filter(function(g){ return g.live && !g.broken; });
+  }
+
+  function renderRows(configBydId) {
+    var list = games();
+    if (!list.length) {
+      table.style.display = 'none';
+      emptyEl.style.display = 'block';
+      return;
+    }
+    table.style.display = '';
+    emptyEl.style.display = 'none';
+    tbody.innerHTML = list.map(function(g){
+      var cfg = configBydId[g.id] || {};
+      var checked = cfg.selezionato ? ' checked' : '';
+      var fissato = cfg.fissato || '';
+      function opt(v, label){ return '<option value="' + v + '"' + (String(fissato) === String(v) ? ' selected' : '') + '>' + label + '</option>'; }
+      return '<tr data-id="' + g.id + '">'
+        + '<td><div class="vetrina-game-cell">'
+        + (g.img ? '<img class="vetrina-thumb" src="/' + g.img + '" alt="">' : '<span class="vetrina-thumb" style="display:flex;align-items:center;justify-content:center;font-size:18px;">' + (g.emoji || '🎮') + '</span>')
+        + '<span class="vetrina-name">' + g.name + '</span></div></td>'
+        + '<td>' + (g.genre || '—') + '</td>'
+        + '<td><input type="checkbox" class="v-sel"' + checked + '></td>'
+        + '<td><select class="v-fix">' + opt('', 'Nessuno') + opt('1', 'Fissato 1') + opt('2', 'Fissato 2') + opt('3', 'Fissato 3') + '</select></td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  // Un solo gioco per slot fissato: se ne scegli uno già usato da un altro gioco,
+  // quell'altro torna automaticamente a "Nessuno" (il vincolo vero resta lato database).
+  tbody.addEventListener('change', function(e){
+    var sel = e.target.closest('.v-fix');
+    if (!sel || !sel.value) return;
+    var thisRow = sel.closest('tr');
+    tbody.querySelectorAll('tr').forEach(function(tr){
+      if (tr === thisRow) return;
+      var otherSel = tr.querySelector('.v-fix');
+      if (otherSel.value === sel.value) otherSel.value = '';
+    });
+  });
+
+  function loadVetrina() {
+    msgEl.textContent = '';
+    msgEl.className = 'vetrina-msg';
+    auth.getValidAccessToken().then(function(session){
+      if (!session) return;
+      fetch(REST_URL + '?select=game_id,selezionato,fissato', {
+        headers: { 'apikey': auth.SUPABASE_KEY, 'Authorization': 'Bearer ' + session.access_token }
+      }).then(function(r){ return r.json(); }).then(function(rows){
+        var byId = {};
+        (rows || []).forEach(function(r){ byId[r.game_id] = r; });
+        renderRows(byId);
+      }).catch(function(){
+        msgEl.textContent = '⚠️ Errore nel caricamento della vetrina.';
+        msgEl.className = 'vetrina-msg err';
+      });
+    });
+  }
+
+  saveBtn.addEventListener('click', function(){
+    saveBtn.disabled = true;
+    msgEl.textContent = 'Salvo…';
+    msgEl.className = 'vetrina-msg';
+    auth.getValidAccessToken().then(function(session){
+      if (!session) { saveBtn.disabled = false; return; }
+      var headers = {
+        'Content-Type': 'application/json',
+        'apikey': auth.SUPABASE_KEY,
+        'Authorization': 'Bearer ' + session.access_token,
+        'Prefer': 'return=minimal'
+      };
+      var rows = [];
+      tbody.querySelectorAll('tr').forEach(function(tr){
+        var id = tr.getAttribute('data-id');
+        var selezionato = tr.querySelector('.v-sel').checked;
+        var fissatoVal = tr.querySelector('.v-fix').value;
+        var fissato = fissatoVal ? Number(fissatoVal) : null;
+        if (selezionato || fissato) {
+          rows.push({ game_id: id, selezionato: selezionato, fissato: fissato });
+        }
+      });
+      // Replace-all: più semplice di un upsert incrementale su una tabella così piccola (~50 righe).
+      fetch(REST_URL + '?game_id=not.is.null', { method: 'DELETE', headers: headers })
+        .then(function(){
+          if (!rows.length) return { ok: true };
+          return fetch(REST_URL, { method: 'POST', headers: headers, body: JSON.stringify(rows) });
+        })
+        .then(function(){
+          msgEl.textContent = '✅ Salvato! Le modifiche sono già live sulla home page.';
+          msgEl.className = 'vetrina-msg';
+        })
+        .catch(function(){
+          msgEl.textContent = '⚠️ Errore nel salvataggio.';
+          msgEl.className = 'vetrina-msg err';
+        })
+        .then(function(){ saveBtn.disabled = false; });
+    });
+  });
+
+  window.__ghtmlLoadVetrina = loadVetrina;
+  // Copre il caso opposto: se il login si risolve più veloce del caricamento di questo
+  // script (può succedere, è una corsa tra due cose asincrone), showDash() avrebbe trovato
+  // window.__ghtmlLoadVetrina ancora non definita e la vetrina sarebbe rimasta vuota per
+  // sempre, anche con i giochi caricati correttamente. Qui controlliamo se la dashboard è
+  // già visibile e in tal caso carichiamo subito.
+  if (window.__ghtmlDashShown) loadVetrina();
+})();
+</script>
+<script>
+(function(){
+  var auth = window.__ghtmlAuth;
+  var REST_URL = auth.SUPABASE_URL + '/rest/v1/contatti';
+  var tbody = document.getElementById('contatti-body');
+  var table = document.getElementById('contatti-table');
+  var emptyEl = document.getElementById('contatti-empty');
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function fmtDate(iso){
+    try {
+      var d = new Date(iso);
+      return d.toLocaleDateString('it-IT') + ' ' + d.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
+    } catch (e) { return iso; }
+  }
+
+  function render(rows){
+    if (!rows || !rows.length) {
+      table.style.display = 'none';
+      emptyEl.textContent = 'Nessuna richiesta ancora.';
+      emptyEl.style.display = 'block';
+      return;
+    }
+    table.style.display = '';
+    emptyEl.style.display = 'none';
+    tbody.innerHTML = rows.map(function(r){
+      var marketing = r.consenso_marketing ? '<span class="badge-yes">Sì</span>' : '<span class="badge-no">No</span>';
+      var statoBtn = r.letto
+        ? '<button class="mark-btn unmark" data-id="' + r.id + '" data-action="unread">Nuovo</button>'
+        : '<button class="mark-btn" data-id="' + r.id + '" data-action="read">Segna come letto</button>';
+      return '<tr' + (r.letto ? '' : ' class="row-unread"') + '>'
+        + '<td>' + fmtDate(r.created_at) + '</td>'
+        + '<td>' + esc(r.nome) + ' ' + esc(r.cognome) + '</td>'
+        + '<td><a href="mailto:' + esc(r.email) + '" style="color:var(--accent3);">' + esc(r.email) + '</a></td>'
+        + '<td>' + esc(r.tipo_progetto) + '</td>'
+        + '<td><span class="contatti-msg-cell" title="' + esc(r.messaggio) + '">' + esc(r.messaggio) + '</span></td>'
+        + '<td>' + marketing + '</td>'
+        + '<td style="text-align:right">' + statoBtn + '</td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function load(){
+    auth.getValidAccessToken().then(function(session){
+      if (!session) return;
+      fetch(REST_URL + '?select=*&order=created_at.desc', {
+        headers: { 'apikey': auth.SUPABASE_KEY, 'Authorization': 'Bearer ' + session.access_token }
+      }).then(function(r){ return r.json(); }).then(function(rows){
+        render(rows);
+      }).catch(function(){
+        table.style.display = 'none';
+        emptyEl.textContent = '⚠️ Errore nel caricamento delle richieste.';
+        emptyEl.style.display = 'block';
+      });
+    });
+  }
+
+  tbody.addEventListener('click', function(e){
+    var btn = e.target.closest('.mark-btn');
+    if (!btn) return;
+    var id = btn.getAttribute('data-id');
+    var action = btn.getAttribute('data-action');
+    btn.disabled = true;
+    auth.getValidAccessToken().then(function(session){
+      if (!session) { btn.disabled = false; return; }
+      fetch(REST_URL + '?id=eq.' + id, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': auth.SUPABASE_KEY,
+          'Authorization': 'Bearer ' + session.access_token,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({ letto: action === 'read' })
+      }).then(function(){ load(); });
+    });
+  });
+
+  window.__ghtmlLoadContatti = load;
+  if (window.__ghtmlDashShown) load();
+})();
+</script>
+<script>
+(function(){
+  var auth = window.__ghtmlAuth;
+  var REST_URL = auth.SUPABASE_URL + '/rest/v1/banner_clicks';
+  var table = document.getElementById('bc-pages-table');
+  var tbody = document.getElementById('bc-pages-body');
+  var emptyEl = document.getElementById('bc-pages-empty');
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function render(rows){
+    var now = Date.now();
+    var day = 24 * 60 * 60 * 1000;
+    var c24 = 0, c7 = 0, c30 = 0;
+    var byPath = {};
+    rows.forEach(function(r){
+      var diff = now - new Date(r.ts).getTime();
+      if (diff <= day) c24++;
+      if (diff <= 7 * day) c7++;
+      if (diff <= 30 * day) c30++;
+      var p = r.path || '/';
+      byPath[p] = (byPath[p] || 0) + 1;
+    });
+    document.getElementById('bc-total').textContent = rows.length;
+    document.getElementById('bc-24h').textContent = c24;
+    document.getElementById('bc-7d').textContent = c7;
+    document.getElementById('bc-30d').textContent = c30;
+
+    var pages = Object.keys(byPath).map(function(p){ return { path: p, count: byPath[p] }; })
+      .sort(function(a, b){ return b.count - a.count; });
+
+    if (!pages.length) {
+      table.style.display = 'none';
+      emptyEl.style.display = 'block';
+      return;
+    }
+    table.style.display = '';
+    emptyEl.style.display = 'none';
+    var maxP = Math.max(1, pages[0].count);
+    tbody.innerHTML = pages.map(function(p){
+      var pct = Math.round((p.count / maxP) * 100);
+      return '<tr><td><div class="bar-wrap"><span>' + esc(p.path) + '</span></div>'
+        + '<div class="bar-track" style="margin-top:4px;"><div class="bar-fill" style="width:' + pct + '%"></div></div></td>'
+        + '<td class="num">' + p.count + '</td></tr>';
+    }).join('');
+  }
+
+  function load(){
+    auth.getValidAccessToken().then(function(session){
+      if (!session) return;
+      fetch(REST_URL + '?select=ts,path&order=ts.desc&limit=5000', {
+        headers: { 'apikey': auth.SUPABASE_KEY, 'Authorization': 'Bearer ' + session.access_token }
+      }).then(function(r){ return r.json(); }).then(function(rows){
+        render(rows || []);
+      }).catch(function(){
+        table.style.display = 'none';
+        emptyEl.textContent = '⚠️ Errore nel caricamento dei click.';
+        emptyEl.style.display = 'block';
+      });
+    });
+  }
+
+  window.__ghtmlLoadBannerClicks = load;
+  if (window.__ghtmlDashShown) load();
+})();
+</script>
+</body>
+</html>

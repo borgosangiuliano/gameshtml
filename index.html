@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Giochi HTML5 Gratis Creati con l'AI | GamesHTML.it</title>
+<meta name="description" content="Giochi arcade gratis nel browser. Niente download, niente login. Snake, Tetris, Pac-Man e molto altro — creati da un cuoco con Claude AI.">
+<link rel="canonical" href="https://www.gameshtml.it/">
+<meta property="og:url" content="https://www.gameshtml.it/">
+<meta property="og:title" content="GamesHTML.it — Giochi Arcade Gratis">
+<meta property="og:description" content="Giochi arcade gratis nel browser. Creati con Claude AI da un cuoco di Rimini.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.gameshtml.it/assets/img/social-preview-dark.jpg">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8263041495063014" crossorigin="anonymous"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap');
+:root{--black:#0A0A0F;--dark:#12121A;--card:#1A1A26;--border:#2A2A3E;--text:#E8E8F0;--muted:#6B6B8A;--accent:#00FF88;--accent2:#FF3366;--accent3:#3399FF;--yellow:#FFD700;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;padding-top:60px;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);pointer-events:none;z-index:1000;}
+.ad-slot{width:100%;height:90px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:12px;letter-spacing:.1em;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(10,10,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{text-decoration:none;display:flex;align-items:center;}
+.nav-logo img{height:56px;width:auto;display:block;object-fit:cover;clip-path:inset(10% 4% 10% 4%);transform:scale(1.1);transform-origin:left center;}
+.nav-links{display:flex;gap:20px;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--accent);}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.social-icons{display:flex;gap:6px;align-items:center;}
+.social-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);color:var(--muted);text-decoration:none;transition:all .2s;flex-shrink:0;}
+.social-icon:hover{border-color:var(--accent);color:var(--accent);}
+.social-icon svg{width:13px;height:13px;}
+.btn-donate{background:#0070BA;color:#fff;font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;padding:6px 12px;border:none;border-radius:20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;transition:all .2s;white-space:nowrap;}
+.btn-donate:hover{background:#005ea6;}
+.nav-badge{background:var(--accent);color:var(--black);font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .25s;}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu{display:none;flex-direction:column;background:rgba(18,18,26,0.98);border-bottom:1px solid var(--border);padding:12px 0;z-index:200;position:fixed;top:60px;left:0;right:0;backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.4);max-height:calc(100vh - 60px);overflow-y:auto;}.menu-overlay{display:none;position:fixed;inset:0;z-index:199;top:60px;}.menu-overlay.show{display:block;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--muted);text-decoration:none;font-size:15px;font-weight:500;padding:12px 24px;transition:all .15s;border-left:3px solid transparent;}
+.mobile-menu a:hover{color:var(--accent);border-left-color:var(--accent);background:rgba(0,255,136,0.04);}
+.mobile-social{display:flex;gap:16px;padding:12px 24px;border-top:1px solid var(--border);margin-top:4px;align-items:center;}
+.mobile-social a{color:var(--muted);padding:0!important;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:16px;text-decoration:none;border:none!important;}
+.hamburger{display:flex!important;}.nav-links{display:none!important;}.nav-right{display:none!important;}
+
+/* HERO */
+.hero{position:relative;padding:72px 24px 56px;text-align:center;overflow:hidden;border-bottom:1px solid var(--border);}
+.hero::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,136,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,136,0.04) 1px,transparent 1px);background-size:40px 40px;animation:gridMove 20s linear infinite;}
+@keyframes gridMove{0%{background-position:0 0}100%{background-position:40px 40px}}
+.hero::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(0,255,136,0.07) 0%,transparent 70%);pointer-events:none;}
+.hero-content{position:relative;z-index:2;max-width:860px;margin:0 auto;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(0,255,136,0.08);border:1px solid rgba(0,255,136,0.2);border-radius:20px;padding:6px 16px;font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;}
+.hero-label{font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,4vw,22px);letter-spacing:1px;color:var(--muted);margin-bottom:6px;}
+.hero-big{font-family:'Bebas Neue',sans-serif;font-size:clamp(34px,8vw,68px);letter-spacing:2px;line-height:1.05;margin-bottom:32px;}
+.hero-big span{color:var(--accent);}
+.hero-layout{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;}
+.hero-photo{width:200px;height:200px;border-radius:50%;overflow:hidden;border:3px solid var(--accent);box-shadow:0 0 40px rgba(0,255,136,0.2);flex-shrink:0;}
+.hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center top;}
+.hero-text{max-width:400px;text-align:left;}
+.hero-text p{font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:14px;}
+.hero-text p strong{color:var(--text);}
+.hero-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;}
+.btn-primary{background:#00FF88;color:#0A0A0F;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:12px 28px;border:none;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;transition:all .2s;box-shadow:0 0 18px rgba(0,255,136,.25);}
+.btn-primary:hover{background:#00cc6a;transform:translateY(-2px);}
+.btn-secondary{background:transparent;color:var(--text);font-family:'Outfit',sans-serif;font-weight:500;font-size:14px;padding:11px 22px;border:1px solid var(--border);border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;transition:all .2s;}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.btn-paypal{background:#0070BA;color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;padding:11px 20px;border:none;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all .2s;}
+.btn-paypal:hover{background:#005ea6;transform:translateY(-2px);}
+@media(max-width:600px){.hero-layout{flex-direction:column;text-align:center;}.hero-text{text-align:center;}.hero-photo{width:150px;height:150px;}.hero-btns{justify-content:center;}}
+
+/* STATS */
+.stats-bar{display:flex;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--dark);}
+.stat-item{flex:1;padding:18px 8px;text-align:center;border-right:1px solid var(--border);}
+.stat-item:last-child{border-right:none;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--accent);letter-spacing:2px;line-height:1;}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px;}
+@media(max-width:480px){.stat-label{font-size:9px;}.stat-num{font-size:24px;}}
+
+/* SECTIONS */
+.section-wrap{padding:56px 24px;max-width:1200px;margin:0 auto;}
+.section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,5vw,42px);letter-spacing:2px;}
+.section-title span{color:var(--accent);}
+.section-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+.section-link{color:var(--accent);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(0,255,136,.3);padding:6px 14px;border-radius:4px;transition:all .2s;white-space:nowrap;}
+.section-link:hover{background:rgba(0,255,136,.08);}
+.section-right{display:flex;align-items:center;gap:10px;}
+.divider{border:none;border-top:1px solid var(--border);margin:0;}
+
+/* CAROUSEL */
+.carousel-outer{overflow:hidden;border-radius:8px;}
+.carousel-track{display:flex;gap:16px;transition:transform .55s cubic-bezier(.25,.1,.25,1);will-change:transform;}
+.carousel-dots{display:flex;gap:6px;justify-content:center;margin-top:14px;}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--border);cursor:pointer;transition:all .2s;border:none;padding:0;}
+.cdot.active{background:var(--accent);width:20px;border-radius:3px;}
+.cnav{display:flex;gap:6px;}
+.cnav-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s;}
+.cnav-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+/* GAME CARDS */
+.game-card{flex:0 0 calc(33.333% - 11px);background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;text-decoration:none;transition:all .2s;display:block;min-width:0;}
+.novita-grid{display:flex;flex-wrap:wrap;gap:16px;}
+.game-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,255,136,.1);}
+.card-thumb{height:110px;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;background:linear-gradient(135deg,var(--dark),var(--card));overflow:hidden;}
+.card-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.badge-live{position:absolute;bottom:8px;right:8px;background:#00FF88;color:#0A0A0F;font-size:9px;font-weight:700;padding:3px 7px;border-radius:20px;letter-spacing:.06em;}
+.click-fire{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);color:var(--yellow);font-size:10px;font-weight:700;padding:3px 7px;border-radius:20px;}
+.card-body{padding:12px;}
+.card-name{font-weight:700;font-size:14px;color:var(--text);margin-bottom:3px;}
+.card-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:8px;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;}
+.card-diff{font-size:10px;color:var(--muted);}
+.card-cta{font-size:11px;font-weight:700;color:var(--accent);}
+@media(max-width:768px){.game-card{flex:0 0 calc(50% - 8px);}}
+
+/* BLOG CARDS */
+.blog-card{flex:0 0 calc(33.333% - 11px);background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;text-decoration:none;transition:all .2s;display:block;padding:18px;min-width:0;}
+.blog-card:hover{border-color:var(--accent3);transform:translateY(-3px);box-shadow:0 8px 24px rgba(51,153,255,.1);}
+.blog-cat{display:inline-block;background:rgba(51,153,255,.1);border:1px solid rgba(51,153,255,.2);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent3);margin-bottom:10px;}
+.blog-title{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:.5px;color:var(--text);margin-bottom:7px;line-height:1.2;}
+.blog-excerpt{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:12px;}
+.blog-meta{display:flex;align-items:center;justify-content:space-between;}
+.blog-date{font-size:10px;color:var(--muted);}
+.blog-read{font-size:11px;font-weight:700;color:var(--accent3);}
+@media(max-width:768px){.blog-card{flex:0 0 calc(50% - 8px);}}
+
+/* AI SECTION */
+.ai-section{padding:64px 24px;text-align:center;background:linear-gradient(180deg,transparent,rgba(0,255,136,.03),transparent);}
+.ai-inner{max-width:640px;margin:0 auto;}
+.ai-badge{display:inline-flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(0,255,136,.1),rgba(51,153,255,.1));border:1px solid rgba(0,255,136,.3);border-radius:8px;padding:18px 28px;margin-bottom:28px;}
+.ai-badge-icon{font-size:36px;}
+.ai-badge-title{font-weight:700;font-size:15px;color:var(--accent);}
+.ai-badge-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+.ai-section h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,6vw,48px);letter-spacing:2px;margin-bottom:14px;}
+.ai-section h2 span{color:var(--accent);}
+.ai-section p{color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:20px;}
+.ai-section p strong{color:var(--text);}
+.ai-photo-wrap{margin:24px auto 28px;max-width:460px;border-radius:12px;overflow:hidden;box-shadow:0 8px 32px rgba(0,255,136,.15);border:1px solid rgba(0,255,136,.2);}
+.ai-photo-wrap img{width:100%;display:block;object-fit:cover;object-position:center 40%;max-height:340px;}
+.ai-photo-cap{font-size:11px;color:var(--muted);text-align:center;padding:8px;background:var(--card);font-style:italic;}
+
+/* SURPRISE */
+.surprise{padding:72px 24px;text-align:center;position:relative;overflow:hidden;}
+.surprise::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(0,255,136,.05) 0%,transparent 70%);pointer-events:none;}
+.surprise-inner{position:relative;z-index:2;max-width:660px;margin:0 auto;}
+.surprise-label{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;}
+.surprise-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(28px,7vw,60px);letter-spacing:2px;line-height:1;margin-bottom:18px;}
+.surprise-title span{color:var(--accent);}
+.terminal{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:18px 22px;text-align:left;max-width:500px;margin:24px auto 0;}
+.term-bar{display:flex;gap:6px;margin-bottom:12px;}
+.term-dot{width:10px;height:10px;border-radius:50%;}
+.term-line{font-family:'Courier New',monospace;font-size:12px;line-height:2;color:var(--muted);}
+.term-line .cmd{color:var(--accent);}
+.term-line .out{color:var(--text);}
+.term-cursor{display:inline-block;width:7px;height:13px;background:var(--accent);vertical-align:middle;animation:blink .8s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* MAILING */
+.mailing-section{background:linear-gradient(135deg,rgba(0,255,136,.04),rgba(51,153,255,.04));border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:48px 24px;text-align:center;}
+.mailing-inner{max-width:500px;margin:0 auto;}
+.mailing-icon{font-size:32px;margin-bottom:10px;}
+.mailing-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,5vw,34px);letter-spacing:2px;margin-bottom:8px;}
+.mailing-title span{color:var(--accent);}
+.mailing-sub{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6;}
+.mailing-form{display:flex;gap:8px;max-width:420px;margin:0 auto;flex-wrap:wrap;justify-content:center;}
+.mailing-input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;padding:11px 14px;border-radius:4px;outline:none;transition:border-color .2s;}
+.mailing-input:focus{border-color:var(--accent);}
+.mailing-input::placeholder{color:var(--muted);}
+.mailing-btn{background:#00FF88;color:#0A0A0F;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;padding:11px 22px;border:none;border-radius:4px;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
+.mailing-btn:hover{background:#00cc6a;}
+.mailing-msg{margin-top:10px;font-size:13px;min-height:18px;font-weight:600;}
+.mailing-msg.ok{color:var(--accent);}
+.mailing-msg.err{color:var(--accent2);}
+.mailing-privacy{font-size:11px;color:var(--muted);margin-top:8px;}
+.mailing-privacy a{color:var(--accent);text-decoration:none;}
+
+/* RECORD TEASER */
+.records-section{background:linear-gradient(135deg,rgba(255,215,0,.04),rgba(0,255,136,.03));}
+.records-teaser-list{display:flex;flex-direction:column;gap:8px;max-width:640px;margin:0 auto 24px;}
+.records-teaser-row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-decoration:none;color:inherit;transition:border-color .2s;}
+.records-teaser-row:hover{border-color:var(--yellow);}
+.rt-rank{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--yellow);width:20px;text-align:center;flex-shrink:0;}
+.rt-main{flex:1;min-width:0;font-size:13px;}
+.rt-player{font-weight:700;color:var(--text);}
+.rt-game{color:var(--muted);font-size:11px;}
+.rt-score{font-family:'Bebas Neue',sans-serif;font-size:19px;color:var(--accent);letter-spacing:1px;flex-shrink:0;}
+.records-teaser-empty{color:var(--muted);font-size:13px;padding:16px 0;text-align:center;}
+.records-cta{text-align:center;}
+
+/* FOOTER */
+footer{background:var(--dark);border-top:1px solid var(--border);padding:40px 24px 24px;text-align:center;}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;margin-bottom:12px;}
+.footer-logo span{color:var(--accent);}
+.footer-social{display:flex;gap:12px;justify-content:center;align-items:center;margin-bottom:16px;}
+.footer-social a{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);color:var(--muted);text-decoration:none;transition:all .2s;}
+.footer-social a:hover{border-color:var(--accent);color:var(--accent);}
+.footer-links{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
+.footer-links a{color:var(--muted);text-decoration:none;font-size:13px;transition:color .2s;}
+.footer-links a:hover{color:var(--accent);}
+.footer-donate{margin-bottom:14px;}
+.footer-donate a{color:var(--accent);text-decoration:none;font-size:13px;font-weight:600;}
+.footer-donate p{font-size:11px;color:var(--muted);margin-top:4px;}
+.footer-copy{font-size:12px;color:var(--muted);line-height:1.8;}
+.footer-copy a{color:var(--accent);text-decoration:none;}
+
+/* COOKIE */
+#cookie-banner{position:fixed;bottom:0;left:0;right:0;z-index:500;background:rgba(18,18,26,.97);border-top:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;transform:translateY(100%);transition:transform .4s;}
+#cookie-banner.show{transform:translateY(0);}
+.cookie-text{font-size:13px;color:var(--muted);line-height:1.5;flex:1;}
+.cookie-text a{color:var(--accent);text-decoration:none;}
+.cookie-btns{display:flex;gap:8px;}
+.btn-ca{background:#00FF88;color:#0A0A0F;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;padding:8px 20px;border:none;border-radius:4px;cursor:pointer;}
+.btn-cd{background:transparent;color:var(--muted);font-family:'Outfit',sans-serif;font-size:12px;padding:8px 16px;border:1px solid var(--border);border-radius:4px;cursor:pointer;}
+
+/* MOBILE MENU REDESIGN */
+.mobile-menu{display:flex;flex-direction:column;background:rgba(14,14,20,0.98);border-bottom:1px solid var(--border);padding:0 0 16px;z-index:200;position:fixed;top:60px;left:0;right:0;backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,.5);max-height:calc(100vh - 60px);overflow-y:auto;border-radius:0 0 16px 16px;opacity:0;transform:translateY(-10px);visibility:hidden;pointer-events:none;transition:opacity .22s ease,transform .22s ease;}
+.mobile-menu.open{opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto;}
+.menu-overlay{display:none;position:fixed;inset:0;z-index:199;top:60px;}
+.menu-overlay.show{display:block;}
+.mm-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.mm-head-label{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;}
+.mm-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;line-height:1;}
+.mm-close:hover{color:var(--accent);}
+.mm-links{display:flex;flex-direction:column;padding:4px 0;}
+.mobile-menu a.mm-link{color:var(--text);text-decoration:none;font-size:15px;font-weight:500;padding:11px 20px;transition:all .15s;display:flex;align-items:center;gap:12px;border-left:3px solid transparent;}
+.mobile-menu a.mm-link:hover{color:var(--accent);border-left-color:var(--accent);background:rgba(0,255,136,0.05);}
+.mm-ic{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.mm-cta-arrow{margin-left:auto;}
+.mobile-menu a.mm-link.mm-link-featured{background:linear-gradient(135deg,rgba(51,153,255,.14),rgba(0,112,186,.08));border-left-color:rgba(51,153,255,.6);color:var(--accent3);font-weight:700;}
+.mm-link-featured .mm-ic{background:rgba(51,153,255,.18);}
+.mobile-menu a.mm-coffee{display:block;text-align:center;margin:6px 20px 14px;padding:11px;border-radius:10px;background:#0070BA;color:#fff;text-decoration:none;font-weight:700;font-size:14px;}
+.mobile-menu a.mm-coffee:hover{background:#005ea6;color:#fff;}
+.mm-sub{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 20px;border-top:1px solid var(--border);font-size:12.5px;}
+.mm-sub a{color:var(--muted);text-decoration:none;}
+.mm-sub a:hover{color:var(--accent);}
+.mm-dot{color:var(--border);}
+.mm-social-label{text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:8px;}
+.mobile-social{display:flex;gap:16px;padding:10px 24px 0;margin-top:2px;align-items:center;justify-content:center;}
+.mobile-social a{color:var(--muted);padding:0!important;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;text-decoration:none;border:none!important;border-radius:50%;background:rgba(255,255,255,.04);}
+.mobile-social a:hover{color:var(--accent);background:rgba(0,255,136,.08);}
+</style>
+<link rel="stylesheet" href="assets/css/wow-effects.css">
+</head>
+<body>
+
+<canvas id="wow-canvas" class="wow-canvas" aria-hidden="true"></canvas>
+
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo"><img src="assets/img/logo.png" alt="GamesHTML.it"></a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="lavoriamo-insieme">Lavoriamo insieme</a></li>
+    <li><a href="giochi">Giochi</a></li>
+    <li><a href="classifiche">🏆 Classifiche</a></li>
+    <li><a href="blog">Blog</a></li>
+    <li><a href="storia">La Nostra Storia</a></li>
+    <li><a href="#ai">Fatto con AI</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="social-icons">
+      <a href="https://www.tiktok.com/@gameshtml.it" class="social-icon" title="TikTok" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg></a>
+      <a href="https://www.instagram.com/gameshtml.it/" class="social-icon" title="Instagram" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+      <a href="https://www.facebook.com/profile.php?id=61576437023251" class="social-icon" title="Facebook" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+    </div>
+    <a href="https://paypal.me/NicolaBarbanti" target="_blank" class="btn-donate">☕ Caffè</a>
+    <span class="nav-badge">🤖 AI</span>
+  </div>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <div class="mm-head"><span class="mm-head-label">Menu</span><button class="mm-close" id="mm-close" aria-label="Chiudi">✕</button></div>
+  <div class="mm-links">
+    <a href="/" class="mm-link"><span class="mm-ic">🏠</span>Home</a>
+    <a href="lavoriamo-insieme" class="mm-link mm-link-featured"><span class="mm-ic">💼</span>Lavoriamo insieme</a>
+    <a href="giochi" class="mm-link"><span class="mm-ic">🎮</span>Giochi</a>
+    <a href="classifiche" class="mm-link"><span class="mm-ic">🏆</span>Classifiche</a>
+    <a href="blog" class="mm-link"><span class="mm-ic">📝</span>Blog</a>
+    <a href="storia" class="mm-link"><span class="mm-ic">📖</span>La Nostra Storia</a>
+    <a href="#ai" class="mm-link"><span class="mm-ic">🤖</span>Fatto con AI</a>
+  </div>
+  <a href="https://paypal.me/NicolaBarbanti" target="_blank" class="mm-coffee">☕ Offrimi un caffè</a>
+  <div class="mm-sub">
+    <a href="contatti">Contatti</a><span class="mm-dot">·</span>
+    <a href="privacy">Privacy Policy</a><span class="mm-dot">·</span>
+    <a href="cookie">Cookie Policy</a>
+  </div>
+  <div class="mm-social-label">Seguici</div>
+  <div class="mobile-social">
+    <a href="https://www.tiktok.com/@gameshtml.it" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg></a>
+    <a href="https://www.instagram.com/gameshtml.it/" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+    <a href="https://www.facebook.com/profile.php?id=61576437023251" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+  </div>
+</div>
+<div class="menu-overlay" id="menu-overlay"></div>
+
+<div style="padding:16px 24px 0;max-width:1200px;margin:0 auto;">
+  <style>@keyframes ghtmlBannerGlow{0%,100%{box-shadow:0 0 0 0 rgba(0,255,136,.45);}50%{box-shadow:0 0 14px 4px rgba(0,255,136,.55);}}</style>
+  <a href="/lavoriamo-insieme" onclick="window.ghtmlTrackBannerClick&&window.ghtmlTrackBannerClick();" style="display:block;background:#ffffff;color:#111111;text-decoration:none;border:2px solid #111111;border-radius:10px;padding:14px 18px;text-align:center;font-family:'Outfit',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;animation:ghtmlBannerGlow 2.4s ease-in-out infinite;">
+    <div style="font-size:16px;font-weight:800;color:#111111;">Hai bisogno di un sito web o di un gioco per la tua attività?</div>
+    <div style="font-size:13px;color:#333333;margin-top:5px;">Lo costruisco io, come ho fatto qui.</div>
+    <div style="font-size:14px;font-weight:800;color:#111111;margin-top:3px;">Siti da 590€ · Giochi da 390€</div>
+    <div style="display:inline-block;margin-top:10px;font-size:13.5px;font-weight:700;color:#ffffff;background:#111111;padding:7px 18px;border-radius:999px;">Guarda servizi e prezzi →</div>
+  </a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">🎮 Giochi arcade gratis nel browser, senza download</div>
+    <div class="hero-label">Il sito di un cuoco che non sa programmare</div>
+    <h1 class="hero-big">GIOCHI HTML5 GRATIS <span class="wow-glow">CREATI CON L'AI</span></h1>
+    <div class="hero-layout">
+      <div class="hero-photo wow-tilt">
+        <img src="assets/img/foto-nicola-profilo.png" alt="Nicola Barbanti — Fondatore GamesHTML.it">
+      </div>
+      <div class="hero-text">
+        <p>Mi chiamo <strong>Nicola Barbanti</strong>, sono un cuoco con 20 anni di esperienza. Una notte del 17 marzo 2026, alle 3 di mattina, ho avuto un'idea folle: costruire un sito di giochi arcade usando solo l'intelligenza artificiale.</p>
+        <p>Oggi GamesHTML.it ha <strong><span id="stat-hero-games">60</span> versioni giocabili, tra titoli originali e nuova generazione</strong>, un blog, una mailing list — e <strong>zero righe di codice scritte a mano</strong>. Tutto creato con Claude AI.</p>
+        <div class="hero-btns">
+          <a href="giochi" class="btn-primary">▶ Gioca Subito</a>
+          <a href="storia" class="btn-secondary">La mia storia →</a>
+          <a href="https://paypal.me/NicolaBarbanti" target="_blank" class="btn-paypal">☕ Caffè</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar wow-reveal">
+  <div class="stat-item"><div class="stat-num" id="stat-cta-games">60</div><div class="stat-label">Versioni Giocabili</div></div>
+  <div class="stat-item"><div class="stat-num">0€</div><div class="stat-label">Hosting</div></div>
+  <div class="stat-item"><div class="stat-num">0</div><div class="stat-label">Righe a mano</div></div>
+  <div class="stat-item"><div class="stat-num">17/3</div><div class="stat-label">Data lancio</div></div>
+</div>
+
+<hr class="divider">
+
+<!-- NOVITÀ — per cambiare le schede mostrate qui, modifica l'elenco NOVITA_IDS più sotto nello script -->
+<div class="section-wrap">
+  <div class="section-header wow-reveal">
+    <div>
+      <h2 class="section-title">🆕 <span>NOVITÀ</span></h2>
+      <div class="section-sub">Appena aggiunti al sito</div>
+    </div>
+  </div>
+  <div class="novita-grid" id="novita-grid"></div>
+  <div style="text-align:center;margin-top:18px;font-size:13px;color:var(--muted);">Hai un'attività? Costruisco siti e giochi brandizzati. <a href="lavoriamo-insieme" style="color:var(--accent3);text-decoration:none;font-weight:600;">Scopri come →</a></div>
+</div>
+
+<hr class="divider">
+
+<!-- GIOCHI -->
+<div class="section-wrap">
+  <div class="section-header wow-reveal">
+    <div>
+      <h2 class="section-title">🎮 I PIÙ <span>GIOCATI</span></h2>
+      <div class="section-sub">I giochi più cliccati — clicca per giocare subito</div>
+    </div>
+    <div class="section-right">
+      <div class="cnav">
+        <button class="cnav-btn" id="gp">‹</button>
+        <button class="cnav-btn" id="gn">›</button>
+      </div>
+      <a href="giochi" class="section-link">Tutti i giochi →</a>
+    </div>
+  </div>
+  <div class="carousel-outer"><div class="carousel-track" id="gt"></div></div>
+  <div class="carousel-dots" id="gd"></div>
+</div>
+
+<hr class="divider">
+
+<!-- RECORD -->
+<div class="section-wrap records-section" id="record-teaser">
+  <div class="section-header wow-reveal">
+    <div>
+      <h2 class="section-title">🏆 SFIDA I <span>RECORD</span></h2>
+      <div class="section-sub">Ogni gioco ha una classifica globale in tempo reale — chi domina oggi?</div>
+    </div>
+    <a href="classifiche" class="section-link">Vedi tutte le classifiche →</a>
+  </div>
+  <div class="records-teaser-list" id="records-teaser-list">
+    <div class="records-teaser-empty">Carico gli ultimi record…</div>
+  </div>
+  <div class="records-cta">
+    <a href="classifiche" class="btn-primary">🏆 Vai alle Classifiche</a>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- AI -->
+<section class="ai-section" id="ai">
+  <div class="ai-inner wow-reveal">
+    <div class="ai-badge">
+      <span class="ai-badge-icon">🤖</span>
+      <div>
+        <div class="ai-badge-title">100% Made with Claude AI</div>
+        <div class="ai-badge-sub">by Anthropic · Ogni linea di codice generata da AI</div>
+      </div>
+    </div>
+    <h2>UN SITO <span>DIVERSO</span></h2>
+    <p>GamesHTML.it è un esperimento reale: <strong>ogni gioco, ogni pagina, ogni riga di codice</strong> è stata creata con <strong>Claude AI</strong>. Niente programmatori, niente template, niente copia-incolla.</p>
+    <p>La prova che nel 2026 non serve saper programmare per costruire qualcosa di reale. <strong>Serve solo una buona idea — e l'AI giusta.</strong></p>
+    <div class="ai-photo-wrap">
+      <img src="assets/img/foto-nicola-vino.png" alt="Nicola Barbanti — fondatore GamesHTML.it">
+      <div class="ai-photo-cap">Nicola Barbanti — cuoco di Rimini, fondatore di GamesHTML.it 🍷</div>
+    </div>
+    <a href="storia" class="btn-primary">Leggi la nostra storia →</a>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- LAVORIAMO INSIEME -->
+<section class="ai-section" id="lavoriamo">
+  <div class="ai-inner wow-reveal">
+    <div class="ai-badge" style="background:rgba(51,153,255,.08);border-color:rgba(51,153,255,.25);">
+      <span class="ai-badge-icon">💼</span>
+      <div>
+        <div class="ai-badge-title" style="color:var(--accent3);">Lavoriamo insieme</div>
+        <div class="ai-badge-sub">Siti e giochi per attività come la tua</div>
+      </div>
+    </div>
+    <h2>HAI UN'ATTIVITÀ? <span style="color:var(--accent3);">COSTRUISCO ANCHE IL TUO</span></h2>
+    <p>Con lo stesso metodo (AI, niente programmatori, niente template) costruisco siti per attività locali e giochi brandizzati su misura, come quelli che vedi su questo sito.</p>
+    <p>Prezzi a partire da <strong>390€</strong>. Nessun impegno: prima parliamo, poi decidi.</p>
+    <a href="lavoriamo-insieme" class="btn-primary" style="background:var(--accent3);box-shadow:0 0 18px rgba(51,153,255,.3);">Scopri come →</a>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- BLOG -->
+<div class="section-wrap">
+  <div class="section-header wow-reveal">
+    <div>
+      <h2 class="section-title">📝 DAL <span>BLOG</span></h2>
+      <div class="section-sub">Come costruire un sito con l'AI — errori, successi e tutto il resto</div>
+    </div>
+    <div class="section-right">
+      <div class="cnav">
+        <button class="cnav-btn" id="bp">‹</button>
+        <button class="cnav-btn" id="bn">›</button>
+      </div>
+      <a href="blog" class="section-link">Tutti gli articoli →</a>
+    </div>
+  </div>
+  <div class="carousel-outer"><div class="carousel-track" id="bt"></div></div>
+  <div class="carousel-dots" id="bd"></div>
+</div>
+
+<hr class="divider">
+
+<!-- MAILING -->
+<div class="mailing-section">
+  <div class="mailing-inner wow-reveal">
+    <div class="mailing-icon">📧</div>
+    <h2 class="mailing-title">RESTA <span>AGGIORNATO</span></h2>
+    <p class="mailing-sub">Nuovi giochi, nuovi articoli, aggiornamenti del sito.<br>Iscriviti — zero spam, promesso!</p>
+    <div class="mailing-form">
+      <input class="mailing-input" type="email" id="mail-input" placeholder="la-tua-email@esempio.it" autocomplete="email">
+      <button class="mailing-btn" id="mail-btn">Iscriviti →</button>
+    </div>
+    <div class="mailing-msg" id="mail-msg"></div>
+    <div class="mailing-privacy">Iscrivendoti accetti la nostra <a href="privacy">Privacy Policy</a>.</div>
+  </div>
+</div>
+
+<!-- SURPRISE -->
+<section class="surprise">
+  <div class="surprise-inner wow-reveal">
+    <div class="surprise-label">// Un messaggio da Claude AI</div>
+    <h2 class="surprise-title">CHI HA COSTRUITO <span class="wow-glow">QUESTO SITO?</span></h2>
+    <div class="terminal">
+      <div class="term-bar">
+        <div class="term-dot" style="background:#FF5F57"></div>
+        <div class="term-dot" style="background:#FEBC2E"></div>
+        <div class="term-dot" style="background:#28C840"></div>
+      </div>
+      <div class="term-line"><span style="opacity:.4">$</span> <span class="cmd">whoami</span></div>
+      <div class="term-line"><span class="out">→ Nicola Barbanti, cuoco di Rimini</span></div>
+      <div class="term-line"><span style="opacity:.4">$</span> <span class="cmd">cat skills.txt</span></div>
+      <div class="term-line"><span class="out">→ 20 anni in cucina. Zero anni di coding.</span></div>
+      <div class="term-line"><span style="opacity:.4">$</span> <span class="cmd">ls giochi/ | wc -l</span></div>
+      <div class="term-line"><span class="out">→ <span id="stat-term-games">60</span> giochi arcade — tutti con Claude AI</span></div>
+      <div class="term-line"><span style="opacity:.4">$</span> <span class="cmd">cat messaggio.txt</span></div>
+      <div class="term-line"><span class="out">→ "Se un cuoco può farlo, puoi farlo anche tu." 🎮</span></div>
+      <div class="term-line"><span style="opacity:.4">$</span> <span class="cmd">_</span><span class="term-cursor"></span></div>
+    </div>
+    <a href="storia" class="btn-primary" style="margin-top:24px;display:inline-block;">Scopri tutta la storia →</a>
+  </div>
+</section>
+
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">GAMES<span>HTML</span>.it</div>
+  <div class="footer-social">
+    <a href="https://www.tiktok.com/@gameshtml.it" target="_blank" title="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg></a>
+    <a href="https://www.instagram.com/gameshtml.it/" target="_blank" title="Instagram"><svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+    <a href="https://www.facebook.com/profile.php?id=61576437023251" target="_blank" title="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+    <a href="https://paypal.me/NicolaBarbanti" target="_blank" style="background:#0070BA;color:#fff;font-size:12px;font-weight:700;padding:7px 16px;border-radius:20px;text-decoration:none;border:none!important;">☕ Offrimi un caffè</a>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="giochi">Giochi</a>
+    <a href="classifiche">Classifiche</a>
+    <a href="storia">La Nostra Storia</a>
+    <a href="blog">Blog</a>
+    <a href="lavoriamo-insieme">Lavoriamo insieme</a>
+    <a href="privacy">Privacy Policy</a>
+    <a href="cookie">Cookie Policy</a>
+    <a href="contatti">Contatti</a>
+  </div>
+  <div class="footer-donate">
+    <a href="https://paypal.me/NicolaBarbanti" target="_blank">☕ Offrimi un caffè su PayPal</a>
+    <p>Se ti piace il sito, una donazione aiuta a mantenerlo gratuito per tutti 🙏</p>
+  </div>
+  <div class="footer-copy">
+    © 2026 GamesHTML.it — Tutti i giochi sono gratuiti e creati con
+    <a href="https://claude.ai" target="_blank">Claude AI</a> di Anthropic.<br>
+    Account non richiesto per giocare. Dati minimi per classifiche, newsletter e pubblicità — vedi la <a href="privacy">Privacy Policy</a>.
+  </div>
+</footer>
+
+<!-- COOKIE -->
+<div id="cookie-banner">
+  <div class="cookie-text">🍪 <strong>Utilizziamo i cookie</strong> per migliorare la tua esperienza e mostrare annunci tramite Google AdSense. Leggi la nostra <a href="privacy">Privacy Policy</a> e la <a href="cookie">Cookie Policy</a>
+    <a href="contatti">Contatti</a>.</div>
+  <div class="cookie-btns">
+    <button class="btn-ca" id="cookie-accept">✓ Accetta</button>
+    <button class="btn-cd" id="cookie-decline">Rifiuta</button>
+  </div>
+</div>
+
+<script>
+var HOME_GAMES=[
+  {id:'rissa-ditalia',img:'assets/img/thumbs/rissa-ditalia.jpg',name:"Rissa d'Italia",emoji:'🥊',diff:'Progressivo',desc:'Il gioco di punta di GamesHTML.it. Picchia duro da Milano a Rimini, 10 livelli, classifica globale.'},
+  {id:'snake',img:'assets/img/thumbs/snake.jpg',name:'Snake',emoji:'🐍',diff:'Facile',desc:'Il classico senza tempo. Mangia, cresci, sopravvivi.'},
+  {id:'tetris',img:'assets/img/thumbs/tetris.jpg',name:'Tetris',emoji:'🟦',diff:'Medio',desc:'Blocchi, righe e adrenalina pura.'},
+  {id:'solitario',img:'assets/img/thumbs/solitario.jpg',name:'Solitario',emoji:'🃏',diff:'Medio',desc:'Klondike classico — carte, strategia e pazienza.'},
+  {id:'sudoku',img:'assets/img/thumbs/sudoku.jpg',name:'Sudoku',emoji:'🔢',diff:'Vario',desc:'4 difficoltà, matita, hint. Il puzzle per eccellenza.'},
+  {id:'spaceinvaders',img:'assets/img/thumbs/spaceinvaders.jpg',name:'Space Invaders',emoji:'👾',diff:'Medio',desc:'Gli alieni scendono. Tu spara.'},
+  {id:'ningiaslash',img:'assets/img/thumbs/ningiaslash.jpg',name:'Ningia Slash',emoji:'🍉',diff:'Medio',desc:'Taglia la frutta. Attento alle bombe.'},
+  {id:'breakout',img:'assets/img/thumbs/breakout.jpg',name:'Breakout',emoji:'🧱',diff:'Facile',desc:'Paletta, pallina, mattoni. Rompi tutto.'},
+  {id:'pac-man',img:'assets/img/thumbs/pac-man.jpg',name:'Pac-Man',emoji:'🟡',diff:'Medio',desc:'Mangia tutto, evita i fantasmi. Classico eterno.'},
+  {id:'flappybird',img:'assets/img/thumbs/flappybird.jpg',name:'Flappy Bird',emoji:'🐦',diff:'Difficile',desc:'Un click alla volta. Quanto reggi?'},
+  {id:'2048',img:'assets/img/thumbs/2048.jpg',name:'2048',emoji:'🔲',diff:'Medio',desc:'Unisci i numeri, raggiungi 2048.'},
+  {id:'memorymatch',img:'assets/img/thumbs/memorymatch.jpg',name:'Memory Match',emoji:'🎴',diff:'Facile',desc:'Trova le coppie. Allena la memoria.'},
+  {id:'minesweeper',img:'assets/img/thumbs/minesweeper.jpg',name:'Minesweeper',emoji:'💣',diff:'Vario',desc:'Logica pura. Un click sbagliato e boom.'},
+  {id:'pong',img:'assets/img/thumbs/pong.jpg',name:'Pong',emoji:'🏓',diff:'Facile',desc:'Il primo videogioco della storia. Ancora epico.'},
+  {id:'asteroids',img:'assets/img/thumbs/asteroids.jpg',name:'Asteroids',emoji:'☄️',diff:'Medio',desc:'Rocce nello spazio. Ruota e spara.'},
+  {id:'frogger',img:'assets/img/thumbs/frogger.jpg',name:'Frogger',emoji:'🐸',diff:'Medio',desc:'Attraversa la strada. Evita tutto.'},
+  {id:'dinorunner',img:'assets/img/thumbs/dinorunner.jpg',name:'Dino Runner',emoji:'🦕',diff:'Facile',desc:'Il dinosauro che conosci. Salta e sopravvivi.'},
+  {id:'whack-a-mole',img:'assets/img/thumbs/whack-a-mole.jpg',name:'Whack-a-Mole',emoji:'🔨',diff:'Facile',desc:'Colpisci le talpe. Più veloce che puoi.'},
+  {id:'bubbleshooter',img:'assets/img/thumbs/bubbleshooter.jpg',name:'Bubble Shooter',emoji:'🫧',diff:'Medio',desc:'Mira, spara, abbina. Crea gruppi di almeno 3.'},
+  {id:'connectfour',img:'assets/img/thumbs/connectfour.jpg',name:'Connect Four',emoji:'🔵',diff:'Medio',desc:"4 in fila. Batti l'AI o il tuo avversario."},
+  {id:'towerdefense',img:'assets/img/thumbs/towerdefense.jpg',name:'Tower Defense',emoji:'🏰',diff:'Alto',desc:'Costruisci le torri. Ferma le ondate.'},
+  {id:'mahjongsolitaire',img:'assets/img/thumbs/mahjongsolitaire.jpg',name:'Mahjong Solitaire',emoji:'🀄',diff:'Medio',desc:'Tessere eleganti, puzzle antico.'},
+  {id:'blackjack',img:'assets/img/thumbs/blackjack.jpg',name:'Blackjack',emoji:'🃏',diff:'Medio',desc:'Carte contro banco. Arriva a 21 senza sforare.'},
+  {id:'nicoilcuoco',img:'assets/img/thumbs/nicoilcuoco.jpg',name:'Nico il Cuoco',emoji:'👨‍🍳',diff:'Progressivo',desc:'30 livelli, zone segrete, boss. Il platform più epico!'},
+  {id:'brain-training',img:'assets/img/thumbs/brain-training.jpg',name:'Brain-Training',emoji:'🧠',diff:'Progressivo',desc:'Allena memoria, riflessi e logica in 10 sfide!'},
+  {id:'test-qi',img:'assets/img/thumbs/test-qi.jpg',name:'Test del QI',emoji:'🎯',diff:'Progressivo',desc:'Scopri il tuo QI in 20 domande!'},
+];
+
+var ARTICLES=[
+  {url:'blog/articolo-lancio',cat:'Lancio',title:'GamesHTML.it è Online',excerpt:'Da un\'idea alle 3 di notte a un sito live in 24 ore.',date:'Mar 2026',read:'4 min'},
+  {url:'blog/articolo-zero-a-sito',cat:'Tutorial',title:'Da Zero a Sito in 24 Ore con Claude AI',excerpt:'Non sai programmare? Non importa. Ecco come ho fatto tutto.',date:'Feb 2026',read:'10 min'},
+  {url:'blog/articolo-prompt-universale',cat:'Guida',title:'Il Prompt Universale per Creare Giochi',excerpt:'La formula che uso per generare giochi HTML funzionanti.',date:'Feb 2026',read:'7 min'},
+  {url:'blog/articolo-sudoku',cat:'Dev',title:'Come Abbiamo Costruito il Sudoku',excerpt:'Generazione puzzle, validazione, 4 difficoltà.',date:'Feb 2026',read:'6 min'},
+  {url:'blog/articolo-claude-vs-chatgpt',cat:'AI',title:'Claude vs ChatGPT per Creare Giochi HTML',excerpt:'Ho testato entrambi. Ecco chi vince.',date:'Feb 2026',read:'8 min'},
+  {url:'blog/articolo-cloudflare',cat:'News',title:'Hosting Gratis con Cloudflare Pages',excerpt:'Come ho collegato gameshtml.it a Cloudflare — gratis.',date:'Feb 2026',read:'5 min'},
+  {url:'blog/articolo-nico-cuoco',cat:'Dev',title:'Ho Creato un Platform Game con 1 Prompt',excerpt:'30 livelli, zone segrete, boss. La storia di Nico il Cuoco.',date:'Mar 2026',read:'7 min'},
+  {url:'blog/articolo-crediti-claude',cat:'Dietro le Quinte',title:'Ho Finito i Crediti Claude in 3 Giorni',excerpt:'La storia vera di come ho esaurito il piano mensile costruendo GamesHTML.it.',date:'Mar 2026',read:'6 min'},
+  {url:'blog/articolo-tool-ai-giochi',cat:'AI',title:'Ho Testato 3 Tool AI per Creare Giochi',excerpt:'Rosebud, GDevelop, Jabali vs il mio prompt. Chi vince?',date:'Mar 2026',read:'5 min'},
+];
+
+// SHUFFLE helper
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j=Math.floor(Math.random()*(i+1));
+    var t=a[i];a[i]=a[j];a[j]=t;
+  }
+  return a;
+}
+
+// CLICK TRACKING
+var CK='gh_clicks';
+function getClicks(){try{return JSON.parse(localStorage.getItem(CK))||{};}catch(e){return{};}}
+function recordClick(id){
+  var c=getClicks();c[id]=(c[id]||0)+1;
+  localStorage.setItem(CK,JSON.stringify(c));
+  // Ping globale (fire & forget)
+  try{new Image().src='https://script.google.com/macros/s/AKfycbyzJXSY7t1Kq7bwRs9WLs6uYfhGrV4IZhSJF0-iW7-jUcxVSO2bmS6Cdv2NcCCFxqAs/exec?action=click&game='+id;}catch(e){}
+}
+function getTopGames(){
+  return shuffle(HOME_GAMES).slice(0,10);
+}
+
+// NOVITÀ IN HOMEPAGE — per aggiungere/togliere una scheda basta modificare questa lista di id.
+var NOVITA_IDS = ['pac-man-2','asso-del-cuoco','lotteria-dei-rigori','parola-del-giorno','trattoria-del-nonno','rally-di-romagna','bubble-chef','nicoilcuoco-2'];
+
+function renderNovita(){
+  var el = document.getElementById('novita-grid');
+  if(!el) return;
+  var data = window.GAMES_DATA || [];
+  var list = NOVITA_IDS.map(function(id){
+    for(var i=0;i<data.length;i++){ if(data[i].id===id) return data[i]; }
+    return null;
+  }).filter(function(g){ return g; });
+  el.innerHTML = list.map(renderGame).join('');
+}
+
+// VETRINA HOME PAGE — sorgente configurabile dal pannello admin (/pannello-nico-7f3k).
+// Fino a 3 giochi "fissati" restano sempre nelle prime posizioni (1ª, 2ª, 3ª);
+// gli altri giochi marcati "in vetrina" ruotano a caso nelle posizioni rimanenti,
+// fino a un totale di VETRINA_TOTAL_SLOTS. Se la configurazione è vuota o il
+// caricamento fallisce, si torna al comportamento originale (getTopGames()).
+var VETRINA_TOTAL_SLOTS = 10;
+
+function buildShowcaseFromConfig(rows){
+  if(!rows || !rows.length) return null;
+  var data = window.GAMES_DATA || [];
+  function findGame(id){
+    for(var i=0;i<data.length;i++){ if(data[i].id===id) return data[i]; }
+    for(var i=0;i<HOME_GAMES.length;i++){ if(HOME_GAMES[i].id===id) return HOME_GAMES[i]; }
+    return null;
+  }
+  var fixedSlots=[null,null,null];
+  var pool=[];
+  rows.forEach(function(r){
+    var g=findGame(r.game_id);
+    if(!g) return;
+    if(r.fissato===1||r.fissato===2||r.fissato===3){
+      fixedSlots[r.fissato-1]=g;
+    } else if(r.selezionato){
+      pool.push(g);
+    }
+  });
+  var fixed=fixedSlots.filter(function(g){ return g; });
+  var fixedIds=fixed.map(function(g){ return g.id; });
+  pool=pool.filter(function(g){ return fixedIds.indexOf(g.id)===-1; });
+  var remaining=Math.max(0, VETRINA_TOTAL_SLOTS - fixed.length);
+  var randomPart=shuffle(pool).slice(0, remaining);
+  return fixed.concat(randomPart);
+}
+
+function loadShowcase(){
+  if(!window.ClassificaGlobale || !window.ClassificaGlobale.vetrina){
+    return Promise.resolve(getTopGames());
+  }
+  return window.ClassificaGlobale.vetrina().then(function(rows){
+    var built=buildShowcaseFromConfig(rows);
+    return (built && built.length) ? built : getTopGames();
+  }).catch(function(){ return getTopGames(); });
+}
+
+// CAROUSEL
+function makeCarousel(trackId,dotsId,prevId,nextId,items,renderFn){
+  var track=document.getElementById(trackId);
+  var dotsEl=document.getElementById(dotsId);
+  var prevBtn=document.getElementById(prevId);
+  var nextBtn=document.getElementById(nextId);
+  var cur=0,timer=null;
+
+  function perView(){return window.innerWidth<=600?2:3;}
+  function total(){return Math.ceil(items.length/perView());}
+
+  function buildDots(){
+    dotsEl.innerHTML='';
+    for(var i=0;i<total();i++){
+      var d=document.createElement('button');
+      d.className='cdot'+(i===0?' active':'');
+      d.dataset.i=i;
+      (function(idx){d.onclick=function(){go(idx,true);};})(i);
+      dotsEl.appendChild(d);
+    }
+  }
+
+  function go(idx,user){
+    cur=((idx%total())+total())%total();
+    var cards=track.children;
+    if(!cards.length)return;
+    var w=cards[0].offsetWidth+16;
+    track.style.transition='transform .55s cubic-bezier(.25,.1,.25,1)';
+    track.style.transform='translateX(-'+(cur*perView()*w)+'px)';
+    document.querySelectorAll('#'+dotsId+' .cdot').forEach(function(d,i){d.classList.toggle('active',i===cur);});
+    if(user)resetTimer();
+  }
+
+  function resetTimer(){
+    clearInterval(timer);
+    timer=setInterval(function(){go(cur+1,false);},3000);
+  }
+
+  track.innerHTML=items.map(renderFn).join('');
+  buildDots();
+  go(0,false);
+  resetTimer();
+
+  prevBtn.onclick=function(){go(cur-1,true);};
+  nextBtn.onclick=function(){go(cur+1,true);};
+
+  var sx=0;
+  track.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+  track.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(cur+(dx<0?1:-1),true);},{passive:true});
+
+  window.addEventListener('resize',function(){
+    track.style.transition='none';
+    buildDots();
+    go(cur,false);
+  });
+}
+
+function renderGame(g){
+  var clicks=getClicks()[g.id]||0;
+  return '<a href="giochi/'+g.id+'" class="game-card wow-tilt" onclick="recordClick(\''+g.id+'\')">'
+    +'<div class="card-thumb">'+(g.img?'<img src="'+g.img+'" alt="'+g.name+'" loading="lazy">':g.emoji)
+    +(clicks>0?'<div class="click-fire">🔥 '+clicks+'</div>':'')
+    +'<span class="badge-live">GIOCA ORA</span></div>'
+    +'<div class="card-body">'
+    +'<div class="card-name">'+g.name+'</div>'
+    +'<div class="card-desc">'+g.desc+'</div>'
+    +'<div class="card-footer"><span class="card-diff">⚡ '+g.diff+'</span><span class="card-cta">Gioca →</span></div>'
+    +'</div></a>';
+}
+
+function renderBlog(a){
+  return '<a href="'+a.url+'" class="blog-card wow-tilt">'
+    +'<div class="blog-cat">'+a.cat+'</div>'
+    +'<div class="blog-title">'+a.title+'</div>'
+    +'<div class="blog-excerpt">'+a.excerpt+'</div>'
+    +'<div class="blog-meta"><span class="blog-date">'+a.date+'</span><span class="blog-read">'+a.read+' →</span></div>'
+    +'</a>';
+}
+
+window.addEventListener('load',function(){
+  loadShowcase().then(function(list){
+    makeCarousel('gt','gd','gp','gn',list,renderGame);
+  });
+  makeCarousel('bt','bd','bp','bn',shuffle(ARTICLES).slice(0,Math.min(10,ARTICLES.length)),renderBlog);
+  renderNovita();
+});
+
+// HAMBURGER
+(function(){
+  var btn=document.getElementById('hamburger'),menu=document.getElementById('mobile-menu'),overlay=document.getElementById('menu-overlay'),mmClose=document.getElementById('mm-close');
+  function closeMenu(){btn.classList.remove('open');menu.classList.remove('open');if(overlay)overlay.classList.remove('show');}
+  if(btn&&menu){
+    btn.addEventListener('click',function(){btn.classList.toggle('open');menu.classList.toggle('open');if(overlay)overlay.classList.toggle('show');});
+    menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',closeMenu);});
+    if(overlay)overlay.addEventListener('click',closeMenu);
+    if(mmClose)mmClose.addEventListener('click',closeMenu);
+  }
+})();
+
+// MAILING
+(function(){
+  var URL='https://script.google.com/macros/s/AKfycbyzJXSY7t1Kq7bwRs9WLs6uYfhGrV4IZhSJF0-iW7-jUcxVSO2bmS6Cdv2NcCCFxqAs/exec';
+  var btn=document.getElementById('mail-btn'),inp=document.getElementById('mail-input'),msg=document.getElementById('mail-msg');
+  if(!btn)return;
+  btn.addEventListener('click',function(){
+    var email=inp.value.trim();
+    if(!email||email.indexOf('@')===-1){msg.textContent='⚠️ Email non valida!';msg.className='mailing-msg err';return;}
+    btn.disabled=true;btn.textContent='Invio...';
+    var id='mf'+Date.now(),fr=document.createElement('iframe');fr.name=id;fr.style.display='none';document.body.appendChild(fr);
+    var fm=document.createElement('form');fm.method='GET';fm.action=URL;fm.target=id;
+    var f1=document.createElement('input');f1.type='hidden';f1.name='email';f1.value=email;fm.appendChild(f1);
+    var f2=document.createElement('input');f2.type='hidden';f2.name='source';f2.value='gameshtml.it';fm.appendChild(f2);
+    document.body.appendChild(fm);fm.submit();
+    setTimeout(function(){msg.textContent='✅ Iscritto! Benvenuto 🎉';msg.className='mailing-msg ok';inp.value='';btn.disabled=false;btn.textContent='Iscriviti →';try{document.body.removeChild(fr);document.body.removeChild(fm);}catch(e){}},2000);
+  });
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')btn.click();});
+})();
+
+// COOKIE
+(function(){
+  var b=document.getElementById('cookie-banner');
+  if(!localStorage.getItem('cookie_consent'))setTimeout(function(){b.classList.add('show');},800);
+  document.getElementById('cookie-accept').addEventListener('click',function(){localStorage.setItem('cookie_consent','accepted');b.classList.remove('show');});
+  document.getElementById('cookie-decline').addEventListener('click',function(){localStorage.setItem('cookie_consent','declined');b.classList.remove('show');});
+})();
+</script>
+<script src="assets/js/wow-effects.js"></script>
+<script src="assets/js/games-data.js"></script>
+<script>
+(function(){
+  var n = window.GAMES_LIVE_COUNT;
+  if (typeof n !== 'number') return;
+  document.querySelectorAll('#stat-hero-games, #stat-term-games, #stat-cta-games, #stat-narrative-games').forEach(function(el){ el.textContent = n; });
+})();
+</script>
+<script src="assets/js/track-view.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="assets/js/classifica-globale.js"></script>
+<script>
+(function(){
+  function relTime(iso){
+    var diff=(Date.now()-new Date(iso).getTime())/1000;
+    if(diff<60)return 'adesso';
+    if(diff<3600)return Math.floor(diff/60)+' min fa';
+    if(diff<86400)return Math.floor(diff/3600)+' ore fa';
+    return Math.floor(diff/86400)+' giorni fa';
+  }
+  function gameById(id){
+    return (GAMES||[]).find(function(g){return g.id===id;});
+  }
+  function renderTeaser(rows){
+    var list=document.getElementById('records-teaser-list');
+    if(!list)return;
+    if(!rows.length){
+      list.innerHTML='<div class="records-teaser-empty">Nessun record ancora — gioca un gioco e sii il primo a comparire qui! 🏆</div>';
+      return;
+    }
+    list.innerHTML=rows.map(function(r,i){
+      var g=gameById(r.game_id);
+      var name=g?g.name:r.game_id;
+      return '<a href="giochi/'+r.game_id+'" class="records-teaser-row">'
+        +'<div class="rt-rank">'+(i+1)+'</div>'
+        +'<div class="rt-main"><span class="rt-player">'+r.player_name+'</span> — <span class="rt-game">'+name+'</span></div>'
+        +'<div class="rt-score">'+r.score+'</div>'
+      +'</a>';
+    }).join('');
+  }
+  // Correzione 8/12/2026: prima, se lo script classifica-globale.js non era ancora pronto (o non
+  // si caricava per un problema di rete/blocco), questa sezione restava bloccata per sempre su
+  // "Carico gli ultimi record…" senza nessun messaggio. Ora mostriamo sempre un esito entro pochi
+  // secondi: i record veri, "nessun record ancora" se la tabella è vuota, oppure un avviso chiaro
+  // se proprio non riusciamo a contattare il database.
+  var teaserSettled = false;
+  function renderTeaserError(){
+    if (teaserSettled) return;
+    teaserSettled = true;
+    var list = document.getElementById('records-teaser-list');
+    if (list) list.innerHTML = '<div class="records-teaser-empty">⚠️ Non riusciamo a caricare i record in questo momento. Riprova più tardi o vai alle <a href="classifiche">classifiche</a>.</div>';
+  }
+  var origRenderTeaser = renderTeaser;
+  renderTeaser = function(rows){ teaserSettled = true; origRenderTeaser(rows); };
+  if(window.ClassificaGlobale){
+    ClassificaGlobale.recenti(5).then(renderTeaser).catch(renderTeaserError);
+  } else {
+    renderTeaserError();
+  }
+  setTimeout(renderTeaserError, 8000);
+})();
+</script>
+</body>
+</html>

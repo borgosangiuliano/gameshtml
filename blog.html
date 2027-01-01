@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog — GamesHTML.it</title>
+<meta name="description" content="Tutorial, news e dietro le quinte di GamesHTML.it. Come creare giochi con Claude AI, aggiornamenti del sito e guide per smanettoni.">
+<link rel="canonical" href="https://www.gameshtml.it/blog">
+<meta property="og:url" content="https://www.gameshtml.it/blog">
+<meta property="og:title" content="Blog — GamesHTML.it">
+<meta property="og:description" content="Tutorial, news e dietro le quinte di GamesHTML.it. Come creare giochi con Claude AI, aggiornamenti del sito e guide per smanettoni.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.gameshtml.it/assets/img/social-preview-dark.jpg">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap');
+
+:root {
+  --black: #0A0A0F; --dark: #12121A; --card: #1A1A26;
+  --border: #2A2A3E; --text: #E8E8F0; --muted: #6B6B8A;
+  --accent: #00FF88; --accent2: #FF3366; --accent3: #3399FF;
+  --yellow: #FFD700;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--black); color: var(--text); font-family: 'Outfit', sans-serif; min-height:100vh;padding-top:60px; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none; z-index: 1000;
+}
+
+.ad-slot { width: 100%; height: 90px; background: #f0f0f0; text-align: center; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 12px; letter-spacing: 0.1em; }
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,15,0.92); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border); padding: 0 24px; height: 60px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 2px; color: var(--text); text-decoration: none; }
+.nav-logo span { color: var(--accent); }
+.nav-links { display: flex; gap: 24px; list-style: none; }
+.nav-links a { color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500; transition: color .2s; }
+.nav-links a:hover, .nav-links a.active { color: var(--accent); }
+.nav-badge { background: var(--accent); color: var(--black); font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+
+/* HERO */
+.page-hero {
+  position: relative; padding: 80px 24px 60px; text-align: center; overflow: hidden;
+  background: linear-gradient(180deg, rgba(51,153,255,0.03) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+}
+.page-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(51,153,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(51,153,255,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.page-hero-content { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+.page-tag { display: inline-block; background: rgba(51,153,255,0.1); border: 1px solid rgba(51,153,255,0.3); border-radius: 20px; padding: 5px 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent3); margin-bottom: 20px; }
+.page-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px,10vw,80px); letter-spacing: 3px; line-height: 0.95; margin-bottom: 20px; }
+.page-title span { color: var(--accent); }
+.page-lead { font-size: clamp(15px,2.5vw,18px); color: var(--muted); line-height: 1.7; font-weight: 300; }
+.page-lead strong { color: var(--text); }
+
+/* BLOG CONTENT */
+.blog-content { max-width: 1100px; margin: 0 auto; padding: 64px 24px; }
+
+/* Category filter */
+.blog-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 48px; }
+.blog-filter {
+  padding: 8px 18px; border: 1px solid var(--border); background: transparent;
+  color: var(--muted); font-family: 'Outfit', sans-serif; font-size: 12px;
+  font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  cursor: pointer; border-radius: 3px; transition: all .15s;
+}
+.blog-filter:hover { border-color: var(--accent); color: var(--accent); }
+.blog-filter.active { background: var(--accent); border-color: var(--accent); color: var(--black); font-weight: 700; }
+
+/* FEATURED POST */
+.featured-post {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; margin-bottom: 48px; display: grid;
+  grid-template-columns: 1fr 1fr; transition: border-color .2s; cursor: pointer;
+}
+.featured-post:hover { border-color: var(--accent); }
+.featured-thumb {
+  aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center;
+  font-size: 80px; background: linear-gradient(135deg, #0a1a2e, #1b2d4e);
+  position: relative; overflow: hidden;
+}
+.featured-thumb::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255,255,255,0.05), transparent 70%); }
+.featured-body { padding: 36px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+.post-cat { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; width: fit-content; }
+.post-cat.tutorial  { background: rgba(0,255,136,0.15); color: var(--accent); }
+.post-cat.news      { background: rgba(51,153,255,0.15); color: var(--accent3); }
+.post-cat.dietro    { background: rgba(255,51,102,0.15); color: var(--accent2); }
+.featured-tag { background: var(--accent); color: var(--black); font-size: 9px; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; padding: 3px 8px; border-radius: 2px; width: fit-content; margin-bottom: 4px; }
+.featured-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(22px,4vw,34px); letter-spacing: 1px; line-height: 1.1; }
+.featured-excerpt { color: var(--muted); font-size: 14px; line-height: 1.7; }
+.post-meta { display: flex; align-items: center; gap: 16px; font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
+.post-meta-dot { width: 3px; height: 3px; background: var(--muted); border-radius: 50%; }
+.read-more { color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 6px; transition: gap .2s; }
+.read-more:hover { gap: 10px; }
+
+/* POSTS GRID */
+.posts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 20px; }
+.post-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  overflow: hidden; transition: all .2s; cursor: pointer; display: flex; flex-direction: column;
+}
+.post-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 6px 24px rgba(0,255,136,0.08); cursor: pointer; }
+.post-thumb { aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; overflow: hidden; }
+.post-thumb.t1 { background: linear-gradient(135deg, #1a0a2e, #2d1b4e); }
+.post-thumb.t2 { background: linear-gradient(135deg, #0a2e1a, #1b4e2d); }
+.post-thumb.t3 { background: linear-gradient(135deg, #2e1a0a, #4e2d1b); }
+.post-thumb.t4 { background: linear-gradient(135deg, #0a1a2e, #1b2d4e); }
+.post-thumb.t5 { background: linear-gradient(135deg, #2e0a1a, #4e1b2d); }
+.post-thumb.t6 { background: linear-gradient(135deg, #1a2e0a, #2d4e1b); }
+.post-thumb::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255,255,255,0.04), transparent 70%); }
+.post-body { padding: 20px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.post-title { font-weight: 600; font-size: 16px; line-height: 1.3; }
+.post-excerpt { color: var(--muted); font-size: 13px; line-height: 1.6; flex: 1; }
+.post-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 4px; }
+.post-date { font-size: 11px; color: var(--muted); }
+
+/* NEWSLETTER */
+.newsletter-block {
+  background: linear-gradient(135deg, rgba(0,255,136,0.05), rgba(51,153,255,0.05));
+  border: 1px solid var(--border); border-radius: 12px; padding: 48px;
+  text-align: center; margin-top: 64px;
+}
+.newsletter-block h3 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 2px; margin-bottom: 12px; }
+.newsletter-block h3 span { color: var(--accent); }
+.newsletter-block p { color: var(--muted); font-size: 15px; margin-bottom: 24px; }
+.newsletter-form { display: flex; gap: 8px; max-width: 420px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+.newsletter-input {
+  flex: 1; min-width: 200px; padding: 12px 16px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 4px; color: var(--text);
+  font-family: 'Outfit', sans-serif; font-size: 14px; outline: none;
+  transition: border-color .2s;
+}
+.newsletter-input:focus { border-color: var(--accent); }
+.newsletter-input::placeholder { color: var(--muted); }
+.btn-primary { background: var(--accent); color: var(--black); font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; transition: all .2s; }
+.btn-primary:hover { background: #00cc6a; }
+.newsletter-note { font-size: 11px; color: var(--muted); margin-top: 12px; }
+
+footer { background: var(--dark); border-top: 1px solid var(--border); padding: 40px 24px 24px; text-align: center; }
+.footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 3px; margin-bottom: 12px; }
+.footer-logo span { color: var(--accent); }
+.footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+.footer-links a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color .2s; }
+.footer-links a:hover { color: var(--accent); }
+.footer-copy { font-size: 12px; color: var(--muted); line-height: 1.8; }
+.footer-copy a { color: var(--accent); text-decoration: none; }
+
+@media (max-width: 700px) {
+  nav { padding: 0 16px; }
+  .nav-links { display: none; }
+  .featured-post { grid-template-columns: 1fr; }
+  .featured-thumb { aspect-ratio: 16/9; }
+  .featured-body { padding: 20px; }
+  .blog-content { padding: 40px 16px; }
+  .newsletter-block { padding: 28px 20px; }
+}
+
+/* ── NAV RIGHT ── */
+.nav-right { display:flex;align-items:center;gap:10px; }
+.social-icons { display:flex;gap:6px;align-items:center; }
+.social-icon { width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);color:var(--muted);text-decoration:none;transition:all .2s;flex-shrink:0; }
+.social-icon:hover { border-color:var(--accent);color:var(--accent); }
+.social-icon svg { width:13px;height:13px; }
+.btn-donate { background:#0070BA;color:#fff;font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;padding:6px 12px;border:none;border-radius:20px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;letter-spacing:.05em;transition:all .2s;white-space:nowrap; }
+.btn-donate:hover { background:#005ea6;transform:translateY(-1px); }
+.hamburger { display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px; }
+.hamburger span { display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .25s; }
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu { display:none;flex-direction:column;background:var(--dark);border-bottom:1px solid var(--border);padding:12px 0;z-index:99;position:relative; }
+.mobile-menu.open { display:flex; }
+.mobile-menu a { color:var(--muted);text-decoration:none;font-size:15px;font-weight:500;padding:12px 24px;transition:all .15s;border-left:3px solid transparent; }
+.mobile-menu a:hover { color:var(--accent);border-left-color:var(--accent);background:rgba(0,255,136,0.04); }
+.mobile-social { display:flex;gap:16px;padding:12px 24px;border-top:1px solid var(--border);margin-top:4px;align-items:center; }
+.mobile-social a { color:var(--muted);border:none!important;padding:0!important;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:16px;text-decoration:none; }
+.mobile-social a:hover { color:var(--accent); }
+@media(max-width:768px){
+  .nav-links{display:none!important;}
+  .nav-right{display:none!important;}
+  .hamburger{display:flex;}
+}
+
+/* ── MAILING LIST ── */
+.mailing-section {
+  background: linear-gradient(135deg, rgba(0,255,136,0.04), rgba(51,153,255,0.04));
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 48px 24px;
+  text-align: center;
+}
+.mailing-inner { max-width: 520px; margin: 0 auto; }
+.mailing-icon { font-size: 36px; margin-bottom: 12px; }
+.mailing-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(24px,6vw,36px); letter-spacing: 2px; margin-bottom: 8px; }
+.mailing-title span { color: var(--accent); }
+.mailing-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; }
+.mailing-form { display: flex; gap: 8px; max-width: 440px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+.mailing-input {
+  flex: 1; min-width: 220px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text); font-family: 'Outfit', sans-serif; font-size: 14px;
+  padding: 12px 16px; border-radius: 4px; outline: none; transition: border-color .2s;
+}
+.mailing-input:focus { border-color: var(--accent); }
+.mailing-input::placeholder { color: var(--muted); }
+.mailing-btn {
+  background: var(--accent); color: var(--black);
+  font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 700;
+  padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer;
+  letter-spacing: .05em; text-transform: uppercase; transition: all .2s;
+  white-space: nowrap;
+}
+.mailing-btn:hover { background: #00cc6a; transform: translateY(-1px); }
+.mailing-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+.mailing-msg { margin-top: 12px; font-size: 13px; min-height: 20px; font-weight: 600; }
+.mailing-msg.ok  { color: var(--accent); }
+.mailing-msg.err { color: var(--accent2); }
+.mailing-privacy { font-size: 11px; color: var(--muted); margin-top: 10px; }
+.mailing-privacy a { color: var(--accent); text-decoration: none; }
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(10,10,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{text-decoration:none;display:flex;align-items:center;}
+.nav-logo img{height:56px;width:auto;display:block;object-fit:cover;clip-path:inset(10% 4% 10% 4%);transform:scale(1.1);transform-origin:left center;}
+.hamburger{display:flex!important;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .25s;}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu{display:none;flex-direction:column;background:rgba(18,18,26,0.98);border-bottom:1px solid var(--border);padding:12px 0;z-index:200;position:fixed;top:60px;left:0;right:0;backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.4);max-height:calc(100vh - 60px);overflow-y:auto;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--muted);text-decoration:none;font-size:15px;font-weight:500;padding:12px 24px;transition:all .15s;border-left:3px solid transparent;}
+.mobile-menu a:hover{color:var(--accent);border-left-color:var(--accent);background:rgba(0,255,136,0.04);}
+.mobile-social{display:flex;gap:16px;padding:12px 24px;border-top:1px solid var(--border);margin-top:4px;align-items:center;}
+.mobile-social a{color:var(--muted);padding:0!important;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:16px;text-decoration:none;border:none!important;}
+.menu-overlay{display:none;position:fixed;inset:0;z-index:199;top:60px;}
+.menu-overlay.show{display:block;}
+
+/* MOBILE MENU REDESIGN */
+.mobile-menu{display:flex;flex-direction:column;background:rgba(14,14,20,0.98);border-bottom:1px solid var(--border);padding:0 0 16px;z-index:200;position:fixed;top:60px;left:0;right:0;backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,.5);max-height:calc(100vh - 60px);overflow-y:auto;border-radius:0 0 16px 16px;opacity:0;transform:translateY(-10px);visibility:hidden;pointer-events:none;transition:opacity .22s ease,transform .22s ease;}
+.mobile-menu.open{opacity:1;transform:translateY(0);visibility:visible;pointer-events:auto;}
+.mm-head{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 10px;border-bottom:1px solid var(--border);margin-bottom:4px;}
+.mm-head-label{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;}
+.mm-close{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;line-height:1;}
+.mm-close:hover{color:var(--accent);}
+.mm-links{display:flex;flex-direction:column;padding:4px 0;}
+.mobile-menu a.mm-link{color:var(--text);text-decoration:none;font-size:15px;font-weight:500;padding:11px 20px;transition:all .15s;display:flex;align-items:center;gap:12px;border-left:3px solid transparent;}
+.mobile-menu a.mm-link:hover{color:var(--accent);border-left-color:var(--accent);background:rgba(0,255,136,0.05);}
+.mm-ic{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.mm-cta-arrow{margin-left:auto;}
+.mobile-menu a.mm-link.mm-link-featured{background:linear-gradient(135deg,rgba(51,153,255,.14),rgba(0,112,186,.08));border-left-color:rgba(51,153,255,.6);color:var(--accent3);font-weight:700;}
+.mm-link-featured .mm-ic{background:rgba(51,153,255,.18);}
+.mobile-menu a.mm-coffee{display:block;text-align:center;margin:6px 20px 14px;padding:11px;border-radius:10px;background:#0070BA;color:#fff;text-decoration:none;font-weight:700;font-size:14px;}
+.mobile-menu a.mm-coffee:hover{background:#005ea6;color:#fff;}
+.mm-sub{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 20px;border-top:1px solid var(--border);font-size:12.5px;}
+.mm-sub a{color:var(--muted);text-decoration:none;}
+.mm-sub a:hover{color:var(--accent);}
+.mm-dot{color:var(--border);}
+.mm-social-label{text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:8px;}
+.mobile-social{display:flex;gap:16px;padding:10px 24px 0;margin-top:2px;align-items:center;justify-content:center;}
+.mobile-social a{color:var(--muted);padding:0!important;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:16px;text-decoration:none;border:none!important;border-radius:50%;background:rgba(255,255,255,.04);}
+.mobile-social a:hover{color:var(--accent);background:rgba(0,255,136,.08);}
+</style>
+<link rel="stylesheet" href="assets/css/wow-effects.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8263041495063014" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<canvas id="wow-canvas" class="wow-canvas" aria-hidden="true"></canvas>
+
+
+<nav>
+  <a href="/" class="nav-logo"><img src="assets/img/logo.png" alt="GamesHTML.it"></a>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <div class="mm-head"><span class="mm-head-label">Menu</span><button class="mm-close" id="mm-close" aria-label="Chiudi">✕</button></div>
+  <div class="mm-links">
+    <a href="/" class="mm-link"><span class="mm-ic">🏠</span>Home</a>
+    <a href="/lavoriamo-insieme" class="mm-link mm-link-featured"><span class="mm-ic">💼</span>Lavoriamo insieme</a>
+    <a href="giochi" class="mm-link"><span class="mm-ic">🎮</span>Giochi</a>
+    <a href="classifiche" class="mm-link"><span class="mm-ic">🏆</span>Classifiche</a>
+    <a href="blog" class="mm-link"><span class="mm-ic">📝</span>Blog</a>
+    <a href="storia" class="mm-link"><span class="mm-ic">📖</span>La Nostra Storia</a>
+    <a href="/#ai" class="mm-link"><span class="mm-ic">🤖</span>Fatto con AI</a>
+  </div>
+  <a href="https://paypal.me/NicolaBarbanti" target="_blank" class="mm-coffee">☕ Offrimi un caffè</a>
+  <div class="mm-sub">
+    <a href="/contatti">Contatti</a><span class="mm-dot">·</span>
+    <a href="/privacy">Privacy Policy</a><span class="mm-dot">·</span>
+    <a href="/cookie">Cookie Policy</a>
+  </div>
+  <div class="mm-social-label">Seguici</div>
+  <div class="mobile-social">
+    <a href="https://www.tiktok.com/@gameshtml.it" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg></a>
+    <a href="https://www.instagram.com/gameshtml.it/" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+    <a href="https://www.facebook.com/profile.php?id=61576437023251" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+  </div>
+</div>
+<div class="menu-overlay" id="menu-overlay"></div>
+
+<div style="padding:16px 24px 0;max-width:1200px;margin:0 auto;">
+  <style>@keyframes ghtmlBannerGlow{0%,100%{box-shadow:0 0 0 0 rgba(0,255,136,.45);}50%{box-shadow:0 0 14px 4px rgba(0,255,136,.55);}}</style>
+  <a href="/lavoriamo-insieme" onclick="window.ghtmlTrackBannerClick&&window.ghtmlTrackBannerClick();" style="display:block;background:#ffffff;color:#111111;text-decoration:none;border:2px solid #111111;border-radius:10px;padding:14px 18px;text-align:center;font-family:'Outfit',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;animation:ghtmlBannerGlow 2.4s ease-in-out infinite;">
+    <div style="font-size:16px;font-weight:800;color:#111111;">Hai bisogno di un sito web o di un gioco per la tua attività?</div>
+    <div style="font-size:13px;color:#333333;margin-top:5px;">Lo costruisco io, come ho fatto qui.</div>
+    <div style="font-size:14px;font-weight:800;color:#111111;margin-top:3px;">Siti da 590€ · Giochi da 390€</div>
+    <div style="display:inline-block;margin-top:10px;font-size:13.5px;font-weight:700;color:#ffffff;background:#111111;padding:7px 18px;border-radius:999px;">Guarda servizi e prezzi →</div>
+  </a>
+</div>
+
+<!-- DONATE BANNER -->
+<div style="background:linear-gradient(135deg,rgba(0,112,186,0.1),rgba(0,112,186,0.05));border-bottom:1px solid rgba(0,112,186,0.2);padding:10px 24px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;">
+  <span style="font-size:13px;color:var(--muted);">☕ Se ti piace GamesHTML.it, offrimi un caffè — aiuta a tenerlo gratuito per tutti!</span>
+  <a href="https://paypal.me/NicolaBarbanti" target="_blank" style="background:#0070BA;color:#fff;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;padding:6px 16px;border-radius:20px;text-decoration:none;white-space:nowrap;">☕ Offrimi un caffè</a>
+</div>
+</div>
+
+<div class="page-hero">
+  <div class="page-hero-content">
+    <div class="page-tag">Blog</div>
+    <h1 class="page-title">NEWS, TUTORIAL<br><span class="wow-glow">& DIETRO LE QUINTE</span></h1>
+    <p class="page-lead">
+      Come creiamo i giochi con Claude AI, aggiornamenti del sito<br>
+      e <strong>guide per smanettoni</strong> che vogliono fare lo stesso.
+    </p>
+  </div>
+</div>
+
+<div class="blog-content">
+
+  <!-- Filters -->
+  <div class="blog-filters">
+    <button class="blog-filter active" data-cat="tutti">Tutti</button>
+    <button class="blog-filter" data-cat="tutorial">🟢 Tutorial Claude AI</button>
+    <button class="blog-filter" data-cat="news">🔵 News & Aggiornamenti</button>
+    <button class="blog-filter" data-cat="dietro">🔴 Dietro le Quinte</button>
+  </div>
+
+  <!-- Featured post -->
+  <div class="featured-post wow-reveal" data-cat="dietro">
+    <div class="featured-thumb" style="background:#0a0a0f;padding:0;overflow:hidden;">
+      <img src="assets/img/foto-nicola-vino.png" alt="Nicola Barbanti — GamesHTML.it" style="width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;">
+    </div>
+    <div class="featured-body">
+      <div>
+        <div class="featured-tag">ARTICOLO IN EVIDENZA</div>
+      </div>
+      <div class="post-cat dietro">🔴 Dietro le Quinte</div>
+      <div class="featured-title">Ho costruito un sito di giochi in una notte sola — senza scrivere codice</div>
+      <div class="featured-excerpt">Sono un cuoco, non un programmatore. Ma con Claude AI ho creato GamesHTML.it in meno di 24 ore: homepage, giochi funzionanti, dominio registrato. Ecco com'è andata davvero.</div>
+      <div class="post-meta">
+        <span>Nicola Barbanti</span>
+        <span class="post-meta-dot"></span>
+        <span>Gennaio 2026</span>
+        <span class="post-meta-dot"></span>
+        <span>5 min di lettura</span>
+      </div>
+      <a href="storia" class="read-more">Leggi la storia completa →</a>
+    </div>
+  </div>
+
+  <!-- Posts grid -->
+  <div class="posts-grid" id="posts-grid"></div>
+
+  <!-- Newsletter -->
+  <div class="newsletter-block wow-reveal">
+    <h3>RESTA <span>AGGIORNATO</span></h3>
+    <p>Nuovi giochi, tutorial su Claude AI e aggiornamenti del sito.<br>Niente spam, solo contenuti utili.</p>
+    <div class="newsletter-form">
+      <input type="email" class="newsletter-input" placeholder="La tua email...">
+      <button class="btn-primary">Iscriviti</button>
+    </div>
+    <div class="newsletter-note">Nessun dato venduto a terzi. Cancellazione in un click.</div>
+  </div>
+
+</div>
+
+
+<!-- COMMENTI GISCUS -->
+<div class="comments-section" style="background:var(--dark);border-top:1px solid var(--border);padding:48px 24px;">
+  <div class="wow-reveal" style="max-width:760px;margin:0 auto;">
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,5vw,36px);letter-spacing:2px;margin-bottom:10px;">💬 COMMENTI & <span style="color:var(--accent)">BUG REPORT</span></h2>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:28px;">Hai domande, suggerimenti o hai trovato un bug? Scrivi qui sotto — leggo tutto e rispondo! Per commentare serve un account GitHub gratuito.</p>
+    <div class="giscus" id="giscus-container"></div>
+    <p class="comments-sub" id="giscus-fallback" style="display:none;font-size:14px;color:var(--muted);">
+      ⚠️ Il modulo commenti non si è caricato (capita con alcuni blocca-pubblicità/blocca-tracker). Puoi comunque scrivermi dalla pagina <a href="/contatti">Contatti</a>.
+    </p>
+    <script src="https://giscus.app/client.js"
+            data-repo="gameshtmlit/gameshtml"
+            data-repo-id="R_kgDORqpoPQ"
+            data-category="General"
+            data-category-id="DIC_kwDORqpoPc4C4xAd"
+            data-mapping="url"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="transparent_dark"
+            data-lang="it"
+            crossorigin="anonymous"
+            async
+            onerror="document.getElementById('giscus-fallback').style.display='block'">
+    </script>
+    <script>
+    setTimeout(function(){
+      var box = document.getElementById('giscus-container');
+      if (box && !box.querySelector('iframe')) {
+        var fb = document.getElementById('giscus-fallback');
+        if (fb) fb.style.display = 'block';
+      }
+    }, 8000);
+    </script>
+  </div>
+</div>
+
+
+<!-- ── MAILING LIST ── -->
+<div class="mailing-section">
+  <div class="mailing-inner">
+    <div class="mailing-icon">📧</div>
+    <h2 class="mailing-title">RESTA <span>AGGIORNATO</span></h2>
+    <p class="mailing-sub">Nuovi giochi, nuovi articoli, aggiornamenti del sito.<br>Iscriviti e non perderti nulla — zero spam, promesso!</p>
+    <div class="mailing-form">
+      <input class="mailing-input" type="email" id="mail-input" placeholder="la-tua-email@esempio.it" autocomplete="email">
+      <button class="mailing-btn" id="mail-btn">Iscriviti →</button>
+    </div>
+    <div class="mailing-msg" id="mail-msg"></div>
+    <div class="mailing-privacy">Iscrivendoti accetti la nostra <a href="privacy">Privacy Policy</a>. Puoi disiscriverti in qualsiasi momento.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzJXSY7t1Kq7bwRs9WLs6uYfhGrV4IZhSJF0-iW7-jUcxVSO2bmS6Cdv2NcCCFxqAs/exec';
+  var btn = document.getElementById('mail-btn');
+  var inp = document.getElementById('mail-input');
+  var msg = document.getElementById('mail-msg');
+  if(!btn) return;
+
+  btn.addEventListener('click', function(){
+    var email = inp.value.trim();
+    if(!email || email.indexOf('@') === -1){
+      msg.textContent = '⚠️ Inserisci un email valida!';
+      msg.className = 'mailing-msg err';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Invio...';
+    msg.textContent = '';
+
+    var iframeId = 'mail-iframe-' + Date.now();
+    var iframe = document.createElement('iframe');
+    iframe.name = iframeId;
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+
+    var form = document.createElement('form');
+    form.method = 'GET';
+    form.action = SCRIPT_URL;
+    form.target = iframeId;
+
+    var f1 = document.createElement('input');
+    f1.type = 'hidden'; f1.name = 'email'; f1.value = email;
+    form.appendChild(f1);
+
+    var f2 = document.createElement('input');
+    f2.type = 'hidden'; f2.name = 'source'; f2.value = 'gameshtml.it';
+    form.appendChild(f2);
+
+    document.body.appendChild(form);
+    form.submit();
+
+    setTimeout(function(){
+      msg.textContent = '✅ Iscritto con successo! Benvenuto 🎉';
+      msg.className = 'mailing-msg ok';
+      inp.value = '';
+      btn.disabled = false;
+      btn.textContent = 'Iscriviti →';
+      try{ document.body.removeChild(iframe); document.body.removeChild(form); }catch(ex){}
+    }, 2000);
+  });
+
+  inp.addEventListener('keydown', function(e){ if(e.key==='Enter') btn.click(); });
+})();
+</script>
+
+<!-- SURPRISE SECTION -->
+<section style="padding:64px 24px;text-align:center;position:relative;overflow:hidden;background:linear-gradient(180deg,transparent,rgba(0,255,136,0.02),transparent);">
+  <div class="wow-reveal" style="position:relative;z-index:2;max-width:600px;margin:0 auto;">
+    <div style="font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;">// Un messaggio da Claude AI</div>
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,6vw,52px);letter-spacing:2px;line-height:1;margin-bottom:18px;">CHI HA COSTRUITO <span style="color:var(--accent);">QUESTO SITO?</span></h2>
+    <div style="background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:18px 22px;text-align:left;max-width:480px;margin:0 auto 24px;">
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <div style="width:10px;height:10px;border-radius:50%;background:#FF5F57;"></div>
+        <div style="width:10px;height:10px;border-radius:50%;background:#FEBC2E;"></div>
+        <div style="width:10px;height:10px;border-radius:50%;background:#28C840;"></div>
+      </div>
+      <div style="font-family:'Courier New',monospace;font-size:12px;line-height:2;color:var(--muted);">
+        <div><span style="opacity:.4">$</span> <span style="color:var(--accent);">whoami</span></div>
+        <div><span style="color:var(--text);">→ Nicola Barbanti, cuoco di Rimini</span></div>
+        <div><span style="opacity:.4">$</span> <span style="color:var(--accent);">cat skills.txt</span></div>
+        <div><span style="color:var(--text);">→ 20 anni in cucina. Zero anni di coding.</span></div>
+        <div><span style="opacity:.4">$</span> <span style="color:var(--accent);">ls giochi/ | wc -l</span></div>
+        <div><span style="color:var(--text);">→ <span id="stat-term-games">60</span> giochi arcade — tutti con Claude AI</span></div>
+        <div><span style="opacity:.4">$</span> <span style="color:var(--accent);">cat messaggio.txt</span></div>
+        <div><span style="color:var(--text);">→ "Se un cuoco può farlo, puoi farlo anche tu." 🎮</span></div>
+        <div><span style="opacity:.4">$</span> <span style="color:var(--accent);">_</span><span style="display:inline-block;width:7px;height:13px;background:var(--accent);vertical-align:middle;animation:blink .8s infinite;"></span></div>
+      </div>
+    </div>
+    <a href="storia" style="background:#00FF88;color:#0A0A0F;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:12px 28px;border:none;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 0 18px rgba(0,255,136,.25);">Scopri tutta la storia →</a>
+  </div>
+  <style>@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}</style>
+</section>
+
+<footer style="background:var(--dark);border-top:1px solid var(--border);padding:40px 24px 24px;text-align:center;">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;margin-bottom:12px;">GAMES<span style="color:var(--accent);">HTML</span>.it</div>
+  <div style="display:flex;gap:12px;justify-content:center;align-items:center;margin-bottom:16px;">
+    <a href="https://www.tiktok.com/@gameshtml.it" target="_blank" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);color:var(--muted);text-decoration:none;transition:all .2s;"><svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg></a>
+    <a href="https://www.instagram.com/gameshtml.it/" target="_blank" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);color:var(--muted);text-decoration:none;transition:all .2s;"><svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+    <a href="https://www.facebook.com/profile.php?id=61576437023251" target="_blank" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);color:var(--muted);text-decoration:none;transition:all .2s;"><svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+    <a href="https://paypal.me/NicolaBarbanti" target="_blank" style="background:#0070BA;color:#fff;font-size:12px;font-weight:700;padding:7px 16px;border-radius:20px;text-decoration:none;">☕ Offrimi un caffè</a>
+  </div>
+  <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+    <a href="/" style="color:var(--muted);text-decoration:none;font-size:13px;">Home</a>
+    <a href="giochi" style="color:var(--muted);text-decoration:none;font-size:13px;">Giochi</a>
+    <a href="storia" style="color:var(--muted);text-decoration:none;font-size:13px;">La Nostra Storia</a>
+    <a href="blog" style="color:var(--muted);text-decoration:none;font-size:13px;">Blog</a>
+    <a href="/lavoriamo-insieme" style="color:var(--muted);text-decoration:none;font-size:13px;">Lavoriamo insieme</a>
+    <a href="privacy" style="color:var(--muted);text-decoration:none;font-size:13px;">Privacy Policy</a>
+    <a href="cookie" style="color:var(--muted);text-decoration:none;font-size:13px;">Cookie Policy</a>
+    <a href="contatti" style="color:var(--muted);text-decoration:none;font-size:13px;">Contatti</a>
+  </div>
+  <div style="margin-bottom:14px;">
+    <a href="https://paypal.me/NicolaBarbanti" target="_blank" style="color:var(--accent);text-decoration:none;font-size:13px;font-weight:600;">☕ Offrimi un caffè su PayPal</a>
+    <p style="font-size:11px;color:var(--muted);margin-top:4px;">Se ti piace il sito, una donazione aiuta a mantenerlo gratuito per tutti 🙏</p>
+  </div>
+  <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+    © 2026 GamesHTML.it — Tutti i giochi sono gratuiti e creati con
+    <a href="https://claude.ai" target="_blank" style="color:var(--accent);text-decoration:none;">Claude AI</a> di Anthropic.<br>
+    Account non richiesto per giocare. Dati minimi per classifiche, newsletter e pubblicità — vedi la <a href="privacy">Privacy Policy</a>.
+  </div>
+</footer>
+
+<script>
+const POSTS = [
+  {
+    cat: 'dietro', img: 'assets/img/thumbs/snake-2.jpg',
+    title: 'Ho rifatto i miei giochi da capo',
+    excerpt: 'Un anno fa ho creato i primi giochi di GamesHTML.it. Un mese fa, correggendo un bug, ho scoperto quanto l\'AI era migliorata, e ho deciso di rifarli. Ecco perché ho tenuto online anche le vecchie versioni.',
+    author: 'Nicola Barbanti', date: 'Dicembre 2026', read: '4 min',
+    url: 'blog/ho-rifatto-i-miei-giochi-da-capo'
+  },
+  {
+    cat: 'tutorial', img: 'assets/img/blog-prompt-universale.png',
+    title: 'Il Prompt Universale: come creo ogni gioco con una sola formula',
+    excerpt: 'Ho costruito un prompt universale che funziona per qualsiasi gioco arcade. Copia, incolla su Claude, ottieni il file HTML. Ecco la formula completa.',
+    author: 'Nicola Barbanti', date: 'Gennaio 2026', read: '8 min',
+    url: 'blog/articolo-prompt-universale'
+  },
+  {
+    cat: 'dietro', img: 'assets/img/blog-sudoku-ai.png',
+    title: 'Come ho creato il Sudoku con Claude AI: generatore, solver e matita',
+    excerpt: 'Il Sudoku è stato il gioco più complesso. Puzzle unici, 4 difficoltà, modalità matita. Vi racconto ogni decisione tecnica presa insieme a Claude.',
+    author: 'Nicola Barbanti', date: 'Gennaio 2026', read: '6 min',
+    url: 'blog/articolo-sudoku'
+  },
+  {
+    cat: 'news', img: 'assets/img/blog-lancio-sito.png',
+    title: 'GamesHTML.it è online: 4 giochi disponibili, altri 20 in arrivo',
+    excerpt: 'Snake, Tetris, Solitario e Sudoku sono live. Ecco la roadmap completa dei prossimi giochi e quando usciranno.',
+    author: 'Nicola Barbanti', date: 'Marzo 2026', read: '3 min',
+    url: 'blog/articolo-lancio'
+  },
+  {
+    cat: 'tutorial', img: 'assets/img/blog-zero-a-sito.png',
+    title: 'Da zero a sito online in 24 ore con Claude AI: guida completa',
+    excerpt: 'Non sai programmare? Non importa. In questa guida ti mostro come ho usato Claude per creare homepage, giochi e pagine — tutto senza toccare il codice a mano.',
+    author: 'Nicola Barbanti', date: 'Febbraio 2026', read: '10 min',
+    url: 'blog/articolo-zero-a-sito'
+  },
+  {
+    cat: 'news', img: 'assets/img/blog-cloudflare.png',
+    title: 'Cloudflare Pages: come hostare un sito gratis con dominio personalizzato',
+    excerpt: 'Ho registrato gameshtml.it su register.it e lo sto collegando a Cloudflare Pages — gratis, veloce, con CDN globale. Ecco tutti i passaggi.',
+    author: 'Nicola Barbanti', date: 'Febbraio 2026', read: '5 min',
+    url: 'blog/articolo-cloudflare'
+  },
+  {
+    cat: 'tutorial', img: 'assets/img/blog-claude-vs-chatgpt.png',
+    title: 'Claude AI vs ChatGPT per creare giochi HTML: chi vince?',
+    excerpt: 'Ho testato entrambi con lo stesso prompt per creare Snake. Il risultato mi ha sorpreso. Vi mostro i codici generati e vi dico quale usare.',
+    author: 'Nicola Barbanti', date: 'Marzo 2026', read: '7 min',
+    url: 'blog/articolo-claude-vs-chatgpt'
+  },
+  {
+    cat: 'dietro', img: 'assets/img/blog-crediti-claude.png',
+    title: 'Ho finito i crediti Claude in 3 giorni (e non me ne vergogno)',
+    excerpt: 'La storia vera di come ho esaurito il piano mensile di Claude Pro in 72 ore costruendo GamesHTML.it. Con consigli pratici e il confronto con ChatGPT e Gemini.',
+    author: 'Nicola Barbanti', date: 'Marzo 2026', read: '6 min',
+    url: 'blog/articolo-crediti-claude'
+  },
+  {
+    cat: 'tutorial', img: 'assets/img/blog-tool-ai-giochi.png',
+    title: 'Ho testato 3 tool AI per creare giochi. Il mio prompt li batte tutti.',
+    excerpt: 'Rosebud AI, GDevelop, Jabali vs il mio metodo. Stessa richiesta per tutti: "Crea Snake". Spoiler: non c\'è partita.',
+    author: 'Nicola Barbanti', date: 'Marzo 2026', read: '5 min',
+    url: 'blog/articolo-tool-ai-giochi'
+  },
+  {
+    cat: 'dietro', img: 'assets/img/blog-nico-cuoco.png',
+    title: 'Ho creato un platform game stile Super Mario con un solo prompt',
+    excerpt: '30 livelli, 10 mondi, zone segrete, boss giganti e un cuoco pixel art. Tutto partito da una riga di testo. La storia vera di Nico il Cuoco.',
+    author: 'Nicola Barbanti', date: 'Marzo 2026', read: '7 min',
+    url: 'blog/articolo-nico-cuoco'
+  },
+  {
+    cat: 'dietro', img: '',
+    title: 'La strategia social di GamesHTML.it: TikTok, Instagram e crescita organica',
+    excerpt: 'Come sto usando i social per portare traffico su un sito di giochi gratis. Cosa funziona, cosa no, e perché ho scelto TikTok come canale principale.',
+    author: 'Nicola Barbanti', date: 'Prossimamente', read: '7 min',
+    url: ''
+  },
+  {
+    cat: 'dietro', img: 'assets/img/blog-sessione-autonoma.png',
+    title: 'Ho lasciato Claude AI da solo per un pomeriggio: ecco cosa ha costruito senza di me',
+    excerpt: 'Classifica online su 31 giochi, effetti 3D e pubblicità attivata — tutto fatto in autonomia mentre ero fuori casa. Ecco come è andata, passo per passo.',
+    author: 'Nicola Barbanti', date: 'Agosto 2026', read: '7 min',
+    url: 'blog/articolo-sessione-autonoma'
+  },
+];
+
+function renderPosts(cat = 'tutti') {
+  const grid = document.getElementById('posts-grid');
+  const filtered = cat === 'tutti' ? POSTS : POSTS.filter(p => p.cat === cat);
+  grid.innerHTML = filtered.map(p => {
+    const url = p.url || '#';
+    const isLocked = !p.url;
+    const thumbHtml = p.img
+      ? `<div class="post-thumb" style="background:#0a0a0f;${isLocked?'filter:grayscale(60%)':''}">`
+        + `<img src="${p.img}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover;display:block;">`
+        + `</div>`
+      : `<div class="post-thumb t5" style="${isLocked?'filter:grayscale(60%)':''}">📝</div>`;
+    const comingSoon = isLocked
+      ? '<span style="font-size:10px;background:rgba(107,107,138,0.4);color:#6B6B8A;padding:2px 8px;border-radius:3px;letter-spacing:.05em;">PRESTO</span>'
+      : '';
+    return `
+    <a href="${url}" class="post-card wow-reveal" data-cat="${p.cat}" style="text-decoration:none;color:inherit;cursor:${isLocked?'default':'pointer'};${isLocked?'opacity:.6;pointer-events:none;':''}">
+      ${thumbHtml}
+      <div class="post-body">
+        <div class="post-cat ${p.cat}">${p.cat === 'tutorial' ? '🟢 Tutorial Claude AI' : p.cat === 'news' ? '🔵 News' : '🔴 Dietro le Quinte'}</div>
+        <div class="post-title">${p.title}</div>
+        <div class="post-excerpt">${p.excerpt}</div>
+        <div class="post-footer">
+          <span class="post-date">${p.date} · ${p.read}</span>
+          ${comingSoon || '<span class="read-more" style="font-size:12px;color:var(--accent);font-weight:600;">Leggi →</span>'}
+        </div>
+      </div>
+    </a>`;
+  }).join('');
+}
+
+document.querySelectorAll('.blog-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.blog-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPosts(btn.dataset.cat);
+  });
+});
+
+// Featured post filter sync
+document.querySelector('.featured-post').addEventListener('click', () => {
+  window.location.href = 'storia';
+});
+
+renderPosts();
+</script>
+
+<script>
+
+</script>
+<script>
+(function(){
+  var btn=document.getElementById('hamburger'),menu=document.getElementById('mobile-menu'),overlay=document.getElementById('menu-overlay'),mmClose=document.getElementById('mm-close');
+  function closeMenu(){btn.classList.remove('open');menu.classList.remove('open');if(overlay)overlay.classList.remove('show');}
+  if(btn&&menu){
+    btn.addEventListener('click',function(){btn.classList.toggle('open');menu.classList.toggle('open');if(overlay)overlay.classList.toggle('show');});
+    menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',closeMenu);});
+    if(overlay)overlay.addEventListener('click',closeMenu);
+    if(mmClose)mmClose.addEventListener('click',closeMenu);
+  }
+})();
+</script>
+<script src="assets/js/wow-effects.js"></script>
+<script src="assets/js/games-data.js"></script>
+<script>
+(function(){
+  var n = window.GAMES_LIVE_COUNT;
+  if (typeof n !== 'number') return;
+  document.querySelectorAll('#stat-hero-games, #stat-term-games, #stat-cta-games, #stat-narrative-games').forEach(function(el){ el.textContent = n; });
+})();
+</script>
+<script src="assets/js/track-view.js"></script>
+</body>
+</html>
