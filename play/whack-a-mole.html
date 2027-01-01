@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/whack-a-mole');}}catch(e){}})();</script>
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Whack-a-Mole! 🔨</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --brown2:#5d4037;--brown3:#a1887f;
+    --yellow:#ffd54f;--red:#e53935;
+    --shadow:rgba(0,0,0,0.28);
+    --font-main:'Fredoka One',cursive;
+    --font-body:'Nunito',sans-serif;
+  }
+  html,body{width:100%;height:100%;overflow:hidden;background:#2e7d32;font-family:var(--font-body)}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+
+  .ad-slot{width:100%;height:90px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#999;letter-spacing:1px;flex-shrink:0;z-index:10}
+  #ad-banner-top{border-bottom:2px solid #ddd}
+  #ad-banner-bottom{border-top:2px solid #ddd}
+
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:20}
+  .screen.hidden{display:none}
+
+  #screen-start{background:linear-gradient(160deg,#fffde7,#fff9c4)}
+  .game-title{font-family:var(--font-main);font-size:clamp(2.2rem,8vw,3.4rem);color:var(--brown2);text-align:center;line-height:1.1;text-shadow:3px 3px 0 var(--yellow),5px 5px 0 var(--shadow);margin-bottom:4px}
+  .game-subtitle{font-family:var(--font-main);font-size:clamp(.85rem,3.2vw,1.1rem);color:#795548;text-align:center;margin-bottom:14px}
+  .mole-mascot{font-size:clamp(2.8rem,12vw,4.5rem);margin-bottom:6px;animation:bob 1.2s ease-in-out infinite alternate;display:block;text-align:center}
+  @keyframes bob{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-10px) rotate(5deg)}}
+  .instructions{background:rgba(255,255,255,.75);border:3px solid var(--brown3);border-radius:20px;padding:12px 16px;margin-bottom:14px;max-width:340px;width:100%}
+  .instructions p{font-size:clamp(.75rem,2.8vw,.92rem);color:var(--brown2);margin:3px 0;text-align:center}
+
+  .btn{font-family:var(--font-main);font-size:clamp(1rem,4vw,1.3rem);padding:13px 32px;border:none;border-radius:50px;cursor:pointer;box-shadow:0 6px 0 var(--shadow);margin:5px;transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 var(--shadow)}
+  .btn-play{background:linear-gradient(135deg,#66bb6a,#43a047);color:#fff}
+  .btn-play:hover{background:linear-gradient(135deg,#81c784,#66bb6a)}
+  .btn-rank{background:linear-gradient(135deg,#ffd54f,#ffb300);color:var(--brown2)}
+  .btn-rank:hover{background:linear-gradient(135deg,#ffe082,#ffd54f)}
+  .btn-red{background:linear-gradient(135deg,#ef5350,#e53935);color:#fff}
+  .btn-red:hover{background:linear-gradient(135deg,#e57373,#ef5350)}
+  .btn-blue{background:linear-gradient(135deg,#42a5f5,#1e88e5);color:#fff}
+  .btn-blue:hover{background:linear-gradient(135deg,#64b5f6,#42a5f5)}
+
+  #game-hud{
+    width:100%;max-width:520px;
+    display:flex;align-items:center;
+    padding:6px 10px 4px;
+    background:rgba(0,0,0,.22);
+    flex-shrink:0;z-index:15;gap:5px;
+  }
+  .hud-box{background:rgba(255,255,255,.18);border-radius:12px;padding:4px 10px;text-align:center;min-width:58px}
+  .hud-label{font-size:.58rem;color:rgba(255,255,255,.85);font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+  .hud-val{font-family:var(--font-main);font-size:clamp(1rem,4vw,1.35rem);color:#fff;line-height:1.15}
+  #hud-timer-bar{flex:1;background:rgba(0,0,0,.22);border-radius:50px;height:13px;overflow:hidden;margin:0 3px}
+  #hud-timer-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,#69f0ae,#1de9b6);transition:width .15s linear;width:100%}
+  #hud-multiplier{font-family:var(--font-main);font-size:clamp(.85rem,3.2vw,1.05rem);color:var(--yellow);text-shadow:1px 1px 0 rgba(0,0,0,.5);min-width:44px;text-align:center}
+
+  #canvas-wrap{position:relative;width:100%;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  #game-canvas{display:block;touch-action:none;cursor:crosshair}
+
+  #level-banner{
+    position:absolute;top:42%;left:50%;
+    transform:translate(-50%,-50%) scale(0);
+    background:rgba(0,0,0,.8);color:var(--yellow);
+    font-family:var(--font-main);font-size:clamp(1.6rem,6.5vw,2.6rem);
+    padding:14px 32px;border-radius:22px;border:4px solid var(--yellow);
+    z-index:40;pointer-events:none;text-align:center;white-space:nowrap;
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;
+  }
+  #level-banner.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+  #level-banner .lv-sub{display:block;font-size:clamp(.72rem,2.6vw,.95rem);color:rgba(255,255,255,.75);margin-top:3px}
+
+  .hit-fx{position:absolute;pointer-events:none;font-size:1.5rem;font-family:var(--font-main);color:var(--yellow);text-shadow:2px 2px 0 var(--brown2);animation:hitfly .65s ease-out forwards;z-index:30;white-space:nowrap}
+  @keyframes hitfly{0%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}100%{opacity:0;transform:translate(-50%,-160%) scale(.5)}}
+
+  #screen-gameover{background:linear-gradient(160deg,#3e2723,#5d4037)}
+  .go-title{font-family:var(--font-main);font-size:clamp(2rem,8vw,3rem);color:var(--yellow);text-shadow:3px 3px 0 var(--brown2);text-align:center;margin-bottom:6px}
+  .go-score{font-family:var(--font-main);font-size:clamp(2.5rem,10vw,4rem);color:#fff;text-align:center;margin:6px 0}
+  .go-best{font-size:clamp(.82rem,3vw,.98rem);color:var(--brown3);text-align:center;margin-bottom:12px}
+  .go-new-record{font-family:var(--font-main);font-size:clamp(1rem,4vw,1.4rem);color:var(--yellow);text-align:center;animation:pulse .6s ease-in-out infinite alternate;margin-bottom:6px}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+
+  #screen-hof{background:linear-gradient(160deg,#1a237e,#283593);overflow-y:auto}
+  .hof-title{font-family:var(--font-main);font-size:clamp(1.5rem,6.5vw,2.2rem);color:var(--yellow);text-shadow:3px 3px 0 rgba(0,0,0,.4);text-align:center;margin-bottom:3px}
+  .hof-subtitle{font-size:.75rem;color:rgba(255,255,255,.6);text-align:center;margin-bottom:12px}
+  .hof-list{width:100%;max-width:330px;margin-bottom:14px}
+  .hof-row{display:flex;align-items:center;padding:6px 12px;margin:3px 0;border-radius:11px;background:rgba(255,255,255,.1);gap:8px}
+  .hof-row.gold{background:rgba(255,213,79,.25);border:2px solid rgba(255,213,79,.5)}
+  .hof-row.silver{background:rgba(224,224,224,.2);border:2px solid rgba(224,224,224,.4)}
+  .hof-row.bronze{background:rgba(188,143,143,.2);border:2px solid rgba(205,127,50,.4)}
+  .hof-rank{font-family:var(--font-main);font-size:.95rem;color:rgba(255,255,255,.7);min-width:26px;text-align:center}
+  .hof-medal{font-size:1rem;min-width:22px;text-align:center}
+  .hof-name{font-family:var(--font-main);font-size:.95rem;color:#fff;flex:1;letter-spacing:1px}
+  .hof-score{font-family:var(--font-main);font-size:.95rem;color:var(--yellow)}
+  .hof-new{font-size:.6rem;background:var(--red);color:#fff;border-radius:50px;padding:1px 5px;margin-left:3px}
+
+  #name-input-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:8px 0}
+  #name-input-wrap p{font-size:.85rem;color:rgba(255,255,255,.85);text-align:center}
+  .letter-inputs{display:flex;gap:10px}
+  .letter-box{width:50px;height:58px;font-family:var(--font-main);font-size:1.9rem;text-align:center;text-transform:uppercase;background:rgba(255,255,255,.15);border:3px solid rgba(255,255,255,.4);border-radius:12px;color:#fff;caret-color:var(--yellow);outline:none}
+  .letter-box:focus{border-color:var(--yellow);background:rgba(255,213,79,.15)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<div id="ad-banner-top" class="ad-slot">ADVERTISEMENT</div>
+
+<div id="screen-start" class="screen">
+  <span class="mole-mascot">&#129432;</span>
+  <div class="game-title">WHACK-A-MOLE!</div>
+  <div class="game-subtitle">Supera i livelli, colpisci tutte le talpe!</div>
+  <div class="instructions">
+    <p>&#128296; Clicca / tocca le talpe per colpirle</p>
+    <p>&#9889; Colpi rapidi = moltiplicatore x2, x3&hellip;</p>
+    <p>&#128314; Ogni livello sblocca pi&ugrave; buche</p>
+    <p>&#128128; Le talpe si ritraggono &mdash; sii veloce!</p>
+    <p>&#9201; Hai 45 secondi &mdash; usali bene!</p>
+  </div>
+  <button class="btn btn-play" id="btn-start">&#9654; GIOCA!</button>
+  <button class="btn btn-rank" id="btn-hof-start">&#127942; CLASSIFICA</button>
+</div>
+
+<div id="game-hud" style="display:none">
+  <div class="hud-box"><div class="hud-label">SCORE</div><div class="hud-val" id="hud-score">0</div></div>
+  <div id="hud-timer-bar"><div id="hud-timer-fill"></div></div>
+  <div id="hud-multiplier">&#215;1</div>
+  <div class="hud-box"><div class="hud-label">LV</div><div class="hud-val" id="hud-level">1</div></div>
+  <div class="hud-box"><div class="hud-label">BEST</div><div class="hud-val" id="hud-best">0</div></div>
+</div>
+
+<div id="canvas-wrap" style="display:none">
+  <canvas id="game-canvas"></canvas>
+  <div id="level-banner">LIVELLO 2<span class="lv-sub">+2 buche!</span></div>
+</div>
+
+<div id="screen-gameover" class="screen hidden">
+  <div class="go-title">TEMPO SCADUTO!</div>
+  <div style="font-size:2.8rem;margin:6px 0">&#129432;&#128128;</div>
+  <div class="go-score" id="go-score">0</div>
+  <div class="go-best" id="go-best-label">Best score: 0</div>
+  <div class="go-new-record hidden" id="go-new-record">&#127881; NUOVO RECORD! &#127881;</div>
+  <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-play" id="btn-restart">&#128260; Rigioca</button>
+    <button class="btn btn-rank" id="btn-hof-go">&#127942; Classifica</button>
+  </div>
+</div>
+
+<div id="screen-hof" class="screen hidden">
+  <div class="hof-title">&#127942; HALL OF FAME</div>
+  <div class="hof-subtitle">TOP 10 CAMPIONI</div>
+  <div id="name-input-wrap" class="hidden">
+    <p>Nuovo record! Inserisci le tue iniziali:</p>
+    <div class="letter-inputs">
+      <input class="letter-box" id="l1" maxlength="1" inputmode="text">
+      <input class="letter-box" id="l2" maxlength="1" inputmode="text">
+      <input class="letter-box" id="l3" maxlength="1" inputmode="text">
+    </div>
+    <button class="btn btn-blue" id="btn-save-name">&#10004; SALVA</button>
+  </div>
+  <div class="hof-list" id="hof-list"></div>
+  <div class="hof-subtitle" style="margin-top:4px">&#127760; CLASSIFICA GLOBALE</div>
+  <div class="hof-list" id="hof-list-global"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btn btn-play" id="btn-play-from-hof">&#9654; GIOCA</button>
+    <button class="btn btn-red" id="btn-back-hof">&#10006; CHIUDI</button>
+  </div>
+</div>
+
+<div id="ad-banner-bottom" class="ad-slot">ADVERTISEMENT</div>
+
+<script>
+(function(){
+'use strict';
+
+// ============================================================
+// LEVELS  — scoreTarget = punti per sbloccare il livello successivo
+// ============================================================
+var LEVELS = [
+  { holes: 3, scoreTarget: 100  },
+  { holes: 5, scoreTarget: 250  },
+  { holes: 7, scoreTarget: 450  },
+  { holes: 9, scoreTarget: Infinity },
+];
+
+// Ordine in cui i buchi vengono attivati (centro verso esterno)
+// Griglia 3x3, indici 0-8:
+//  0 1 2
+//  3 4 5
+//  6 7 8
+var HOLE_ORDER = [4, 1, 7, 3, 5, 0, 2, 6, 8];
+
+var CFG = {
+  GAME_TIME:      45,
+  BASE_SCORE:     10,
+  MULT_WINDOW:    1100,
+  MAX_MULT:       5,
+  MOLE_MIN_UP:    850,
+  MOLE_MAX_UP:    1950,
+  SHRINK_START:   0.50,
+  ANIM_IN:        200,
+  ANIM_OUT:       175,
+  SPAWN_MIN:      460,
+  SPAWN_MAX:      1000,
+  MAX_ACTIVE_FRAC:0.50,
+  HEAD_EMERGE:    0.90,   // fraction of headR that peeks above ground
+};
+
+var LS_BEST = 'wam3_best';
+var LS_HOF  = 'wam3_hof';
+
+// ============================================================
+// STATE
+// ============================================================
+var gState      = 'start';
+var score       = 0;
+var bestScore   = 0;
+var timeLeft    = CFG.GAME_TIME;
+var multiplier  = 1;
+var lastHitTime = 0;
+var currentLevel    = 0;
+var activeHoleCount = LEVELS[0].holes;
+
+var gameTimer   = null;
+var spawnTimer  = null;
+var rafId       = null;
+var moles       = [];
+var hofPending  = null;
+var hofFromGO   = false;
+
+// Layout
+var W, H;
+var ALL_HOLES   = [];
+var activeHoles = [];
+var HOLE_R;
+
+// ============================================================
+// DOM
+// ============================================================
+var screenStart  = document.getElementById('screen-start');
+var screenGO     = document.getElementById('screen-gameover');
+var screenHOF    = document.getElementById('screen-hof');
+var gameHUD      = document.getElementById('game-hud');
+var canvasWrap   = document.getElementById('canvas-wrap');
+var canvas       = document.getElementById('game-canvas');
+var ctx          = canvas.getContext('2d');
+var hudScore     = document.getElementById('hud-score');
+var hudBest      = document.getElementById('hud-best');
+var hudFill      = document.getElementById('hud-timer-fill');
+var hudMult      = document.getElementById('hud-multiplier');
+var hudLevel     = document.getElementById('hud-level');
+var lvBanner     = document.getElementById('level-banner');
+var hofList      = document.getElementById('hof-list');
+var nameWrap     = document.getElementById('name-input-wrap');
+var l1 = document.getElementById('l1');
+var l2 = document.getElementById('l2');
+var l3 = document.getElementById('l3');
+var goScore      = document.getElementById('go-score');
+var goBestLbl    = document.getElementById('go-best-label');
+var goNewRec     = document.getElementById('go-new-record');
+
+// ============================================================
+// LAYOUT — full grass canvas
+// ============================================================
+function computeLayout(){
+  var maxW   = Math.min(window.innerWidth, 520);
+  var availH = canvasWrap.clientHeight || (window.innerHeight - 90*2 - 50);
+  W = maxW;
+  H = Math.max(availH, 180);
+  canvas.width  = W;
+  canvas.height = H;
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+
+  var COLS = 3, ROWS = 3;
+  var mX = W * 0.07;
+  var mY = H * 0.07;
+  var cellW = (W - mX*2) / COLS;
+  var cellH = (H - mY*2) / ROWS;
+
+  HOLE_R = Math.min(cellW, cellH) * 0.285;
+
+  ALL_HOLES = [];
+  for(var r=0; r<ROWS; r++){
+    for(var c=0; c<COLS; c++){
+      ALL_HOLES.push({
+        x: mX + cellW*c + cellW/2,
+        y: mY + cellH*r + cellH/2,
+      });
+    }
+  }
+  rebuildActiveHoles(activeHoleCount);
+}
+
+function rebuildActiveHoles(count){
+  activeHoleCount = count;
+  var indices = HOLE_ORDER.slice(0, count);
+  activeHoles = indices.map(function(i){ return { x:ALL_HOLES[i].x, y:ALL_HOLES[i].y, idx:i }; });
+  moles = activeHoles.map(function(_,i){ return createMole(i); });
+}
+
+function createMole(i){
+  return { i:i, state:'idle', progress:0, upTimer:0, upDuration:0 };
+}
+
+// ============================================================
+// PERSISTENCE
+// ============================================================
+function loadBest(){
+  var v = parseInt(localStorage.getItem(LS_BEST)||'0');
+  bestScore = isNaN(v)?0:v;
+}
+function saveBest(s){ if(s>bestScore){ bestScore=s; localStorage.setItem(LS_BEST,s); } }
+function loadHOF(){ try{ return JSON.parse(localStorage.getItem(LS_HOF)||'[]'); }catch(e){ return []; } }
+function saveHOF(a){ localStorage.setItem(LS_HOF, JSON.stringify(a)); }
+
+// ============================================================
+// DRAWING
+// ============================================================
+function drawBackground(){
+  var g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,   '#76c442');
+  g.addColorStop(0.45,'#5ab02e');
+  g.addColorStop(1,   '#2e7d32');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+
+  // subtle grass lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.055)';
+  ctx.lineWidth = 1;
+  for(var y=0; y<H; y+=16){
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+
+  // daisies (fixed positions)
+  var daisies = [
+    [.07,.1],[.93,.07],[.18,.52],[.83,.58],
+    [.5,.04],[.3,.8],[.7,.76],[.05,.87],
+    [.95,.88],[.55,.93],[.42,.16],[.62,.2]
+  ];
+  for(var d=0;d<daisies.length;d++){
+    drawDaisy(daisies[d][0]*W, daisies[d][1]*H, 5);
+  }
+}
+
+function drawDaisy(x,y,r){
+  ctx.save();
+  for(var i=0;i<6;i++){
+    var a = (i/6)*Math.PI*2;
+    ctx.beginPath();
+    ctx.ellipse(x+Math.cos(a)*r*.9, y+Math.sin(a)*r*.9, r*.5, r*.3, a, 0, Math.PI*2);
+    ctx.fillStyle='rgba(255,250,200,0.7)'; ctx.fill();
+  }
+  ctx.beginPath(); ctx.arc(x,y,r*.44,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,204,0,0.8)'; ctx.fill();
+  ctx.restore();
+}
+
+function drawHole(h){
+  var x=h.x, y=h.y, r=HOLE_R;
+  ctx.save();
+  // outer shadow mound
+  ctx.beginPath();
+  ctx.ellipse(x, y+r*.22, r*1.25, r*.44, 0, 0, Math.PI*2);
+  ctx.fillStyle='rgba(0,0,0,0.22)'; ctx.fill();
+  // dirt ring
+  ctx.beginPath();
+  ctx.ellipse(x, y, r*1.1, r*.34, 0, 0, Math.PI*2);
+  ctx.fillStyle='#6d4c41'; ctx.fill();
+  // inner hole
+  ctx.beginPath();
+  ctx.ellipse(x, y, r*.88, r*.26, 0, 0, Math.PI*2);
+  ctx.fillStyle='#1a0800'; ctx.fill();
+  ctx.restore();
+}
+
+function drawGhostHoles(){
+  var activeSet = {};
+  for(var i=0;i<activeHoles.length;i++) activeSet[activeHoles[i].idx]=true;
+  for(var j=0;j<ALL_HOLES.length;j++){
+    if(activeSet[j]) continue;
+    var h = ALL_HOLES[j];
+    ctx.save();
+    ctx.globalAlpha = 0.18;
+    ctx.beginPath();
+    ctx.ellipse(h.x, h.y, HOLE_R*.88, HOLE_R*.26, 0, 0, Math.PI*2);
+    ctx.fillStyle='#1a0800'; ctx.fill();
+    ctx.restore();
+  }
+}
+
+function ease(t){ return t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
+
+function drawMole(m){
+  if(m.state==='idle') return;
+  var h = activeHoles[m.i];
+  var hx=h.x, hy=h.y, r=HOLE_R;
+  var headR = r * 0.80;
+
+  // emergence fraction
+  var frac = 0;
+  if(m.state==='rising')  frac = ease(m.progress);
+  if(m.state==='up')      frac = 1;
+  if(m.state==='falling') frac = 1 - ease(m.progress);
+  if(m.state==='hit')     frac = Math.max(0, 1 - ease(m.progress)*1.6);
+
+  // shrink while UP
+  if(m.state==='up'){
+    var ratio = m.upTimer / m.upDuration;
+    if(ratio > CFG.SHRINK_START){
+      var sf = 1 - (ratio-CFG.SHRINK_START)/(1-CFG.SHRINK_START);
+      frac *= Math.max(0.08, sf);
+    }
+  }
+  if(frac < 0.02) return;
+
+  // head centre Y: emerges just above hole ellipse rim
+  // at frac=1 → headCY = hy - headR*HEAD_EMERGE  (top of head ~headR*1.9 above hy)
+  // at frac=0 → headCY = hy + headR (fully hidden)
+  var emergeAmount = headR * CFG.HEAD_EMERGE;
+  var headCY = hy - emergeAmount*frac + headR*(1-frac);
+
+  var isHit  = m.state==='hit';
+  var skin   = isHit ? '#ff6e40' : '#a1887f';
+
+  ctx.save();
+  // Clip: only render above hole rim (hy + small overshoot)
+  var clipBottom = hy + HOLE_R*.18;
+  ctx.beginPath();
+  ctx.rect(hx - headR*1.7, -9999, headR*3.4, clipBottom + 9999);
+  ctx.clip();
+
+  // neck stub
+  ctx.beginPath();
+  ctx.ellipse(hx, headCY + headR*.72, headR*.5, headR*.46, 0, 0, Math.PI*2);
+  ctx.fillStyle = skin; ctx.fill();
+
+  // head circle
+  ctx.beginPath();
+  ctx.arc(hx, headCY, headR, 0, Math.PI*2);
+  ctx.fillStyle = skin; ctx.fill();
+
+  // face plate
+  ctx.beginPath();
+  ctx.ellipse(hx, headCY + headR*.22, headR*.52, headR*.4, 0, 0, Math.PI*2);
+  ctx.fillStyle = '#d7ccc8'; ctx.fill();
+
+  // nose
+  ctx.beginPath();
+  ctx.ellipse(hx, headCY + headR*.08, headR*.18, headR*.12, 0, 0, Math.PI*2);
+  ctx.fillStyle = isHit ? '#fff' : '#e91e63'; ctx.fill();
+
+  // eyes
+  var eyeOffsets = [-1, 1];
+  for(var e=0;e<2;e++){
+    var side = eyeOffsets[e];
+    var ex = hx + side * headR*.34;
+    var ey = headCY - headR*.2;
+    ctx.beginPath();
+    ctx.arc(ex, ey, headR*.135, 0, Math.PI*2);
+    ctx.fillStyle = isHit ? '#fff' : '#212121'; ctx.fill();
+    if(!isHit){
+      ctx.beginPath();
+      ctx.arc(ex + headR*.04, ey - headR*.04, headR*.045, 0, Math.PI*2);
+      ctx.fillStyle='#fff'; ctx.fill();
+    }
+  }
+
+  // blush
+  if(!isHit){
+    var blushOffsets = [-1,1];
+    for(var b=0;b<2;b++){
+      ctx.beginPath();
+      ctx.ellipse(hx+blushOffsets[b]*headR*.48, headCY+headR*.15, headR*.16, headR*.1, 0, 0, Math.PI*2);
+      ctx.fillStyle='rgba(244,143,177,.5)'; ctx.fill();
+    }
+  }
+
+  // hit stars
+  if(isHit){
+    var p = ease(m.progress);
+    for(var s=0;s<5;s++){
+      var a = (s/5)*Math.PI*2 + p*4;
+      var dd = headR*(0.7 + p*1.4);
+      drawStar(hx+Math.cos(a)*dd, headCY+Math.sin(a)*dd, headR*.2, 5, p);
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawStar(cx,cy,r,pts,fade){
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, 1-fade);
+  ctx.fillStyle = '#ffd54f';
+  ctx.beginPath();
+  for(var i=0;i<pts*2;i++){
+    var angle = (i*Math.PI)/pts - Math.PI/2;
+    var rr = i%2===0 ? r : r*.4;
+    if(i===0) ctx.moveTo(cx+Math.cos(angle)*rr, cy+Math.sin(angle)*rr);
+    else      ctx.lineTo(cx+Math.cos(angle)*rr, cy+Math.sin(angle)*rr);
+  }
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// ============================================================
+// GAME LOOP
+// ============================================================
+var lastTs = 0;
+function gameLoop(ts){
+  var dt = Math.min(ts - lastTs, 80);
+  lastTs = ts;
+  update(dt);
+  render();
+  if(gState==='playing') rafId = requestAnimationFrame(gameLoop);
+}
+
+function update(dt){
+  for(var i=0;i<moles.length;i++){
+    var m = moles[i];
+    if(m.state==='rising'){
+      m.progress += dt / CFG.ANIM_IN;
+      if(m.progress>=1){ m.progress=0; m.state='up'; m.upTimer=0; }
+    } else if(m.state==='up'){
+      m.upTimer += dt;
+      if(m.upTimer >= m.upDuration){ m.state='falling'; m.progress=0; }
+    } else if(m.state==='falling'){
+      m.progress += dt / CFG.ANIM_OUT;
+      if(m.progress>=1){ m.state='idle'; m.progress=0; }
+    } else if(m.state==='hit'){
+      m.progress += dt / 310;
+      if(m.progress>=1){ m.state='idle'; m.progress=0; }
+    }
+  }
+  checkLevelUp();
+}
+
+function render(){
+  ctx.clearRect(0,0,W,H);
+  drawBackground();
+  drawGhostHoles();
+  for(var i=0;i<activeHoles.length;i++) drawHole(activeHoles[i]);
+  for(var j=0;j<moles.length;j++) drawMole(moles[j]);
+}
+
+// ============================================================
+// LEVEL UP
+// ============================================================
+function checkLevelUp(){
+  if(currentLevel >= LEVELS.length-1) return;
+  if(score >= LEVELS[currentLevel].scoreTarget){
+    currentLevel++;
+    var newCount = LEVELS[currentLevel].holes;
+    if(newCount !== activeHoleCount){
+      clearTimeout(spawnTimer);
+      var added = newCount - activeHoleCount;
+      // keep existing mole states where possible
+      var oldMoles = moles.slice();
+      rebuildActiveHoles(newCount);
+      // restore old mole states by hole idx
+      var oldByIdx = {};
+      for(var i=0;i<activeHoles.length;i++){
+        oldByIdx[activeHoles[i].idx] = i;
+      }
+      for(var k=0;k<oldMoles.length;k++){
+        // map old index (before rebuild) to new index
+        var oldHoleIdx = HOLE_ORDER[k]; // not quite right — use simpler approach
+      }
+      // simpler: just keep first N moles state intact, new ones start idle
+      for(var n=0;n<Math.min(oldMoles.length, moles.length);n++){
+        moles[n].state    = oldMoles[n].state;
+        moles[n].progress = oldMoles[n].progress;
+        moles[n].upTimer  = oldMoles[n].upTimer;
+        moles[n].upDuration=oldMoles[n].upDuration;
+      }
+      hudLevel.textContent = currentLevel+1;
+      showLvBanner(currentLevel+1, added);
+      setTimeout(scheduleSpawn, 1300);
+    }
+  }
+}
+
+function showLvBanner(lv, added){
+  lvBanner.innerHTML = '&#11088; LIVELLO '+lv+' &#11088;<span class="lv-sub">+'+added+' buch'+(added===1?'a!':'e!')+'</span>';
+  lvBanner.classList.add('show');
+  setTimeout(function(){ lvBanner.classList.remove('show'); }, 1800);
+}
+
+// ============================================================
+// SPAWN
+// ============================================================
+function scheduleSpawn(){
+  if(gState!=='playing') return;
+  var delay = CFG.SPAWN_MIN + Math.random()*(CFG.SPAWN_MAX-CFG.SPAWN_MIN);
+  spawnTimer = setTimeout(function(){
+    if(gState!=='playing') return;
+    spawnMole();
+    scheduleSpawn();
+  }, delay);
+}
+
+function spawnMole(){
+  var maxActive = Math.max(1, Math.ceil(activeHoleCount * CFG.MAX_ACTIVE_FRAC));
+  var active = 0;
+  for(var i=0;i<moles.length;i++) if(moles[i].state!=='idle') active++;
+  if(active >= maxActive) return;
+
+  var idle = [];
+  for(var j=0;j<moles.length;j++) if(moles[j].state==='idle') idle.push(moles[j]);
+  if(!idle.length) return;
+
+  var m = idle[Math.floor(Math.random()*idle.length)];
+  m.state='rising'; m.progress=0; m.upTimer=0;
+  var elapsed = CFG.GAME_TIME - timeLeft;
+  var speedFactor = 1 - (elapsed/CFG.GAME_TIME)*0.40;
+  m.upDuration = (CFG.MOLE_MIN_UP + Math.random()*(CFG.MOLE_MAX_UP-CFG.MOLE_MIN_UP)) * speedFactor;
+}
+
+// ============================================================
+// HIT DETECTION — generous hit zone, works well on PC too
+// ============================================================
+function handlePointer(e){
+  if(gState!=='playing') return;
+  e.preventDefault();
+  var rect = canvas.getBoundingClientRect();
+  var cx, cy;
+  if(e.touches){
+    cx = e.touches[0].clientX - rect.left;
+    cy = e.touches[0].clientY - rect.top;
+  } else {
+    cx = e.clientX - rect.left;
+    cy = e.clientY - rect.top;
+  }
+  // scale to canvas resolution
+  cx *= canvas.width  / rect.width;
+  cy *= canvas.height / rect.height;
+
+  for(var i=0;i<moles.length;i++){
+    var m = moles[i];
+    if(m.state!=='rising' && m.state!=='up') continue;
+    var h = activeHoles[m.i];
+    var headR = HOLE_R * 0.80;
+
+    var frac;
+    if(m.state==='rising') frac = ease(m.progress);
+    else {
+      frac = 1;
+      var ratio = m.upTimer / m.upDuration;
+      if(ratio > CFG.SHRINK_START){
+        var sf = 1-(ratio-CFG.SHRINK_START)/(1-CFG.SHRINK_START);
+        frac = Math.max(0.08, sf);
+      }
+    }
+    if(frac < 0.12) continue;
+
+    var emergeAmount = headR * CFG.HEAD_EMERGE;
+    var headCY = h.y - emergeAmount*frac + headR*(1-frac);
+
+    // Hit zone: big ellipse — 1.45× in X, 1.3× in Y
+    var hitRX = headR * 1.45;
+    var hitRY = headR * 1.30;
+    var dx = cx - h.x;
+    var dy = cy - headCY;
+    if((dx*dx)/(hitRX*hitRX) + (dy*dy)/(hitRY*hitRY) <= 1){
+      whack(m, cx, cy);
+      break;
+    }
+  }
+}
+
+function whack(m, px, py){
+  m.state='hit'; m.progress=0;
+  var now = Date.now();
+  if(now - lastHitTime < CFG.MULT_WINDOW) multiplier = Math.min(multiplier+1, CFG.MAX_MULT);
+  else multiplier = 1;
+  lastHitTime = now;
+  var pts = CFG.BASE_SCORE * multiplier;
+  score += pts;
+  hudScore.textContent = score;
+  hudMult.textContent  = '\xD7' + multiplier;
+  showHitFX(px, py, '+'+pts, multiplier);
+}
+
+function showHitFX(x,y,text,mult){
+  var el = document.createElement('div');
+  el.className='hit-fx';
+  el.textContent = text;
+  el.style.left = x+'px';
+  el.style.top  = y+'px';
+  if(mult>=3) el.style.color='#ff9800';
+  if(mult>=5){ el.style.color='#ff5722'; el.style.fontSize='2rem'; }
+  canvasWrap.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 720);
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startCountdown(){
+  timeLeft = CFG.GAME_TIME;
+  updateBar();
+  gameTimer = setInterval(function(){
+    timeLeft--;
+    updateBar();
+    if(timeLeft<=0){ clearInterval(gameTimer); clearTimeout(spawnTimer); endGame(); }
+  }, 1000);
+}
+
+function updateBar(){
+  var pct = (timeLeft/CFG.GAME_TIME)*100;
+  hudFill.style.width = pct+'%';
+  if(pct<30)      hudFill.style.background='linear-gradient(90deg,#ff5722,#d32f2f)';
+  else if(pct<60) hudFill.style.background='linear-gradient(90deg,#ffd54f,#ff8f00)';
+  else            hudFill.style.background='linear-gradient(90deg,#69f0ae,#1de9b6)';
+}
+
+// ============================================================
+// GAME START / END
+// ============================================================
+function startGame(){
+  score=0; multiplier=1; lastHitTime=0;
+  currentLevel=0; activeHoleCount=LEVELS[0].holes;
+  loadBest();
+  hudScore.textContent=0; hudBest.textContent=bestScore;
+  hudMult.textContent='\xD71'; hudLevel.textContent=1;
+
+  screenStart.classList.add('hidden');
+  screenGO.classList.add('hidden');
+  screenHOF.classList.add('hidden');
+  gameHUD.style.display   ='flex';
+  canvasWrap.style.display='flex';
+
+  gState='playing';
+  computeLayout();
+
+  lastTs = performance.now();
+  rafId = requestAnimationFrame(gameLoop);
+  startCountdown();
+  scheduleSpawn();
+}
+
+function endGame(){
+  gState='gameover';
+  cancelAnimationFrame(rafId);
+  render();
+  saveBest(score);
+  setTimeout(function(){
+    gameHUD.style.display='none';
+    canvasWrap.style.display='none';
+    goScore.textContent     = score;
+    goBestLbl.textContent   = 'Best score: '+bestScore;
+    goNewRec.classList.toggle('hidden', score<=0||score<bestScore);
+    screenGO.classList.remove('hidden');
+    hofFromGO = true;
+    setTimeout(function(){
+      screenGO.classList.add('hidden');
+      openHOF(score);
+    }, 600);
+  }, 350);
+}
+
+// ============================================================
+// HOF
+// ============================================================
+function openHOF(newScore){
+  gState='hof';
+  hofPending = (newScore!==undefined) ? newScore : null;
+  var hof = loadHOF();
+  var isRec = hofPending!==null && hofPending>0 && isNewRecord(hof, hofPending);
+  if(isRec){
+    nameWrap.classList.remove('hidden');
+    l1.value=''; l2.value=''; l3.value='';
+    var saveBtn = document.getElementById('btn-save-name');
+    if(saveBtn){ saveBtn.disabled = false; saveBtn.textContent = '✔ SALVA'; }
+    setTimeout(function(){ l1.focus(); }, 200);
+  } else {
+    nameWrap.classList.add('hidden');
+  }
+  renderHOF(hof, isRec ? hofPending : null);
+  renderHOFGlobal();
+  screenHOF.classList.remove('hidden');
+}
+
+function renderHOFGlobal(){
+  var el = document.getElementById('hof-list-global');
+  if(!el || !window.ClassificaGlobale) return;
+  el.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,.5);padding:20px;font-size:.88rem">Caricamento...</div>';
+  ClassificaGlobale.top('whack-a-mole', 10).then(function(rows){
+    if(!rows.length){ el.innerHTML='<div style="text-align:center;color:rgba(255,255,255,.5);padding:20px;font-size:.88rem">Nessun record globale ancora!<br>Sii il primo!</div>'; return; }
+    var medals=['&#127945;','&#127946;','&#129351;'];
+    var cls=['gold','silver','bronze'];
+    el.innerHTML='';
+    rows.forEach(function(entry,i){
+      var row = document.createElement('div');
+      row.className = 'hof-row'+(i<3?' '+cls[i]:'');
+      row.innerHTML =
+        '<span class="hof-rank">'+(i+1)+'</span>'+
+        '<span class="hof-medal">'+(medals[i]||'&middot;')+'</span>'+
+        '<span class="hof-name">'+(entry.player_name||'AAA').toUpperCase()+'</span>'+
+        '<span class="hof-score">'+entry.score+'</span>';
+      el.appendChild(row);
+    });
+  });
+}
+
+function isNewRecord(hof, s){
+  if(hof.length<10) return true;
+  return s > hof[hof.length-1].score;
+}
+
+function renderHOF(hof, hlScore){
+  var medals=['&#127945;','&#127946;','&#129351;'];
+  var cls=['gold','silver','bronze'];
+  hofList.innerHTML='';
+  var sorted = hof.slice().sort(function(a,b){ return b.score-a.score; }).slice(0,10);
+  if(!sorted.length){
+    hofList.innerHTML='<div style="text-align:center;color:rgba(255,255,255,.5);padding:20px;font-size:.88rem">Nessun record ancora!<br>Sii il primo!</div>';
+    return;
+  }
+  sorted.forEach(function(entry,i){
+    var row = document.createElement('div');
+    row.className = 'hof-row'+(i<3?' '+cls[i]:'');
+    var isNew = hlScore!==null && entry.score===hlScore && entry._new;
+    row.innerHTML =
+      '<span class="hof-rank">'+(i+1)+'</span>'+
+      '<span class="hof-medal">'+(medals[i]||'&middot;')+'</span>'+
+      '<span class="hof-name">'+entry.name+(isNew?'<span class="hof-new">NEW</span>':'')+'</span>'+
+      '<span class="hof-score">'+entry.score+'</span>';
+    hofList.appendChild(row);
+  });
+}
+
+function saveName(){
+  var name = (l1.value||'A')+(l2.value||'A')+(l3.value||'A');
+  var scoreToSend = hofPending;
+  var hof  = loadHOF();
+  var entry = {name:name.toUpperCase(), score:hofPending, _new:true};
+  hof.push(entry);
+  hof.sort(function(a,b){ return b.score-a.score; });
+  var trimmed = hof.slice(0,10);
+  trimmed.forEach(function(e){ if(e!==entry) delete e._new; });
+  saveHOF(trimmed);
+  hofPending = null;
+  nameWrap.classList.add('hidden');
+  renderHOF(trimmed, entry.score);
+  var btn = document.getElementById('btn-save-name');
+  if(btn){ btn.disabled = true; btn.textContent = '✓ SALVATO'; }
+  if(window.ClassificaGlobale){
+    ClassificaGlobale.invia('whack-a-mole', name.toUpperCase(), scoreToSend).then(renderHOFGlobal);
+  }
+}
+
+// ============================================================
+// LETTER BOX
+// ============================================================
+[l1,l2,l3].forEach(function(el,i,arr){
+  el.addEventListener('input', function(){
+    el.value = el.value.replace(/[^a-zA-Z]/g,'').toUpperCase().slice(-1);
+    if(el.value && i<arr.length-1) arr[i+1].focus();
+  });
+  el.addEventListener('keydown', function(ev){
+    if(ev.key==='Backspace'&&!el.value&&i>0) arr[i-1].focus();
+    if(ev.key==='Enter') saveName();
+  });
+});
+
+// ============================================================
+// BUTTON EVENTS
+// ============================================================
+document.getElementById('btn-start').addEventListener('click', startGame);
+document.getElementById('btn-hof-start').addEventListener('click', function(){
+  screenStart.classList.add('hidden'); openHOF();
+});
+document.getElementById('btn-restart').addEventListener('click', startGame);
+document.getElementById('btn-hof-go').addEventListener('click', function(){
+  screenGO.classList.add('hidden'); openHOF(score);
+});
+document.getElementById('btn-save-name').addEventListener('click', saveName);
+document.getElementById('btn-play-from-hof').addEventListener('click', startGame);
+document.getElementById('btn-back-hof').addEventListener('click', function(){
+  screenHOF.classList.add('hidden');
+  hofFromGO = false;
+  screenStart.classList.remove('hidden');
+  gState='start';
+});
+
+canvas.addEventListener('mousedown',  handlePointer);
+canvas.addEventListener('touchstart', handlePointer, {passive:false});
+window.addEventListener('resize', function(){ if(gState==='playing') computeLayout(); });
+
+// ============================================================
+// INIT
+// ============================================================
+loadBest();
+})();
+</script>
+</body>
+</html>
