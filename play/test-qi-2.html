@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/test-qi-2');}}catch(e){}})();</script>
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Test del QI 🎯 | GamesHTML.it</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --c1:#FF6B6B;--c2:#FFD93D;--c3:#6BCB77;--c4:#C77DFF;--c5:#4D96FF;--c6:#FF9F43;
+  --bg:#0d0d1a;--card:#14142a;--card2:#1e1e38;--border:rgba(255,255,255,0.09);
+  --white:#e8e0ff;--radius:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--white);}
+
+.orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.14;animation:orbf 14s ease-in-out infinite;}
+.orb1{width:380px;height:380px;background:var(--c4);top:-100px;right:-80px;}
+.orb2{width:300px;height:300px;background:#4D96FF;bottom:-60px;left:-60px;animation-delay:-6s;}
+.orb3{width:220px;height:220px;background:var(--c2);top:45%;left:40%;animation-delay:-10s;}
+@keyframes orbf{0%,100%{transform:translate(0,0);}50%{transform:translate(15px,22px);}}
+
+#app{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;overflow:hidden;}
+
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===== HOME ===== */
+#screen-start{padding:0;}
+.home-header{padding:16px 20px 8px;text-align:center;flex-shrink:0;}
+.home-header h1{font-family:'Fredoka One',cursive;font-size:clamp(1.7rem,6vw,2.4rem);background:linear-gradient(135deg,var(--c4),var(--c2),var(--c5),var(--c3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;}
+.home-header p{opacity:.4;font-weight:700;font-size:.78rem;margin-top:3px;}
+
+/* IQ meter preview */
+.iq-preview{flex-shrink:0;padding:10px 16px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.iq-scale{width:100%;height:10px;background:var(--card2);border-radius:10px;overflow:hidden;position:relative;}
+.iq-scale-bar{height:100%;width:75%;border-radius:10px;background:linear-gradient(90deg,var(--c5),var(--c4),var(--c2));animation:scalePulse 3s ease-in-out infinite;}
+@keyframes scalePulse{0%,100%{width:65%;}50%{width:82%;}}
+.iq-labels{display:flex;justify-content:space-between;width:100%;font-size:.68rem;opacity:.3;font-weight:800;}
+
+.home-list{flex:1;overflow-y:auto;padding:6px 14px 4px;display:flex;flex-direction:column;gap:6px;}
+.home-list::-webkit-scrollbar{display:none;}
+
+.cat-header{font-family:'Fredoka One',cursive;font-size:.8rem;letter-spacing:1.5px;text-transform:uppercase;opacity:.3;padding:4px 2px 2px;}
+.home-q-row{background:var(--card);border:2px solid var(--border);border-radius:12px;display:flex;align-items:center;gap:10px;padding:9px 12px;}
+.hqr-num{font-family:'Fredoka One',cursive;font-size:.9rem;width:22px;text-align:center;opacity:.25;flex-shrink:0;}
+.hqr-icon{font-size:1.3rem;flex-shrink:0;}
+.hqr-info{flex:1;min-width:0;}
+.hqr-name{font-family:'Fredoka One',cursive;font-size:.88rem;line-height:1.1;}
+.hqr-desc{font-size:.68rem;opacity:.38;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hqr-diff{font-family:'Fredoka One',cursive;font-size:.66rem;padding:2px 8px;border-radius:50px;flex-shrink:0;}
+.diff-easy{background:rgba(107,203,119,.2);color:var(--c3);}
+.diff-med{background:rgba(255,217,61,.2);color:var(--c2);}
+.diff-hard{background:rgba(199,125,255,.2);color:var(--c4);}
+
+.home-footer{padding:8px 14px 12px;flex-shrink:0;display:flex;flex-direction:column;gap:7px;}
+.home-footer-tabs{display:flex;gap:7px;}
+.hf-tab{flex:1;padding:8px;border-radius:10px;border:2px solid var(--border);font-family:'Fredoka One',cursive;font-size:.82rem;cursor:pointer;background:var(--card);color:var(--white);text-align:center;transition:.15s;}
+.hf-tab:hover{border-color:var(--c4);}
+.btn-start{width:100%;padding:13px;border-radius:12px;border:none;cursor:pointer;font-family:'Fredoka One',cursive;font-size:1.25rem;letter-spacing:.5px;background:linear-gradient(135deg,var(--c4),var(--c5));color:#fff;transition:.15s;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(199,125,255,.4);}
+.btn-start:active{transform:scale(.97);}
+
+/* ===== QUIZ SCREEN ===== */
+#screen-game{padding:8px 12px 8px;}
+.score-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;gap:6px;}
+.stat-chip{background:var(--card);border:2px solid var(--border);border-radius:50px;padding:5px 12px;font-weight:800;font-size:.78rem;display:flex;align-items:center;gap:4px;}
+.sv{color:var(--c2);font-family:'Fredoka One',cursive;font-size:.95rem;}
+
+/* PROGRESS BAR (segmented) */
+.progress-row{display:flex;justify-content:center;gap:3px;margin-bottom:7px;}
+.prog-dot{width:18px;height:5px;border-radius:3px;background:rgba(255,255,255,.09);transition:.3s;}
+.prog-dot.done{background:var(--c3);}.prog-dot.done.wrong{background:var(--c1);}
+.prog-dot.active{background:var(--c2);}
+
+.timer-wrap{height:5px;background:rgba(255,255,255,.07);border-radius:6px;overflow:hidden;margin-bottom:10px;}
+.timer-bar{height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,var(--c3),var(--c4),var(--c1));transition:width .08s linear,background .4s;}
+
+/* QUESTION CARD */
+.q-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:16px 14px;box-shadow:0 6px 28px rgba(0,0,0,.4);overflow-y:auto;max-height:calc(100dvh - 160px);}
+.q-card::-webkit-scrollbar{display:none;}
+.q-badge{font-size:.64rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.3;margin-bottom:4px;}
+.q-cat{font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:50px;display:inline-block;margin-bottom:8px;}
+.q-text{font-family:'Fredoka One',cursive;font-size:clamp(1rem,3.5vw,1.35rem);line-height:1.4;margin-bottom:14px;text-align:left;}
+
+/* Pattern display (SVG shapes, number sequences, etc.) */
+.q-visual{background:var(--card2);border-radius:12px;padding:14px;margin-bottom:12px;text-align:center;border:2px solid var(--border);}
+.q-visual .seq{font-family:'Fredoka One',cursive;font-size:clamp(1.3rem,5vw,2rem);color:var(--c2);letter-spacing:.1em;}
+.q-visual .matrix{display:grid;gap:10px;margin:0 auto;max-width:200px;}
+.q-visual .mcell{background:var(--bg);border-radius:8px;padding:8px;font-family:'Fredoka One',cursive;font-size:1.1rem;text-align:center;border:2px solid rgba(255,255,255,.07);}
+.q-visual .mcell.blank{background:rgba(199,125,255,.12);border-color:rgba(199,125,255,.4);color:var(--c4);}
+.q-visual .analogy{font-family:'Fredoka One',cursive;font-size:clamp(1rem,4vw,1.4rem);color:var(--white);line-height:1.7;}
+.q-visual .analogy span{color:var(--c4);}
+
+/* OPTIONS */
+.opts-grid{display:grid;gap:7px;}
+.opts-grid.cols2{grid-template-columns:1fr 1fr;}
+.opt{padding:12px 14px;border-radius:12px;border:2px solid var(--border);background:var(--card2);font-family:'Fredoka One',cursive;font-size:1rem;cursor:pointer;transition:.15s;color:var(--white);text-align:left;display:flex;align-items:center;gap:8px;}
+.opt:hover{border-color:var(--c4);background:rgba(199,125,255,.1);transform:translateX(3px);}
+.opt:active{transform:scale(.97);}
+.opt-letter{width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:.8rem;flex-shrink:0;}
+.opt.ok{border-color:var(--c3)!important;background:rgba(107,203,119,.15);color:var(--c3);pointer-events:none;}
+.opt.ok .opt-letter{background:var(--c3);color:#000;}
+.opt.bad{border-color:var(--c1)!important;background:rgba(255,107,107,.15);color:var(--c1);animation:shake .35s;pointer-events:none;}
+.opt.bad .opt-letter{background:var(--c1);color:#fff;}
+.opt.reveal{border-color:var(--c3)!important;background:rgba(107,203,119,.1);pointer-events:none;}
+.opt.reveal .opt-letter{background:var(--c3);color:#000;}
+.opt.disabled{pointer-events:none;opacity:.5;}
+
+/* Feedback */
+.q-feedback{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;margin-top:8px;font-weight:800;font-size:.85rem;animation:fadeUp .3s ease;}
+.q-feedback.correct{background:rgba(107,203,119,.15);border:2px solid rgba(107,203,119,.3);color:var(--c3);}
+.q-feedback.wrong{background:rgba(255,107,107,.15);border:2px solid rgba(255,107,107,.3);color:var(--c1);}
+.q-feedback.time{background:rgba(255,217,61,.1);border:2px solid rgba(255,217,61,.25);color:var(--c2);}
+
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-5px);}40%{transform:translateX(5px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+
+/* ===== RESULTS ===== */
+#screen-results{padding:10px 14px 14px;overflow-y:auto;}
+#screen-results::-webkit-scrollbar{display:none;}
+.res-hero{text-align:center;padding:4px 0 10px;}
+.res-emoji{font-size:3.2rem;display:block;animation:bounce 2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-9px);}}
+.res-title{font-family:'Fredoka One',cursive;font-size:1.5rem;margin:6px 0 2px;}
+
+/* IQ SCORE DISPLAY */
+.iq-display{margin:8px 0 12px;}
+.iq-number{font-family:'Fredoka One',cursive;font-size:clamp(4rem,14vw,6rem);background:linear-gradient(135deg,var(--c4),var(--c2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.iq-label{font-family:'Fredoka One',cursive;font-size:1rem;opacity:.6;}
+.iq-band{display:inline-block;padding:6px 18px;border-radius:50px;font-family:'Fredoka One',cursive;font-size:.95rem;margin:8px 0 12px;}
+
+/* IQ METER */
+.iq-meter{width:100%;height:14px;background:var(--card2);border-radius:14px;overflow:hidden;margin:6px 0 4px;position:relative;}
+.iq-meter-fill{height:100%;border-radius:14px;background:linear-gradient(90deg,var(--c5),var(--c4),var(--c2));transition:width 1.2s cubic-bezier(.34,1.2,.64,1);}
+.iq-meter-labels{display:flex;justify-content:space-between;font-size:.65rem;opacity:.3;font-weight:800;margin-bottom:10px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+.stat-box{background:var(--card);border:2px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center;}
+.stat-box .sv2{font-family:'Fredoka One',cursive;font-size:1.4rem;display:block;}
+.stat-box .sl{font-size:.68rem;opacity:.4;font-weight:800;margin-top:1px;}
+
+/* CAT SCORES */
+.cat-scores{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:12px;}
+.cat-card{background:var(--card);border:2px solid var(--border);border-radius:11px;padding:9px 10px;display:flex;align-items:center;gap:8px;}
+.cat-card .cc-icon{font-size:1.2rem;flex-shrink:0;}
+.cat-card .cc-name{font-size:.72rem;font-weight:800;opacity:.55;flex:1;}
+.cat-card .cc-score{font-family:'Fredoka One',cursive;font-size:1rem;}
+
+.name-form{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:9px;}
+.name-form p{font-weight:800;margin-bottom:7px;font-size:.85rem;}
+.name-row{display:flex;gap:5px;}
+.name-row input{flex:1;padding:8px 10px;border-radius:9px;border:2px solid var(--border);background:var(--card2);color:var(--white);font-family:'Nunito',sans-serif;font-size:.85rem;font-weight:700;outline:none;}
+.name-row input:focus{border-color:var(--c4);}
+.res-btns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;}
+
+/* ===== LEADERBOARD ===== */
+#screen-leaderboard{padding:10px 14px;overflow-y:auto;}
+#screen-leaderboard::-webkit-scrollbar{display:none;}
+.lb-title{font-family:'Fredoka One',cursive;font-size:1.3rem;text-align:center;margin-bottom:10px;}
+.lb-tabs{display:flex;gap:6px;margin-bottom:10px;}
+.lb-tab{flex:1;padding:8px;border-radius:9px;border:2px solid var(--border);background:var(--card);font-family:'Fredoka One',cursive;font-size:.85rem;cursor:pointer;transition:.2s;text-align:center;}
+.lb-tab.active{background:linear-gradient(135deg,var(--c4),var(--c5));color:#fff;border-color:transparent;}
+.lb-row{display:flex;align-items:center;gap:9px;padding:9px 12px;background:var(--card);border:2px solid var(--border);border-radius:11px;margin-bottom:5px;}
+.lb-rank{font-family:'Fredoka One',cursive;font-size:1rem;width:28px;text-align:center;}
+.lb-rank.gold{color:var(--c2);}.lb-rank.silver{color:#aaa;}.lb-rank.bronze{color:#cd7f32;}
+.lb-name{flex:1;font-weight:800;font-size:.85rem;}
+.lb-iq{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--c4);}
+.lb-pts{font-size:.72rem;opacity:.35;font-weight:700;}
+.lb-empty{text-align:center;opacity:.4;font-weight:700;padding:20px;font-size:.82rem;}
+.giscus-box{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:14px;}
+.giscus-box h3{font-family:'Fredoka One',cursive;color:var(--c4);margin-bottom:5px;}
+.giscus-box p{font-size:.78rem;opacity:.6;font-weight:700;margin-bottom:10px;line-height:1.5;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:10px 22px;border-radius:50px;font-family:'Fredoka One',cursive;font-size:.92rem;cursor:pointer;border:none;transition:.15s;}
+.btn:hover{transform:translateY(-2px);}.btn:active{transform:scale(.96);}
+.btn-primary{background:linear-gradient(135deg,var(--c4),var(--c5));color:#fff;}
+.btn-green{background:linear-gradient(135deg,var(--c3),#00b4d8);color:#fff;}
+.btn-yellow{background:linear-gradient(135deg,var(--c2),var(--c6));color:#1a1a2e;}
+.btn-red{background:linear-gradient(135deg,var(--c1),var(--c6));color:#fff;}
+.btn-sm{padding:7px 15px;font-size:.8rem;}
+
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--card2);border:2px solid rgba(255,255,255,.1);border-radius:50px;padding:8px 20px;font-family:'Fredoka One',cursive;font-size:.92rem;z-index:999;transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;pointer-events:none;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+<div class="orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+<div id="toast"></div>
+<div id="app">
+
+  <!-- HOME -->
+  <div id="screen-start" class="screen active">
+    <div class="home-header">
+      <h1>🎯 Test del QI</h1>
+      <p>20 domande · logica · pattern · ragionamento</p>
+    </div>
+    <div class="iq-preview">
+      <div class="iq-scale"><div class="iq-scale-bar"></div></div>
+      <div class="iq-labels"><span>70</span><span>85</span><span>100</span><span>115</span><span>130+</span></div>
+    </div>
+    <div class="home-list" id="home-list"></div>
+    <div class="home-footer">
+      <div class="home-footer-tabs">
+        <div class="hf-tab" onclick="showScreen('leaderboard')">🏆 Classifica</div>
+        <div class="hf-tab" style="opacity:.4;cursor:default;">⏱️ ~8 min</div>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">🧠 SCOPRI IL TUO QI!</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-game" class="screen">
+    <div class="score-bar">
+      <div class="stat-chip">✅ <span class="sv" id="sv-correct">0</span></div>
+      <div class="stat-chip" id="sv-cat" style="font-weight:800;flex:1;justify-content:center;font-size:.72rem;"></div>
+      <div class="stat-chip">📋 <span class="sv" id="sv-qnum">1/20</span></div>
+    </div>
+    <div class="progress-row" id="progress-row"></div>
+    <div class="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+    <div id="game-content"></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="res-hero">
+      <span class="res-emoji" id="res-emoji">🧠</span>
+      <div class="res-title" id="res-title"></div>
+    </div>
+    <div class="iq-display" style="text-align:center;">
+      <div class="iq-number" id="iq-number">0</div>
+      <div class="iq-label">QI stimato</div>
+    </div>
+    <div class="iq-band" id="iq-band"></div>
+    <div class="iq-meter"><div class="iq-meter-fill" id="iq-meter-fill" style="width:0%"></div></div>
+    <div class="iq-meter-labels"><span>70</span><span>85</span><span>100</span><span>115</span><span>130</span></div>
+    <div class="stats-row">
+      <div class="stat-box"><span class="sv2" id="r-correct" style="color:var(--c3)">0</span><span class="sl">Corrette</span></div>
+      <div class="stat-box"><span class="sv2" id="r-wrong" style="color:var(--c1)">0</span><span class="sl">Sbagliate</span></div>
+      <div class="stat-box"><span class="sv2" id="r-streak" style="color:var(--c2)">0</span><span class="sl">Max Streak</span></div>
+    </div>
+    <div class="cat-scores" id="cat-scores"></div>
+    <div class="name-form" id="name-form">
+      <p>📝 Salva il tuo QI:</p>
+      <div class="name-row">
+        <input id="player-name" placeholder="Il tuo nome..." maxlength="20">
+        <button class="btn btn-green btn-sm" onclick="saveScore()">Salva</button>
+      </div>
+    </div>
+    <div class="res-btns">
+      <button class="btn btn-primary" onclick="startQuiz()">🔄 Rifai il test!</button>
+      <button class="btn btn-yellow" onclick="showScreen('leaderboard')">🏆 Classifica</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="screen-leaderboard" class="screen">
+    <div class="lb-title">🏆 Classifica QI</div>
+    <div class="lb-tabs">
+      <div class="lb-tab active" onclick="switchLbTab('local',this)">📱 Locale</div>
+      <div class="lb-tab" onclick="switchLbTab('global',this)">🌍 Globale</div>
+    </div>
+    <div id="lb-local-panel">
+      <div id="lb-local-list"></div>
+      <div style="display:flex;gap:7px;margin-top:9px;">
+        <button class="btn btn-red btn-sm" onclick="clearLocalLb()">🗑️ Cancella</button>
+        <button class="btn btn-primary btn-sm" onclick="showScreen('start')">🏠 Home</button>
+      </div>
+    </div>
+    <div id="lb-global-panel" style="display:none;">
+      <div id="lb-global-list"></div>
+      <div style="margin-top:9px;">
+        <button class="btn btn-primary btn-sm" onclick="showScreen('start')">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// QUESTION BANK — 20 domande, 4 categorie
+// =============================================
+const CATS={
+  seq:{name:'Sequenze',icon:'🔢',color:'var(--c2)'},
+  logic:{name:'Logica',icon:'🔷',color:'var(--c5)'},
+  verbal:{name:'Verbale',icon:'📝',color:'var(--c3)'},
+  spatial:{name:'Spaziale',icon:'🔷',color:'var(--c4)'},
+  math:{name:'Matematica',icon:'➗',color:'var(--c6)'},
+};
+
+const QUESTIONS=[
+  // --- SEQUENZE (numeri) ---
+  {
+    cat:'seq',diff:1,
+    text:'Quale numero viene dopo nella serie?',
+    visual:{type:'seq',content:'2 — 4 — 8 — 16 — ?'},
+    opts:['24','28','32','36'],correct:2,
+    explanation:'Ogni numero è il doppio del precedente. 16 × 2 = 32.'
+  },
+  {
+    cat:'seq',diff:1,
+    text:'Completa la serie numerica:',
+    visual:{type:'seq',content:'1 — 1 — 2 — 3 — 5 — 8 — ?'},
+    opts:['10','11','13','15'],correct:2,
+    explanation:'È la serie di Fibonacci: ogni numero è la somma dei due precedenti. 5+8=13.'
+  },
+  {
+    cat:'seq',diff:2,
+    text:'Quale numero manca nella serie?',
+    visual:{type:'seq',content:'3 — 6 — 11 — 18 — 27 — ?'},
+    opts:['33','36','38','42'],correct:2,
+    explanation:'Le differenze sono +3, +5, +7, +9, +11. Quindi 27+11=38.'
+  },
+  {
+    cat:'seq',diff:2,
+    text:'Trova il numero mancante:',
+    visual:{type:'seq',content:'1 — 4 — 9 — 16 — 25 — ?'},
+    opts:['30','33','36','49'],correct:2,
+    explanation:'Sono i quadrati perfetti: 1², 2², 3², 4², 5², 6²=36.'
+  },
+  {
+    cat:'seq',diff:3,
+    text:'Completa la sequenza:',
+    visual:{type:'seq',content:'2 — 6 — 12 — 20 — 30 — ?'},
+    opts:['38','40','42','44'],correct:2,
+    explanation:'Le differenze sono +4, +6, +8, +10, +12. Quindi 30+12=42.'
+  },
+
+  // --- LOGICA ---
+  {
+    cat:'logic',diff:1,
+    text:'Se tutti i Blim sono Blom, e tutti i Blom sono Blam, allora:',
+    visual:null,
+    opts:['Tutti i Blim sono Blam','Tutti i Blam sono Blim','Nessun Blim è Blam','Non si può sapere'],correct:0,
+    explanation:'Per sillogismo: se A⊆B e B⊆C, allora A⊆C. Quindi tutti i Blim sono Blam.'
+  },
+  {
+    cat:'logic',diff:2,
+    text:'In una classe di 30 studenti, 18 giocano a calcio e 15 giocano a basket. Quanti giocano ad entrambi, se nessuno non gioca a nulla?',
+    visual:null,
+    opts:['2','3','5','7'],correct:1,
+    explanation:'18 + 15 - 30 = 3 studenti giocano a entrambi gli sport.'
+  },
+  {
+    cat:'logic',diff:2,
+    text:'Marco è più alto di Luca. Luca è più alto di Sara. Paolo è più basso di Sara. Chi è il più basso?',
+    visual:null,
+    opts:['Luca','Sara','Paolo','Marco'],correct:2,
+    explanation:'Ordine: Marco > Luca > Sara > Paolo. Paolo è il più basso.'
+  },
+  {
+    cat:'logic',diff:3,
+    text:'Se piove, allora il terreno è bagnato. Il terreno è bagnato. Quindi:',
+    visual:null,
+    opts:['Sicuramente piove','Potrebbe non piovere','Non piove','Dipende dalla stagione'],correct:1,
+    explanation:'Errore logico: il terreno potrebbe essere bagnato per altri motivi (irrigazione, ecc.). Non si può concludere che piova.'
+  },
+  {
+    cat:'logic',diff:3,
+    text:'5 macchine producono 5 pezzi in 5 minuti. Quante macchine servono per produrre 100 pezzi in 100 minuti?',
+    visual:null,
+    opts:['100','50','10','5'],correct:3,
+    explanation:'Ogni macchina produce 1 pezzo ogni 5 min → 20 pezzi in 100 min. Per 100 pezzi: 100÷20=5 macchine.'
+  },
+
+  // --- ANALOGIE VERBALI ---
+  {
+    cat:'verbal',diff:1,
+    text:'Completa l\'analogia:',
+    visual:{type:'analogy',content:'Uccello : Volare = Pesce : ?'},
+    opts:['Saltare','Nuotare','Correre','Volare'],correct:1,
+    explanation:'L\'uccello si muove volando, il pesce si muove nuotando.'
+  },
+  {
+    cat:'verbal',diff:1,
+    text:'Completa l\'analogia:',
+    visual:{type:'analogy',content:'Medico : Ospedale = Cuoco : ?'},
+    opts:['Cibo','Ricetta','Cucina','Ristorante'],correct:3,
+    explanation:'Il medico lavora in ospedale, il cuoco lavora in un ristorante.'
+  },
+  {
+    cat:'verbal',diff:2,
+    text:'Quale parola NON appartiene al gruppo?',
+    visual:{type:'analogy',content:'Rosa — Tulipano — Girasole — Quercia — Margherita'},
+    opts:['Rosa','Tulipano','Quercia','Margherita'],correct:2,
+    explanation:'Rosa, Tulipano, Girasole e Margherita sono fiori. La Quercia è un albero.'
+  },
+  {
+    cat:'verbal',diff:2,
+    text:'Completa l\'analogia:',
+    visual:{type:'analogy',content:'Libro : Biblioteca = Quadro : ?'},
+    opts:['Museo','Artista','Pennello','Cornice'],correct:0,
+    explanation:'I libri si trovano nelle biblioteche, i quadri si trovano nei musei.'
+  },
+  {
+    cat:'verbal',diff:3,
+    text:'Quale parola completa correttamente la serie?',
+    visual:{type:'analogy',content:'Acqua : Freddo = Ferro : ?'},
+    opts:['Metallo','Caldo','Duro','Grigio'],correct:1,
+    explanation:'L\'acqua può essere fredda (proprietà termica opposta al caldo), il ferro può essere caldo — il contrario della sua natura fredda al tatto.'
+  },
+
+  // --- MATRICI / SPAZIALE ---
+  {
+    cat:'spatial',diff:1,
+    text:'Quale numero completa la matrice?',
+    visual:{type:'matrix',rows:2,cols:3,cells:['2','4','6','8','10','?'],blank:5},
+    opts:['11','12','13','14'],correct:1,
+    explanation:'La serie è +2 per ogni cella: 2,4,6,8,10,12.'
+  },
+  {
+    cat:'spatial',diff:2,
+    text:'Quale numero completa la matrice?',
+    visual:{type:'matrix',rows:3,cols:3,cells:['1','2','3','4','5','6','7','8','?'],blank:8},
+    opts:['9','10','11','12'],correct:0,
+    explanation:'La matrice mostra i numeri da 1 a 9 in ordine. Il numero mancante è 9.'
+  },
+  {
+    cat:'spatial',diff:2,
+    text:'Nella matrice ogni riga moltiplica il primo per il secondo. Cosa c\'è al posto del ?',
+    visual:{type:'matrix',rows:3,cols:3,cells:['2','3','6','4','5','20','3','7','?'],blank:8},
+    opts:['10','18','21','24'],correct:2,
+    explanation:'In ogni riga, col1 × col2 = col3. Quindi 3 × 7 = 21.'
+  },
+  {
+    cat:'spatial',diff:3,
+    text:'Osserva lo schema. Ogni colonna ha una regola. Quale numero manca?',
+    visual:{type:'matrix',rows:3,cols:3,cells:['3','6','9','5','10','15','4','8','?'],blank:8},
+    opts:['10','11','12','14'],correct:2,
+    explanation:'In ogni riga, col2 = col1×2, col3 = col1×3. Quindi 4×3=12.'
+  },
+
+  // --- MATEMATICA ---
+  {
+    cat:'math',diff:2,
+    text:'Un treno viaggia a 90 km/h. Quanti km percorre in 40 minuti?',
+    visual:null,
+    opts:['45 km','50 km','60 km','72 km'],correct:2,
+    explanation:'40 min = 2/3 di ora. 90 × (2/3) = 60 km.'
+  },
+  {
+    cat:'math',diff:3,
+    text:'Qual è il 15% di 240?',
+    visual:null,
+    opts:['24','30','36','48'],correct:2,
+    explanation:'10% di 240 = 24. 5% = 12. 15% = 24 + 12 = 36.'
+  },
+];
+
+// =============================================
+// BUILD HOME LIST
+// =============================================
+(()=>{
+  const el=document.getElementById('home-list');
+  const diff2label={1:'Facile',2:'Medio',3:'Difficile'};
+  const diff2class={1:'easy',2:'med',3:'hard'};
+  let lastCat='';
+  QUESTIONS.forEach((q,i)=>{
+    if(q.cat!==lastCat){
+      el.innerHTML+=`<div class="cat-header">${CATS[q.cat].icon} ${CATS[q.cat].name}</div>`;
+      lastCat=q.cat;
+    }
+    el.innerHTML+=`<div class="home-q-row">
+      <div class="hqr-num">${i+1}</div>
+      <div class="hqr-icon">${CATS[q.cat].icon}</div>
+      <div class="hqr-info">
+        <div class="hqr-name">Domanda ${i+1} — ${CATS[q.cat].name}</div>
+        <div class="hqr-desc">${q.text.length>50?q.text.slice(0,50)+'…':q.text}</div>
+      </div>
+      <div class="hqr-diff diff-${diff2class[q.diff]}">${diff2label[q.diff]}</div>
+    </div>`;
+  });
+})();
+
+// =============================================
+// STATE
+// =============================================
+let Q={
+  idx:0,correct:0,wrong:0,streak:0,maxStreak:0,
+  answered:false,
+  catScores:{},
+  timerStart:0,timerDuration:0,
+  dots:[],
+};
+let timerInterval=null;
+const TOTAL=QUESTIONS.length;
+
+// =============================================
+// SCREEN
+// =============================================
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  if(name==='leaderboard')renderLocalLb();
+}
+
+// =============================================
+// QUIZ FLOW
+// =============================================
+function startQuiz(){
+  Q={idx:0,correct:0,wrong:0,streak:0,maxStreak:0,answered:false,catScores:{},timerStart:0,timerDuration:0,dots:[]};
+  Object.keys(CATS).forEach(k=>Q.catScores[k]={correct:0,total:0});
+  QUESTIONS.forEach(q=>Q.catScores[q.cat].total++);
+  document.getElementById('sv-correct').textContent='0';
+  buildProgressDots();
+  showScreen('game');
+  loadQuestion();
+}
+
+function buildProgressDots(){
+  const r=document.getElementById('progress-row');r.innerHTML='';
+  QUESTIONS.forEach((_,i)=>r.innerHTML+=`<div class="prog-dot${i===0?' active':''}" id="pd${i}"></div>`);
+}
+
+function updateDot(idx,correct){
+  const d=document.getElementById('pd'+idx);if(!d)return;
+  d.className='prog-dot done'+(correct?'':' wrong');
+  const next=document.getElementById('pd'+(idx+1));if(next){next.className='prog-dot active';}
+}
+
+function loadQuestion(){
+  stopTimer();
+  Q.answered=false;
+  const q=QUESTIONS[Q.idx];
+  document.getElementById('sv-qnum').textContent=(Q.idx+1)+'/'+TOTAL;
+  document.getElementById('sv-cat').textContent=CATS[q.cat].icon+' '+CATS[q.cat].name;
+
+  // Render visual
+  let visualHTML='';
+  if(q.visual){
+    if(q.visual.type==='seq'){
+      visualHTML=`<div class="q-visual"><div class="seq">${q.visual.content}</div></div>`;
+    } else if(q.visual.type==='analogy'){
+      visualHTML=`<div class="q-visual"><div class="analogy">${q.visual.content.replace(/([^:]+:[^=]+=)/,'<span>$1</span>')}</div></div>`;
+    } else if(q.visual.type==='matrix'){
+      const cols=q.visual.cols,cells=q.visual.cells;
+      visualHTML=`<div class="q-visual"><div class="matrix" style="grid-template-columns:repeat(${cols},1fr)">`+
+        cells.map((c,i)=>`<div class="mcell${i===q.visual.blank?' blank':''}">${c}</div>`).join('')+
+        `</div></div>`;
+    }
+  }
+
+  // Render opts (2 cols if all short)
+  const allShort=q.opts.every(o=>o.length<10);
+  const letters=['A','B','C','D'];
+  const optsHTML=q.opts.map((o,i)=>`<div class="opt" id="opt${i}" onclick="selectAnswer(${i})"><div class="opt-letter">${letters[i]}</div>${o}</div>`).join('');
+
+  document.getElementById('game-content').innerHTML=`
+    <div class="q-card" id="q-card">
+      <div class="q-badge">Domanda ${Q.idx+1} di ${TOTAL}</div>
+      <div class="q-cat" style="background:${CATS[q.cat].color}22;color:${CATS[q.cat].color};">${CATS[q.cat].icon} ${CATS[q.cat].name}</div>
+      <div class="q-text">${q.text}</div>
+      ${visualHTML}
+      <div class="opts-grid${allShort?' cols2':''}">${optsHTML}</div>
+      <div id="q-feedback"></div>
+    </div>`;
+
+  // Timer: più tempo per domande difficili
+  const timerMs=q.diff===1?20000:q.diff===2?28000:38000;
+  startTimer(timerMs,()=>{
+    if(!Q.answered){
+      Q.answered=true;
+      handleTimeout(q);
+    }
+  });
+}
+
+function selectAnswer(idx){
+  if(Q.answered)return;
+  Q.answered=true;
+  stopTimer();
+  const q=QUESTIONS[Q.idx];
+  const correct=idx===q.correct;
+
+  // Style options
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    if(i===q.correct) b.classList.add(correct?'ok':'reveal');
+    else if(i===idx&&!correct) b.classList.add('bad');
+    else b.classList.add('disabled');
+  });
+
+  // Feedback
+  const fb=document.getElementById('q-feedback');
+  if(fb){
+    fb.innerHTML=`<div class="q-feedback ${correct?'correct':'wrong'}">
+      ${correct?'✅ Corretto!':'❌ Sbagliato!'} ${q.explanation}
+    </div>`;
+  }
+
+  // Stats
+  if(correct){
+    Q.correct++;Q.streak++;
+    if(Q.streak>Q.maxStreak)Q.maxStreak=Q.streak;
+    Q.catScores[q.cat].correct++;
+    document.getElementById('sv-correct').textContent=Q.correct;
+    showToast('+'+getPoints(q.diff)+' punti! '+(Q.streak>1?'🔥×'+Q.streak:''),'var(--c3)');
+  } else {
+    Q.wrong++;Q.streak=0;
+    showToast('Sbagliato! La risposta era: '+q.opts[q.correct],'var(--c1)');
+  }
+  updateDot(Q.idx,correct);
+
+  setTimeout(advanceQuestion,1600);
+}
+
+function handleTimeout(q){
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    if(i===q.correct)b.classList.add('reveal');else b.classList.add('disabled');
+  });
+  const fb=document.getElementById('q-feedback');
+  if(fb)fb.innerHTML=`<div class="q-feedback time">⏰ Tempo scaduto! ${q.explanation}</div>`;
+  Q.wrong++;Q.streak=0;
+  updateDot(Q.idx,false);
+  showToast('Tempo scaduto! ⏰','var(--c2)');
+  setTimeout(advanceQuestion,1800);
+}
+
+function advanceQuestion(){
+  Q.idx++;
+  if(Q.idx>=TOTAL)showResults();
+  else loadQuestion();
+}
+
+function getPoints(diff){return diff===1?5:diff===2?10:15;}
+
+// =============================================
+// TIMER
+// =============================================
+function startTimer(ms,onEnd){
+  clearInterval(timerInterval);Q.timerStart=Date.now();Q.timerDuration=ms;
+  const bar=document.getElementById('timer-bar');
+  bar.style.width='100%';bar.style.background='linear-gradient(90deg,var(--c3),var(--c4),var(--c1))';
+  timerInterval=setInterval(()=>{
+    const pct=Math.max(0,1-(Date.now()-Q.timerStart)/ms);
+    bar.style.width=(pct*100)+'%';
+    if(pct<0.25)bar.style.background='linear-gradient(90deg,var(--c1),#cc0000)';
+    if(pct<=0){clearInterval(timerInterval);onEnd();}
+  },50);
+}
+function stopTimer(){clearInterval(timerInterval);}
+
+// =============================================
+// RESULTS
+// =============================================
+function showResults(){
+  stopTimer();
+  qiGlobalSaved=false;
+  const nf=document.getElementById('name-form');
+  if(nf) nf.innerHTML=`<p>📝 Salva il tuo QI:</p>
+      <div class="name-row">
+        <input id="player-name" placeholder="Il tuo nome..." maxlength="20">
+        <button class="btn btn-green btn-sm" onclick="saveScore()">Salva</button>
+      </div>`;
+
+  // Calcola IQ stimato (media 100, SD 15)
+  // Score raw: punti per difficoltà con bonus streak
+  let raw=0;
+  QUESTIONS.forEach((q,i)=>{
+    // rebuild: da Q.catScores
+  });
+  // Calcolo semplice: % corrette * 100 + bonus
+  const pct=Q.correct/TOTAL;
+  const iq=Math.round(70 + pct*75 + Math.min(Q.maxStreak*2,10));
+  // Range 70-145
+  const iqClamped=Math.max(70,Math.min(145,iq));
+
+  showScreen('results');
+
+  // Animate IQ number
+  let displayed=70;
+  const target=iqClamped;
+  const step=Math.ceil((target-displayed)/30);
+  const anim=setInterval(()=>{
+    displayed+=step;
+    if(displayed>=target){displayed=target;clearInterval(anim);}
+    document.getElementById('iq-number').textContent=displayed;
+  },40);
+
+  // IQ meter fill
+  setTimeout(()=>{
+    const pctMeter=(iqClamped-70)/75;
+    document.getElementById('iq-meter-fill').style.width=Math.min(100,pctMeter*100)+'%';
+  },200);
+
+  let emoji,title,band,bandColor;
+  if(iqClamped>=130){emoji='🧠';title='Genio!';band='Eccezionale (130+)';bandColor='linear-gradient(135deg,var(--c4),var(--c2))';}
+  else if(iqClamped>=120){emoji='⭐';title='Molto superiore!';band='Superiore (120-129)';bandColor='linear-gradient(135deg,var(--c5),var(--c4))';}
+  else if(iqClamped>=110){emoji='💡';title='Sopra la media!';band='Medio-alto (110-119)';bandColor='linear-gradient(135deg,var(--c3),var(--c5))';}
+  else if(iqClamped>=90){emoji='👍';title='Nella norma!';band='Nella media (90-109)';bandColor='linear-gradient(135deg,var(--c2),var(--c6))';}
+  else if(iqClamped>=80){emoji='📚';title='Tanta strada ancora!';band='Sotto la media (80-89)';bandColor='linear-gradient(135deg,var(--c6),var(--c1))';}
+  else{emoji='💪';title='Allenati ancora!';band='In crescita (70-79)';bandColor='linear-gradient(135deg,var(--c1),#c0392b)';}
+
+  document.getElementById('res-emoji').textContent=emoji;
+  document.getElementById('res-title').textContent=title;
+  const iqBand=document.getElementById('iq-band');iqBand.textContent=band;iqBand.style.background=bandColor;
+
+  document.getElementById('r-correct').textContent=Q.correct;
+  document.getElementById('r-wrong').textContent=Q.wrong;
+  document.getElementById('r-streak').textContent=Q.maxStreak;
+
+  // Category breakdown
+  const catsUsed=Object.keys(Q.catScores).filter(k=>Q.catScores[k].total>0);
+  document.getElementById('cat-scores').innerHTML=catsUsed.map(k=>{
+    const cs=Q.catScores[k];const pct2=cs.total>0?Math.round(cs.correct/cs.total*100):0;
+    return `<div class="cat-card"><div class="cc-icon">${CATS[k].icon}</div><div class="cc-name">${CATS[k].name}</div><div class="cc-score" style="color:${CATS[k].color}">${cs.correct}/${cs.total} <span style="font-size:.72rem;opacity:.5;">(${pct2}%)</span></div></div>`;
+  }).join('');
+
+  // Store for leaderboard
+  window._lastIQ=iqClamped;
+  renderGlobalLb();
+}
+
+// =============================================
+// LEADERBOARD
+// =============================================
+let qiGlobalSaved=false;
+function saveScore(){
+  if(qiGlobalSaved)return;
+  qiGlobalSaved=true;
+  const name=document.getElementById('player-name').value.trim()||'Anonimo';
+  const scores=JSON.parse(localStorage.getItem('qi_scores')||'[]');
+  scores.push({name,iq:window._lastIQ,correct:Q.correct,date:new Date().toLocaleDateString('it-IT')});
+  scores.sort((a,b)=>b.iq-a.iq);scores.splice(10);
+  localStorage.setItem('qi_scores',JSON.stringify(scores));
+  document.getElementById('name-form').innerHTML=`<p style="color:var(--c3);font-weight:800;text-align:center;padding:4px 0;">✅ Salvato! QI ${window._lastIQ} — Bravissimo ${name}!</p>`;
+  if(window.ClassificaGlobale){
+    ClassificaGlobale.invia('test-qi-2',name,window._lastIQ).then(renderGlobalLb);
+  }
+}
+function renderGlobalLb(){
+  const el=document.getElementById('lb-global-list');
+  if(!el||!window.ClassificaGlobale)return;
+  el.innerHTML='<div class="lb-empty">Caricamento...</div>';
+  ClassificaGlobale.top('test-qi-2',10).then(function(rows){
+    if(!rows.length){el.innerHTML='<div class="lb-empty">Nessun risultato globale ancora.<br>Fai il tuo primo test! 🧠🌍</div>';return;}
+    el.innerHTML=rows.map((s,i)=>{
+      const rc=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+      const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1);
+      return `<div class="lb-row"><div class="lb-rank ${rc}">${medal}</div><div class="lb-name">${(s.player_name||'Anonimo')}</div><div class="lb-iq">QI ${s.score}</div></div>`;
+    }).join('');
+  });
+}
+function renderLocalLb(){
+  const scores=JSON.parse(localStorage.getItem('qi_scores')||'[]');
+  const el=document.getElementById('lb-local-list');if(!el)return;
+  if(!scores.length){el.innerHTML='<div class="lb-empty">Nessun risultato ancora.<br>Fai il tuo primo test! 🧠</div>';return;}
+  el.innerHTML=scores.map((s,i)=>{
+    const rc=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1);
+    return `<div class="lb-row"><div class="lb-rank ${rc}">${medal}</div><div class="lb-name">${s.name}</div><div class="lb-pts">${s.correct}/20 corrette · ${s.date}</div><div class="lb-iq">QI ${s.iq}</div></div>`;
+  }).join('');
+}
+function clearLocalLb(){if(confirm('Cancellare la classifica?')){localStorage.removeItem('qi_scores');renderLocalLb();}}
+function switchLbTab(tab,el){
+  document.querySelectorAll('.lb-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  document.getElementById('lb-local-panel').style.display=tab==='local'?'block':'none';
+  document.getElementById('lb-global-panel').style.display=tab==='global'?'block':'none';
+  if(tab==='global')renderGlobalLb();
+}
+
+// =============================================
+// UTILS
+// =============================================
+function showToast(msg,color='var(--c3)'){
+  const t=document.getElementById('toast');t.textContent=msg;t.style.borderColor=color;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);
+}
+</script>
+<script>/*homefix*/(function(){
+var done=new WeakSet();
+function hit(e){var r=document.createRange(),res=false;
+ for(var n=e.firstChild;n;n=n.nextSibling){if(n.nodeType!==3||!n.textContent.trim())continue;r.selectNodeContents(n);
+  var rs=r.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width>1&&q.left<50&&q.right>12&&q.top<50&&q.bottom>12)res=true}}
+ return res}
+function tick(){try{
+ var left=false;
+ var all=document.body.getElementsByTagName('*');
+ for(var i=0;i<all.length;i++){var e=all[i];
+  if(e.closest('a[href="/giochi"]')||e.tagName==='SCRIPT'||e.tagName==='STYLE')continue;
+  var cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.2)continue;
+  if(!hit(e))continue;
+  left=true;
+  var a=e,p=null;
+  while(a&&a!==document.body){var r=a.getBoundingClientRect();
+   if(r.top<70&&r.left<=20&&r.width>=innerWidth*.55&&!done.has(a)){p=a;break}
+   a=a.parentElement}
+  if(p){done.add(p);var pl=parseFloat(getComputedStyle(p).paddingLeft)||0;
+   if(pl<50){p.style.boxSizing='border-box';p.style.paddingLeft='50px'}}
+ }
+ if(left){var h=document.querySelector('a[href="/giochi"]');if(h&&!h.__s){h.__s=1;h.style.width='30px';h.style.height='30px';h.style.top='4px';h.style.left='4px';h.style.fontSize='15px';h.style.opacity='.55'}}
+ }catch(x){}}
+setInterval(tick,900);setTimeout(tick,200);
+})();</script>
+</body>
+</html>

@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/sushi-counter');}}catch(e){}})();</script>
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🍣 SushiScore</title>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@400;700&family=Shippori+Mincho:wght@400;700;800&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8102E;
+    --red-dark: #8B0000;
+    --cream: #FFF8F0;
+    --cream2: #F5EDE0;
+    --ink: #1A0A00;
+    --gold: #D4A843;
+    --green: #2D6A4F;
+    --shadow: rgba(0,0,0,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* TEXTURE BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(200,16,46,0.03) 40px, rgba(200,16,46,0.03) 41px),
+      repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(200,16,46,0.03) 40px, rgba(200,16,46,0.03) 41px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; position: relative; z-index: 1; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* =================== SETUP SCREEN =================== */
+  #setup {
+    align-items: center;
+    padding: 40px 24px;
+    gap: 32px;
+  }
+
+  .logo {
+    text-align: center;
+  }
+
+  .logo-emoji {
+    font-size: 64px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .logo h1 {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 46px;
+    color: var(--red);
+    letter-spacing: 4px;
+    line-height: 1;
+    margin-top: 8px;
+  }
+
+  .logo p {
+    font-size: 13px;
+    color: #888;
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .setup-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 4px 24px var(--shadow);
+    border: 1px solid var(--cream2);
+  }
+
+  .setup-card h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--red);
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid var(--cream2);
+    border-radius: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--red);
+  }
+
+  .btn-add {
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    width: 46px;
+    height: 46px;
+    font-size: 22px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .btn-add:active { transform: scale(0.92); }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 36px;
+  }
+
+  .tag {
+    background: var(--cream2);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: tagIn 0.2s ease;
+  }
+
+  @keyframes tagIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .tag-del {
+    background: none;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+  }
+
+  .divider {
+    width: 100%;
+    max-width: 420px;
+    height: 1px;
+    background: var(--cream2);
+  }
+
+  .btn-start {
+    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 18px 40px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    max-width: 420px;
+    letter-spacing: 1px;
+    box-shadow: 0 6px 20px rgba(200,16,46,0.35);
+    transition: transform 0.1s, box-shadow 0.2s;
+  }
+
+  .btn-start:active { transform: scale(0.97); box-shadow: 0 3px 10px rgba(200,16,46,0.2); }
+
+  .btn-history {
+    background: none;
+    border: 2px solid var(--cream2);
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    color: #888;
+    cursor: pointer;
+    width: 100%;
+    max-width: 420px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .btn-history:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* =================== COUNTER SCREEN =================== */
+  #counter {
+    padding-bottom: 120px;
+  }
+
+  .counter-header {
+    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    padding: 20px 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .counter-header::after {
+    content: '🍣';
+    position: absolute;
+    right: -10px;
+    top: -10px;
+    font-size: 100px;
+    opacity: 0.1;
+  }
+
+  .counter-header .player-name {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 32px;
+    color: white;
+    letter-spacing: 3px;
+  }
+
+  .counter-header .session-date {
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 2px;
+    letter-spacing: 1px;
+  }
+
+  .total-badge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255,255,255,0.2);
+    border-radius: 16px;
+    padding: 12px 20px;
+    margin-top: 16px;
+  }
+
+  .total-num {
+    font-size: 48px;
+    font-weight: 700;
+    color: white;
+    line-height: 1;
+  }
+
+  .total-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.8);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .categories-grid {
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .category-card {
+    background: white;
+    border-radius: 18px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 2px 12px var(--shadow);
+    border: 1px solid var(--cream2);
+    gap: 16px;
+  }
+
+  .cat-name {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .cat-emoji {
+    font-size: 28px;
+  }
+
+  .cat-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cat-count {
+    font-size: 26px;
+    font-weight: 700;
+    min-width: 36px;
+    text-align: center;
+    color: var(--red);
+  }
+
+  .btn-minus, .btn-plus {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    transition: transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .btn-plus {
+    background: var(--red);
+    color: white;
+    box-shadow: 0 3px 10px rgba(200,16,46,0.3);
+  }
+
+  .btn-minus {
+    background: var(--cream2);
+    color: #666;
+  }
+
+  .btn-plus:active, .btn-minus:active { transform: scale(0.88); }
+
+  .counter-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid var(--cream2);
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    z-index: 100;
+    box-shadow: 0 -4px 20px var(--shadow);
+  }
+
+  .btn-save {
+    flex: 1;
+    background: linear-gradient(135deg, var(--green), #1B4332);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(45,106,79,0.35);
+    transition: transform 0.1s;
+  }
+
+  .btn-save:active { transform: scale(0.97); }
+
+  .btn-reset-session {
+    background: var(--cream2);
+    color: #888;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .btn-reset-session:active { transform: scale(0.97); }
+
+  /* =================== HISTORY SCREEN =================== */
+  #history {
+    padding-bottom: 40px;
+  }
+
+  .history-header {
+    background: var(--ink);
+    padding: 24px 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .history-header h2 {
+    font-family: 'Kaisei Decol', serif;
+    font-size: 26px;
+    color: var(--gold);
+    letter-spacing: 3px;
+  }
+
+  .btn-back {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .history-list {
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .history-card {
+    background: white;
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 12px var(--shadow);
+    border: 1px solid var(--cream2);
+    animation: cardIn 0.3s ease;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .history-card.record {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, #FFFBF0, white);
+  }
+
+  .history-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .history-date {
+    font-size: 12px;
+    color: #999;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .history-total {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+  }
+
+  .history-total-label {
+    font-size: 11px;
+    color: #999;
+    text-align: right;
+  }
+
+  .record-badge {
+    background: var(--gold);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    margin-top: 4px;
+    display: inline-block;
+  }
+
+  .history-breakdown {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--cream2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .breakdown-item {
+    background: var(--cream);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #555;
+  }
+
+  .empty-history {
+    text-align: center;
+    padding: 60px 40px;
+    color: #bbb;
+  }
+
+  .empty-history .emoji { font-size: 48px; display: block; margin-bottom: 16px; }
+  .empty-history p { font-size: 14px; line-height: 1.6; }
+
+  .btn-clear-history {
+    margin: 0 16px;
+    background: none;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 12px;
+    color: #bbb;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    width: calc(100% - 32px);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: white;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-size: 14px;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 24px 24px 0 0;
+    padding: 32px 24px 48px;
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal h3 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+
+  .modal p {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .modal-total {
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .modal-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  .btn-confirm {
+    background: linear-gradient(135deg, var(--green), #1B4332);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-share {
+    background: linear-gradient(135deg, #E91E8C, #C8102E);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(233,30,140,0.3);
+    transition: transform 0.1s;
+  }
+
+  .btn-share:active { transform: scale(0.97); }
+
+  .btn-cancel {
+    background: var(--cream2);
+    color: #888;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<!-- ===== SETUP SCREEN ===== -->
+<div id="setup" class="screen active">
+  <div class="logo">
+    <span class="logo-emoji">🍣</span>
+    <h1>SUSHI SCORE</h1>
+    <p>Chi mangia di più vince</p>
+  </div>
+
+  <div class="setup-card">
+    <h2>Il tuo nome</h2>
+    <div class="input-row">
+      <input type="text" id="nameInput" placeholder="Es: Nico" maxlength="20">
+    </div>
+  </div>
+
+  <div class="setup-card">
+    <h2>Categorie</h2>
+    <div class="input-row">
+      <input type="text" id="catInput" placeholder="Es: Nigiri, Maki..." maxlength="20">
+      <button class="btn-add" onclick="addCategory()">+</button>
+    </div>
+    <div class="tags" id="catTags"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <button class="btn-start" onclick="startSession()">🥢 Vai di bacchette!</button>
+  <button class="btn-history" onclick="showHistory()">📜 Le mie serate</button>
+</div>
+
+<!-- ===== COUNTER SCREEN ===== -->
+<div id="counter" class="screen">
+  <div class="counter-header">
+    <div class="player-name" id="displayName">NICO</div>
+    <div class="session-date" id="displayDate"></div>
+    <div class="total-badge">
+      <div class="total-num" id="totalCount">0</div>
+      <div class="total-label">pezzi totali</div>
+    </div>
+  </div>
+
+  <div class="categories-grid" id="categoriesGrid"></div>
+
+  <div class="counter-footer">
+    <button class="btn-reset-session" onclick="goBackToMenu()" title="Menu">🏠</button>
+    <button class="btn-reset-session" onclick="resetSession()">↺</button>
+    <button class="btn-save" onclick="showSaveModal()">✓ Salva serata</button>
+  </div>
+</div>
+
+<!-- ===== HISTORY SCREEN ===== -->
+<div id="history" class="screen">
+  <div class="history-header">
+    <button class="btn-back" onclick="showSetup()">←</button>
+    <h2>LE MIE SERATE</h2>
+  </div>
+  <div class="history-list" id="historyList"></div>
+  <button class="btn-clear-history" onclick="clearHistory()" id="clearBtn" style="display:none">🗑 Cancella tutto lo storico</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL SALVA -->
+<div class="modal-overlay" id="saveModal">
+  <div class="modal">
+    <h3>Salva la serata?</h3>
+    <div class="modal-total" id="modalTotal">0</div>
+    <p>pezzi mangiati stasera</p>
+    <div id="modalBreakdown" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px;"></div>
+    <div class="modal-buttons">
+      <button class="btn-confirm" onclick="saveSession()">💾 Salva e ricomincia</button>
+      <button class="btn-share" onclick="shareScore()">📲 Condividi il punteggio</button>
+      <button class="btn-cancel" onclick="closeSaveModal()">Annulla</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let playerName = '';
+let categories = [];
+let counts = {};
+const EMOJIS = ['🍣','🍱','🌊','🐟','🦐','🥢','🌿','🦑','🍚','🎌'];
+
+const CAT_EMOJIS = {
+  'nigiri': '🍣', 'maki': '🥢', 'temaki': '🌮', 'uramaki': '🫶',
+  'sashimi': '🐠', 'gunkan': '⛵', 'california': '🥑', 'philadelphia': '🧀',
+  'dragon': '🐉', 'spicy': '🌶️', 'tempura': '🍤', 'edamame': '🫘'
+};
+
+function getEmoji(name) {
+  const lower = name.toLowerCase();
+  for (const [key, emoji] of Object.entries(CAT_EMOJIS)) {
+    if (lower.includes(key)) return emoji;
+  }
+  return EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+}
+
+// ===== SETUP =====
+let tempCategories = [];
+
+// Default categories
+function initDefaults() {
+  if (tempCategories.length === 0) {
+    ['Nigiri', 'Maki', 'Sashimi', 'Uramaki'].forEach(c => {
+      tempCategories.push(c);
+    });
+    renderCatTags();
+  }
+}
+
+initDefaults();
+
+document.getElementById('catInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addCategory();
+});
+
+document.getElementById('nameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') e.target.blur();
+});
+
+function addCategory() {
+  const input = document.getElementById('catInput');
+  const val = input.value.trim();
+  if (!val) return;
+  if (tempCategories.includes(val)) { showToast('Categoria già presente!'); return; }
+  tempCategories.push(val);
+  input.value = '';
+  renderCatTags();
+}
+
+function removeCategory(name) {
+  tempCategories = tempCategories.filter(c => c !== name);
+  renderCatTags();
+}
+
+function renderCatTags() {
+  const container = document.getElementById('catTags');
+  container.innerHTML = tempCategories.map(c => `
+    <div class="tag">
+      ${getEmoji(c)} ${c}
+      <button class="tag-del" onclick="removeCategory('${c}')">×</button>
+    </div>
+  `).join('');
+}
+
+function startSession() {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) { showToast('Inserisci il tuo nome!'); return; }
+  if (tempCategories.length === 0) { showToast('Aggiungi almeno una categoria!'); return; }
+
+  playerName = name;
+  categories = [...tempCategories];
+  counts = {};
+  categories.forEach(c => counts[c] = 0);
+
+  document.getElementById('displayName').textContent = playerName.toUpperCase();
+  document.getElementById('displayDate').textContent = formatDate(new Date());
+
+  renderCategories();
+  updateTotal();
+
+  showScreen('counter');
+}
+
+// ===== COUNTER =====
+function renderCategories() {
+  const grid = document.getElementById('categoriesGrid');
+  grid.innerHTML = categories.map(cat => `
+    <div class="category-card" id="card-${cat}">
+      <span class="cat-emoji">${getEmoji(cat)}</span>
+      <span class="cat-name">${cat}</span>
+      <div class="cat-controls">
+        <button class="btn-minus" onclick="change('${cat}', -1)">−</button>
+        <span class="cat-count" id="count-${cat}">0</span>
+        <button class="btn-plus" onclick="change('${cat}', 1)">+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function change(cat, delta) {
+  counts[cat] = Math.max(0, (counts[cat] || 0) + delta);
+  document.getElementById(`count-${cat}`).textContent = counts[cat];
+  
+  // pulse animation
+  const el = document.getElementById(`count-${cat}`);
+  el.style.transform = 'scale(1.4)';
+  el.style.color = delta > 0 ? '#C8102E' : '#999';
+  setTimeout(() => {
+    el.style.transform = 'scale(1)';
+    el.style.color = '#C8102E';
+  }, 150);
+
+  updateTotal();
+}
+
+function updateTotal() {
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  document.getElementById('totalCount').textContent = total;
+}
+
+function getTotal() {
+  return Object.values(counts).reduce((a, b) => a + b, 0);
+}
+
+function resetSession() {
+  if (!confirm('Azzera tutti i contatori?')) return;
+  categories.forEach(c => {
+    counts[c] = 0;
+    document.getElementById(`count-${c}`).textContent = '0';
+  });
+  updateTotal();
+}
+
+// ===== SAVE MODAL =====
+function showSaveModal() {
+  const total = getTotal();
+  if (total === 0) { showToast('Non hai ancora mangiato niente! 🍣'); return; }
+  
+  document.getElementById('modalTotal').textContent = total;
+  
+  const breakdown = document.getElementById('modalBreakdown');
+  breakdown.innerHTML = categories
+    .filter(c => counts[c] > 0)
+    .map(c => `<div class="breakdown-item">${getEmoji(c)} ${c}: <strong>${counts[c]}</strong></div>`)
+    .join('');
+
+  document.getElementById('saveModal').classList.add('show');
+}
+
+function closeSaveModal() {
+  document.getElementById('saveModal').classList.remove('show');
+}
+
+function saveSession() {
+  const total = getTotal();
+  const session = {
+    id: Date.now(),
+    name: playerName,
+    date: new Date().toISOString(),
+    total: total,
+    breakdown: { ...counts }
+  };
+
+  const history = getHistory();
+  history.unshift(session);
+  localStorage.setItem('sushiHistory', JSON.stringify(history));
+
+  closeSaveModal();
+  showToast(`🎉 ${total} pezzi salvati!`);
+
+  // Reset for new game
+  setTimeout(() => {
+    categories.forEach(c => {
+      counts[c] = 0;
+      document.getElementById(`count-${c}`).textContent = '0';
+    });
+    updateTotal();
+    document.getElementById('displayDate').textContent = formatDate(new Date());
+  }, 800);
+}
+
+// ===== SHARE =====
+function buildShareText(total, countsObj) {
+  const history = getHistory();
+  const maxTotal = history.length > 0 ? Math.max(...history.map(h => h.total)) : 0;
+  const isRecord = total > maxTotal;
+
+  const breakdown = Object.entries(countsObj)
+    .filter(([,v]) => v > 0)
+    .map(([k, v]) => `${getEmoji(k)} ${k}: ${v}`)
+    .join(' | ');
+
+  const recordLine = isRecord ? '\n🏆 Nuovo record personale!' : '';
+
+  return `🍣 Ho appena mangiato ${total} pezzi di sushi!\n${breakdown}${recordLine}\n\nTraccia anche tu con SushiScore 👇\ngameshtml.it`;
+}
+
+function shareScore() {
+  const total = getTotal();
+  if (total === 0) { showToast('Conta qualcosa prima! 🍣'); return; }
+
+  const text = buildShareText(total, counts);
+
+  if (navigator.share) {
+    navigator.share({ text }).catch(() => {});
+  } else {
+    // Fallback: copia negli appunti
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('📋 Testo copiato! Incollalo dove vuoi.');
+    }).catch(() => {
+      showToast('Condivisione non supportata su questo browser');
+    });
+  }
+}
+
+// ===== HISTORY =====
+function getHistory() {
+  try {
+    return JSON.parse(localStorage.getItem('sushiHistory') || '[]');
+  } catch { return []; }
+}
+
+function showHistory() {
+  const history = getHistory();
+  const container = document.getElementById('historyList');
+  const clearBtn = document.getElementById('clearBtn');
+
+  if (history.length === 0) {
+    container.innerHTML = `
+      <div class="empty-history">
+        <span class="emoji">🍣</span>
+        <p>Nessuna serata salvata.<br>Vai a mangiare qualcosa!</p>
+      </div>
+    `;
+    clearBtn.style.display = 'none';
+  } else {
+    const maxTotal = Math.max(...history.map(h => h.total));
+    container.innerHTML = history.map((session, i) => {
+      const isRecord = session.total === maxTotal;
+      const breakdown = Object.entries(session.breakdown || {})
+        .filter(([,v]) => v > 0)
+        .map(([k, v]) => `<div class="breakdown-item">${getEmoji(k)} ${k}: <strong>${v}</strong></div>`)
+        .join('');
+
+      return `
+        <div class="history-card ${isRecord ? 'record' : ''}">
+          <div class="history-top">
+            <div>
+              <div class="history-date">${formatDate(new Date(session.date))}</div>
+              ${isRecord ? '<div class="record-badge">🏆 Record</div>' : ''}
+            </div>
+            <div style="text-align:right">
+              <div class="history-total">${session.total}</div>
+              <div class="history-total-label">pezzi</div>
+            </div>
+          </div>
+          ${breakdown ? `<div class="history-breakdown">${breakdown}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+    clearBtn.style.display = 'block';
+  }
+
+  showScreen('history');
+}
+
+function clearHistory() {
+  if (!confirm('Cancellare tutto lo storico? Non si può recuperare.')) return;
+  localStorage.removeItem('sushiHistory');
+  showHistory();
+  showToast('Storico cancellato');
+}
+
+// ===== NAVIGATION =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showSetup() { showScreen('setup'); }
+
+function goBackToMenu() {
+  const total = getTotal();
+  if (total > 0) {
+    if (!confirm('Tornare al menu? I pezzi non salvati andranno persi.')) return;
+  }
+  showScreen('setup');
+}
+
+// ===== UTILS =====
+function formatDate(date) {
+  return date.toLocaleDateString('it-IT', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
