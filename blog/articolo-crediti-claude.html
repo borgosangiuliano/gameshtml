@@ -1,0 +1,767 @@
+<!-- Creato con Claude AI (Anthropic) · GamesHTML.it · Prompt: Nicola Barbanti -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ho finito i crediti Claude in 3 giorni (e non me ne vergogno) — GamesHTML.it</title>
+  <meta name="description" content="La storia vera di come ho esaurito tutti i crediti Claude AI in soli 3 giorni costruendo GamesHTML.it. Con consigli pratici e il confronto con ChatGPT e Gemini.">
+  <meta name="keywords" content="claude ai crediti, claude pro, chatgpt vs claude, gemini ai, costruire sito con ai, gameshtml">
+  <meta property="og:title" content="Ho finito i crediti Claude in 3 giorni (e non me ne vergogno)">
+  <meta property="og:description" content="La storia vera di come ho esaurito tutti i crediti Claude AI in soli 3 giorni costruendo GamesHTML.it.">
+  <meta property="og:image" content="https://www.gameshtml.it/assets/img/foto-nicola-vino.png">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://www.gameshtml.it/blog/articolo-crediti-claude">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8263041495063014" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --black:   #0A0A0F;
+      --dark:    #12121A;
+      --card:    #1A1A26;
+      --border:  #2A2A3E;
+      --text:    #E8E8F0;
+      --muted:   #6B6B8A;
+      --accent:  #00FF88;
+      --accent2: #FF3366;
+      --accent3: #3399FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      padding-top: 60px;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 150;
+      background: rgba(10,10,15,0.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif; font-size: 26px;
+      letter-spacing: 2px; color: var(--text); text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-logo img {
+      height: 56px; width: auto; display: block;
+      object-fit: cover; clip-path: inset(10% 4% 10% 4%);
+      transform: scale(1.1); transform-origin: left center;
+    }
+    .hamburger {
+      display: flex; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: var(--text); border-radius: 2px; transition: all .25s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .mobile-menu {
+      display: none; flex-direction: column;
+      background: rgba(18,18,26,0.98); border-bottom: 1px solid var(--border);
+      padding: 12px 0; z-index: 200;
+      position: fixed; top: 60px; left: 0; right: 0;
+      backdrop-filter: blur(12px);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      color: var(--muted); text-decoration: none;
+      font-size: 15px; font-weight: 500;
+      padding: 12px 24px; transition: all .15s;
+      border-left: 3px solid transparent;
+    }
+    .mobile-menu a:hover { color: var(--accent); border-left-color: var(--accent); background: rgba(0,255,136,0.04); }
+    .mobile-social {
+      display: flex; gap: 16px; padding: 12px 24px;
+      border-top: 1px solid var(--border); margin-top: 4px;
+    }
+    .mobile-social a { color: var(--muted); font-size: 18px; text-decoration: none; padding: 0 !important; border: none !important; }
+    .mobile-social a:hover { color: var(--accent); background: none !important; }
+    .btn-donate-nav {
+      background: #0070BA; color: #fff;
+      font-size: 12px; font-weight: 700;
+      padding: 7px 16px; border-radius: 20px;
+      text-decoration: none; margin: 8px 24px 4px;
+      display: inline-block; text-align: center;
+    }
+
+    /* ── AD BANNER ── */
+    #ad-banner-top, #ad-banner-bottom {
+      background: #f0f0f0; width: 100%; height: 90px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── DONATION BANNER ── */
+    .donation-banner {
+      background: linear-gradient(135deg, #1a237e, #283593);
+      border-bottom: 1px solid #3949ab;
+      padding: 8px 20px; text-align: center;
+      font-size: 13px; color: #e8eaf6;
+    }
+    .donation-banner a { color: #82b1ff; font-weight: 600; text-decoration: none; }
+
+    /* ── ARTICLE LAYOUT ── */
+    .article-hero {
+      background: var(--dark);
+      border-bottom: 1px solid var(--border);
+      padding: 60px 24px 48px;
+      text-align: center;
+    }
+    .article-category {
+      display: inline-block;
+      background: rgba(255,51,102,0.12);
+      border: 1px solid rgba(255,51,102,0.3);
+      color: var(--accent2);
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 20px; margin-bottom: 20px;
+    }
+    .article-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(36px, 8vw, 72px);
+      line-height: 1; letter-spacing: 2px;
+      margin-bottom: 16px; max-width: 900px; margin-left: auto; margin-right: auto;
+    }
+    .article-title span { color: var(--accent2); }
+    .article-subtitle {
+      font-size: clamp(15px, 3vw, 19px);
+      color: var(--muted); max-width: 640px;
+      margin: 0 auto 28px; line-height: 1.6; font-weight: 300;
+    }
+    .article-meta {
+      display: flex; align-items: center; justify-content: center;
+      gap: 20px; flex-wrap: wrap;
+      font-size: 13px; color: var(--muted);
+    }
+    .article-meta span { display: flex; align-items: center; gap: 6px; }
+
+    .article-wrap {
+      max-width: 760px; margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+
+    /* ── TYPOGRAPHY ── */
+    .article-wrap p {
+      font-size: 17px; line-height: 1.85;
+      color: var(--text); margin-bottom: 24px;
+      font-weight: 400;
+    }
+    .article-wrap p strong { color: var(--accent); font-weight: 600; }
+    .article-wrap p em { color: var(--muted); font-style: italic; }
+
+    .article-wrap h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(28px, 5vw, 40px);
+      letter-spacing: 2px; color: var(--text);
+      margin: 48px 0 16px; line-height: 1;
+    }
+    .article-wrap h2 span { color: var(--accent); }
+    .article-wrap h3 {
+      font-size: 20px; font-weight: 700;
+      color: var(--text); margin: 32px 0 12px;
+    }
+
+    /* ── CALLOUT BOX ── */
+    .callout {
+      border-left: 3px solid var(--accent);
+      background: rgba(0,255,136,0.05);
+      padding: 20px 24px; margin: 32px 0;
+      border-radius: 0 8px 8px 0;
+      font-size: 16px; line-height: 1.7;
+      color: var(--text);
+    }
+    .callout.red {
+      border-left-color: var(--accent2);
+      background: rgba(255,51,102,0.05);
+    }
+    .callout.blue {
+      border-left-color: var(--accent3);
+      background: rgba(51,153,255,0.05);
+    }
+    .callout-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+
+    /* ── STAT BOXES ── */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px; margin: 32px 0;
+    }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px; text-align: center;
+    }
+    .stat-box .num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 44px; color: var(--accent);
+      line-height: 1; margin-bottom: 4px;
+    }
+    .stat-box .num.red { color: var(--accent2); }
+    .stat-box .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    /* ── AI COMPARISON TABLE ── */
+    .ai-table {
+      width: 100%; border-collapse: collapse;
+      margin: 32px 0; font-size: 14px;
+    }
+    .ai-table th {
+      background: var(--card); padding: 12px 16px;
+      text-align: left; font-weight: 700;
+      color: var(--muted); text-transform: uppercase;
+      font-size: 11px; letter-spacing: 0.1em;
+      border-bottom: 1px solid var(--border);
+    }
+    .ai-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(42,42,62,0.5);
+      vertical-align: top; line-height: 1.5;
+    }
+    .ai-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .ai-table .ai-name { font-weight: 700; color: var(--text); }
+    .ai-table .ai-vote {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px; letter-spacing: 1px;
+    }
+    .ai-table .ai-vote.s { color: var(--accent); }
+    .ai-table .ai-vote.a { color: #FFD700; }
+    .ai-table .ai-vote.b { color: var(--accent3); }
+    .ai-table .ai-vote.c { color: var(--muted); }
+
+    /* ── TIPS LIST ── */
+    .tips-list { list-style: none; margin: 24px 0; }
+    .tips-list li {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 14px 0; border-bottom: 1px solid rgba(42,42,62,0.5);
+      font-size: 16px; line-height: 1.6;
+    }
+    .tips-list li:last-child { border-bottom: none; }
+    .tips-list .tip-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 28px; color: var(--accent);
+      line-height: 1; flex-shrink: 0; width: 32px;
+    }
+
+    /* ── PHOTO ── */
+    .article-photo {
+      margin: 40px 0; border-radius: 12px;
+      overflow: hidden; border: 1px solid var(--border);
+      box-shadow: 0 8px 32px rgba(0,255,136,0.08);
+    }
+    .article-photo img {
+      width: 100%; display: block;
+      object-fit: cover; max-height: 420px;
+      object-position: center 30%;
+    }
+    .article-photo figcaption {
+      background: var(--card); padding: 10px 16px;
+      font-size: 12px; color: var(--muted);
+      text-align: center; font-style: italic;
+    }
+
+    /* ── TERMINAL ── */
+    .terminal {
+      background: #0d1117; border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 13px; line-height: 2; margin: 32px 0;
+    }
+    .terminal .t-green { color: var(--accent); }
+    .terminal .t-red   { color: var(--accent2); }
+    .terminal .t-blue  { color: var(--accent3); }
+    .terminal .t-muted { color: var(--muted); }
+
+    /* ── SHARE / NAV ARTICLE ── */
+    .article-footer-nav {
+      margin-top: 64px; padding-top: 40px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .back-to-blog {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--accent3); text-decoration: none;
+      font-size: 14px; font-weight: 500; transition: gap .2s;
+    }
+    .back-to-blog:hover { gap: 12px; }
+
+    /* ── TERMINAL SECTION ── */
+    .terminal-section {
+      background: var(--dark); border-top: 1px solid var(--border);
+      padding: 64px 24px; text-align: center;
+    }
+    .terminal-section h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 36px; letter-spacing: 2px; margin-bottom: 24px;
+    }
+    .terminal-box {
+      background: #0d1117; border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px;
+      font-family: 'Courier New', monospace; font-size: 13px;
+      color: var(--accent); max-width: 560px; margin: 0 auto 24px;
+      line-height: 2.2; min-height: 110px; text-align: left;
+    }
+    .cursor { display: inline-block; width: 9px; height: 14px; background: var(--accent); animation: blink .7s infinite; vertical-align: middle; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .btn-primary {
+      display: inline-block; background: var(--accent); color: var(--black);
+      font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 14px 32px; border-radius: 4px; text-decoration: none;
+      transition: all .2s; box-shadow: 0 0 20px rgba(0,255,136,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(0,255,136,0.5); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark); border-top: 1px solid var(--border);
+      padding: 40px 24px 24px; text-align: center;
+    }
+    .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 3px; margin-bottom: 12px; }
+    .footer-logo span { color: var(--accent); }
+    .footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color .2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-donate { margin: 12px 0; }
+    .footer-donate a {
+      background: #0070BA; color: #fff; font-size: 13px; font-weight: 700;
+      padding: 10px 24px; border-radius: 20px; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; transition: all .2s;
+    }
+    .footer-donate a:hover { background: #005ea6; transform: translateY(-1px); }
+    .footer-copy { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 16px; }
+    .footer-copy a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .article-wrap { padding: 32px 16px 60px; }
+      .article-wrap p { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <a href="/" class="nav-logo">
+    <img src="../assets/img/logo.png" alt="GamesHTML.it">
+  </a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="/">🏠 Home</a>
+  <a href="../giochi">🎮 Giochi</a>
+  <a href="../blog">📝 Blog</a>
+  <a href="../storia">👨‍🍳 La Nostra Storia</a>
+  <a href="../storia#ai">🤖 Fatto con AI</a>
+  <div class="mobile-social">
+    <a href="https://www.tiktok.com/@gameshtml.it" target="_blank" rel="noopener">🎵</a>
+    <a href="https://www.instagram.com/gameshtml.it" target="_blank" rel="noopener">📸</a>
+    <a href="https://www.facebook.com/profile.php?id=61576437023251" target="_blank" rel="noopener">👍</a>
+  </div>
+  <a href="https://paypal.me/NicolaBarbanti" target="_blank" rel="noopener" class="btn-donate-nav">☕ Offrimi un caffè</a>
+</div>
+
+<!-- ── DONATION BANNER ── -->
+<div class="donation-banner">
+  ☕ Questo sito è gratis. <a href="https://paypal.me/NicolaBarbanti" target="_blank" rel="noopener">Offrimi un caffè</a> se ti diverti!
+</div>
+
+<!-- ── AD TOP ── -->
+<div id="ad-banner-top">
+  <ins class="adsbygoogle"
+       style="display:block;width:100%;height:90px"
+       data-ad-client="ca-pub-8263041495063014"
+       data-ad-slot="auto"
+       data-ad-format="horizontal"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<!-- ── HERO ARTICOLO ── -->
+<div class="article-hero">
+  <div class="article-category">💳 Dietro le quinte</div>
+  <h1 class="article-title">HO FINITO I CREDITI<br><span>CLAUDE IN 3 GIORNI</span></h1>
+  <p class="article-subtitle">
+    E no, non è un'esagerazione. È quello che succede quando un cuoco con troppa energia 
+    e zero senso del limite incontra l'AI più potente del pianeta.
+  </p>
+  <div class="article-meta">
+    <span>✍️ Nicola Barbanti</span>
+    <span>📅 Marzo 2026</span>
+    <span>⏱️ 6 min di lettura</span>
+    <span>🤖 Scritto con Claude AI</span>
+  </div>
+</div>
+
+<!-- ── CORPO ARTICOLO ── -->
+<div class="article-wrap">
+
+  <p>
+    Era il 17 marzo 2026. Avevo appena lanciato GamesHTML.it — un sito di giochi arcade 
+    costruito interamente con Claude AI, da un cuoco di Rimini senza una riga di background tecnico. 
+    Ero euforico. Ero convinto di essere un genio. <strong>Ero anche completamente a secco di crediti.</strong>
+  </p>
+
+  <p>
+    In tre giorni esatti — dal 17 al 19 marzo — avevo consumato il piano mensile di Claude Pro 
+    come se fosse un aperitivo prima di cena. Il messaggio di errore che mi ha accolto la mattina 
+    del quarto giorno è rimasto impresso nella memoria come una bruciatura:
+  </p>
+
+  <div class="terminal">
+    <span class="t-red">✗ Limite di utilizzo raggiunto</span><br>
+    <span class="t-muted">Il tuo piano non consente ulteriori messaggi per questo periodo.</span><br>
+    <span class="t-muted">Riprova il: 17 aprile 2026</span><br>
+    <br>
+    <span class="t-green">$ nicola@cucina:~$ </span><span class="t-muted">panico.exe</span>
+  </div>
+
+  <p>
+    Panico? No. Beh, sì. Ma il tipo costruttivo di panico — quello che ti fa alzare dalla sedia 
+    e cercare soluzioni invece di piangere sul latte versato.
+  </p>
+
+  <!-- FOTO -->
+  <figure class="article-photo">
+    <img src="../assets/img/foto-nicola-vino.png" alt="Nicola Barbanti con un bicchiere di vino davanti al computer">
+    <figcaption>La scena del crimine. Notare il bicchiere di vino — strumento fondamentale del processo creativo.</figcaption>
+  </figure>
+
+  <h2>IL <span>CONTEGGIO</span> DEI DANNI</h2>
+
+  <p>
+    Prima di tutto, facciamo i conti. Cosa avevo prodotto in quei tre giorni di follia creativa 
+    alimentata da caffè, vino e Claude AI?
+  </p>
+
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="num">22</div>
+      <div class="label">Giochi creati</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">3</div>
+      <div class="label">Giorni di lavoro</div>
+    </div>
+    <div class="stat-box">
+      <div class="num red">0</div>
+      <div class="label">Crediti rimasti</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">∞</div>
+      <div class="label">Caffè bevuti</div>
+    </div>
+  </div>
+
+  <p>
+    Ventidue giochi in tre giorni. Snake, Tetris, Pac-Man, Asteroids, Frogger, Tower Defense, 
+    Mahjong Solitaire, Connect Four, Bubble Shooter, Minesweeper, Memory Match, Pong, 
+    Flappy Bird, Dino Runner, Whack-a-Mole, Space Invaders, Breakout, 2048, Solitario... 
+    più blog, navbar, footer, privacy policy, sitemap e mailing list. 
+    <strong>Tutto in HTML puro, CSS e JavaScript inline, zero framework.</strong>
+  </p>
+
+  <div class="callout red">
+    <span class="callout-icon">⚠️</span>
+    Per chi non lo sapesse: ogni gioco è un file HTML singolo da 300-800 righe di codice. 
+    Ogni volta che chiedevo a Claude di creare o modificare qualcosa, consumavo crediti. 
+    Ogni errore, ogni fix, ogni "puoi aggiungere anche..." — crediti. 
+    Ho fatto tutto questo mentre lavoravo come cuoco. Di notte. Con il vino.
+  </div>
+
+  <h2>COME SI <span>ESAURISCONO</span> I CREDITI IN 3 GIORNI</h2>
+
+  <p>
+    La risposta è più semplice di quanto pensiate: <strong>non hai un piano</strong>. 
+    O meglio — hai un piano, ma Claude lo esegue così bene e così velocemente che 
+    smetti di avere freni inibitori.
+  </p>
+
+  <p>
+    Il processo era più o meno questo: finivo un turno in cucina, tornavo a casa, 
+    aprivo il laptop, e iniziavo a chiedere. "Crea il gioco Snake con queste caratteristiche." 
+    Boom — gioco completo in 2 minuti. "Ora aggiungi il leaderboard." Altri crediti. 
+    "Aspetta, il font non mi convince." Ancora crediti. "E se facessimo anche Tetris?" 
+    Crediti, crediti, crediti.
+  </p>
+
+  <p>
+    Non è che non lo sapessi — è che quando vedi materializzarsi dal nulla un gioco funzionante 
+    in meno tempo di quanto ci vuole per cucinare una pasta, <em>il senso della misura semplicemente smette di esistere.</em>
+  </p>
+
+  <div class="callout">
+    <span class="callout-icon">💡</span>
+    <strong>La verità che nessuno ti dice sull'AI:</strong> il problema non è che l'AI sia lenta 
+    o poco capace. Il problema è che è talmente veloce e capace che diventi ingordo. 
+    È come avere uno chef stellato a casa tua che cucina a tutta velocità — 
+    finisci per ordinare dieci portate quando ne avresti voluta solo una.
+  </div>
+
+  <h2>IL <span>PIANO B</span>: CHATGPT E GEMINI IN SOCCORSO</h2>
+
+  <p>
+    Ritrovarsi senza Claude con ancora metà sito da costruire è come perdere il coltello 
+    principale a metà servizio in cucina. Ti arrangi con quello che hai — ma non è la stessa cosa.
+  </p>
+
+  <p>
+    Ho testato le alternative sul campo, non su benchmark teorici. Ecco il mio giudizio 
+    da cuoco-programmatore improvvisato:
+  </p>
+
+  <table class="ai-table">
+    <thead>
+      <tr>
+        <th>AI</th>
+        <th>Codice HTML/JS</th>
+        <th>Segue le istruzioni</th>
+        <th>Stile coerente</th>
+        <th>Voto</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="ai-name">🤖 Claude</td>
+        <td>Perfetto al primo tentativo</td>
+        <td>Capisce il contesto, chiede se non è sicuro</td>
+        <td>Mantiene tutto coerente</td>
+        <td class="ai-vote s">S</td>
+      </tr>
+      <tr>
+        <td class="ai-name">💬 ChatGPT</td>
+        <td>Buono, qualche fix necessario</td>
+        <td>Tende a interpretare troppo</td>
+        <td>Discreto con prompt dettagliati</td>
+        <td class="ai-vote a">A</td>
+      </tr>
+      <tr>
+        <td class="ai-name">💎 Gemini</td>
+        <td>Funzionale ma prolisso</td>
+        <td>A volte dimentica dettagli chiave</td>
+        <td>Variabile</td>
+        <td class="ai-vote b">B</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    La conclusione pratica: <strong>ChatGPT è un ottimo secondo classificato</strong>. 
+    Per i contenuti social — post, caption, script TikTok — lo uso regolarmente e fa 
+    un ottimo lavoro. Per il codice, Claude rimane in un'altra categoria.
+    Gemini l'ho usato per qualche test ma non è diventato parte del workflow.
+  </p>
+
+  <p>
+    La strategia che ho adottato da allora: <strong>Claude per il codice, ChatGPT per i contenuti</strong>. 
+    Ognuno fa quello che sa fare meglio, e io non finisco più i crediti in tre giorni.
+    Quasi.
+  </p>
+
+  <h2>I <span>5 CONSIGLI</span> CHE AVREI VOLUTO AVERE</h2>
+
+  <p>
+    Se stai costruendo un progetto con Claude AI e non vuoi ritrovarti a fissare 
+    uno schermo di errore alle 2 di notte, ecco quello che ho imparato a mie spese:
+  </p>
+
+  <ul class="tips-list">
+    <li>
+      <span class="tip-num">01</span>
+      <div>
+        <strong>Pianifica prima di aprire Claude.</strong> Scrivi su carta (o su un file di testo) 
+        esattamente cosa vuoi costruire. Ogni volta che apri una nuova chat senza un piano 
+        preciso, stai bruciando crediti su tentativi ed errori evitabili.
+      </div>
+    </li>
+    <li>
+      <span class="tip-num">02</span>
+      <div>
+        <strong>Un prompt lungo vale dieci prompt corti.</strong> Invece di fare 
+        "aggiungi questo", poi "cambia quello", poi "aspetta rivedi anche quest'altro", 
+        metti tutto in un unico messaggio dettagliato. Risparmia crediti e il risultato è più coerente.
+      </div>
+    </li>
+    <li>
+      <span class="tip-num">03</span>
+      <div>
+        <strong>Tieni un file "master prompt" del tuo progetto.</strong> Un documento con 
+        colori, font, stile, struttura — tutto. Incollalo all'inizio di ogni nuova sessione. 
+        Claude non ha memoria tra le chat: ridargli il contesto costa meno che rifarlo da capo.
+      </div>
+    </li>
+    <li>
+      <span class="tip-num">04</span>
+      <div>
+        <strong>Usa ChatGPT per i contenuti.</strong> Articoli blog, post social, caption Instagram — 
+        ChatGPT lo fa bene quanto Claude (o quasi). Non sprecare crediti preziosi su cose 
+        che non richiedono la precisione del codice.
+      </div>
+    </li>
+    <li>
+      <span class="tip-num">05</span>
+      <div>
+        <strong>Smetti di lavorare quando hai ancora crediti.</strong> Lo so, sembra ovvio. 
+        Non lo è. Quando sei in modalità "flusso creativo" non riesci a fermarti. 
+        Mettiti un limite giornaliero e rispettalo. Io non l'ho fatto. 
+        Guarda come è andata a finire.
+      </div>
+    </li>
+  </ul>
+
+  <h2>IL <span>LATO POSITIVO</span></h2>
+
+  <p>
+    C'è una cosa che non mi aspettavo da questa esperienza: finire i crediti mi ha 
+    costretto a rallentare. E rallentare mi ha dato il tempo di guardare quello che 
+    avevo costruito con gli occhi di un utente, non di un costruttore in preda all'entusiasmo.
+  </p>
+
+  <p>
+    GamesHTML.it non è solo un sito di giochi. È la prova concreta che nel 2026, 
+    con gli strumenti giusti e una buona dose di testardaggine, <strong>chiunque può costruire 
+    qualcosa di reale</strong> — anche un cuoco di Rimini che non ha mai scritto una riga di codice 
+    in vita sua.
+  </p>
+
+  <div class="callout blue">
+    <span class="callout-icon">🚀</span>
+    Dal 17 marzo 2026 ad oggi: <span id="stat-callout-games">25+</span> giochi live, 6 articoli blog, Google AdSense attivo,
+    mailing list funzionante, classifica globale in arrivo. Tutto costruito tra un turno 
+    in cucina e l'altro, con Claude AI come unico strumento tecnico. 
+    <strong>E sì, ho ricomprato i crediti.</strong>
+  </div>
+
+  <p>
+    Se stai leggendo questo articolo e stai pensando di costruire qualcosa con l'AI — 
+    fallo. Non aspettare di "imparare a programmare prima". Non aspettare il momento perfetto. 
+    Inizia adesso, sbaglia velocemente, impara nel processo.
+  </p>
+
+  <p>
+    E magari — solo magari — non consumare tutto in tre giorni.
+  </p>
+
+  <!-- FOOTER ARTICOLO -->
+  <div class="article-footer-nav">
+    <a href="../blog" class="back-to-blog">← Torna al Blog</a>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a href="../giochi" style="color:var(--accent);text-decoration:none;font-size:14px">🎮 Vai ai Giochi</a>
+      <a href="../storia" style="color:var(--accent3);text-decoration:none;font-size:14px">👨‍🍳 Leggi la Storia Completa</a>
+    </div>
+  </div>
+
+</div><!-- /article-wrap -->
+
+<!-- ── AD BOTTOM ── -->
+<div id="ad-banner-bottom">
+  <ins class="adsbygoogle"
+       style="display:block;width:100%;height:90px"
+       data-ad-client="ca-pub-8263041495063014"
+       data-ad-slot="auto"
+       data-ad-format="horizontal"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<!-- ── TERMINAL SECTION ── -->
+<div class="terminal-section">
+  <h2>Chi ha costruito questo sito?</h2>
+  <div class="terminal-box" id="terminal-box"></div>
+  <a href="../storia" class="btn-primary">LEGGI LA STORIA COMPLETA →</a>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">GAMES<span>HTML</span>.IT</div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="../giochi">Giochi</a>
+    <a href="../storia">La Nostra Storia</a>
+    <a href="../blog">Blog</a>
+    <a href="../privacy">Privacy</a>
+    <a href="../cookie">Cookie</a>
+  </div>
+  <div class="footer-donate">
+    <a href="https://paypal.me/NicolaBarbanti" target="_blank" rel="noopener">☕ Offrimi un caffè su PayPal</a>
+  </div>
+  <div class="footer-copy">
+    © 2026 GamesHTML.it — Tutti i giochi sono gratuiti e creati con
+    <a href="https://claude.ai" target="_blank" rel="noopener">Claude AI</a> di Anthropic.<br>
+    Nessun dato personale raccolto. Gioca liberamente.
+  </div>
+</footer>
+
+<!-- ── SCRIPTS ── -->
+<script>
+// Hamburger
+(function(){
+  var btn  = document.getElementById('hamburger');
+  var menu = document.getElementById('mobile-menu');
+  if(btn && menu){
+    btn.addEventListener('click', function(){
+      btn.classList.toggle('open');
+      menu.classList.toggle('open');
+    });
+    menu.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', function(){
+        btn.classList.remove('open');
+        menu.classList.remove('open');
+      });
+    });
+  }
+})();
+
+// Terminal animation
+const lines = [
+  '> chi_ha_costruito_questo_sito.exe',
+  '> AUTORE: Nicola Barbanti',
+  '> PROFESSIONE: Chef di Rimini',
+  '> BACKGROUND_TECNICO: zero',
+  '> STRUMENTO: Claude AI (Anthropic)',
+  '> CREDITI_RIMASTI: 0 (di nuovo)',
+];
+let li = 0, ci = 0;
+const tel = document.getElementById('terminal-box');
+function typeTerminal() {
+  if (li >= lines.length) {
+    tel.innerHTML = lines.join('<br>') + '<br><span class="cursor"></span>';
+    return;
+  }
+  const cur = lines[li].slice(0, ci + 1);
+  tel.innerHTML = lines.slice(0, li).join('<br>') + (li > 0 ? '<br>' : '') + cur + '<span class="cursor"></span>';
+  ci++;
+  if (ci >= lines[li].length) { li++; ci = 0; setTimeout(typeTerminal, 380); }
+  else { setTimeout(typeTerminal, 32); }
+}
+setTimeout(typeTerminal, 700);
+</script>
+
+<script src="../assets/js/games-data.js"></script>
+<script>
+(function(){
+  var n = window.GAMES_LIVE_COUNT;
+  if (typeof n !== 'number') return;
+  document.querySelectorAll('#stat-callout-games').forEach(function(el){ el.textContent = n; });
+})();
+</script>
+<script src="../assets/js/track-view.js"></script>
+</body>
+</html>

@@ -1,0 +1,709 @@
+<!-- Creato con Claude AI (Anthropic) · GamesHTML.it · Prompt: Nicola Barbanti -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ho testato 3 tool AI per creare giochi. Il mio prompt li batte tutti — GamesHTML.it</title>
+  <meta name="description" content="Ho testato Rosebud AI, GDevelop e Jabali per creare Snake con l'AI. Risultato? Il mio prompt universale per Claude li supera tutti. Ecco perché.">
+  <meta name="keywords" content="rosebud ai, gdevelop ai, jabali ai, creare giochi con ai, prompt giochi html, claude ai giochi, ai game maker">
+  <meta property="og:title" content="Ho testato 3 tool AI per creare giochi. Il mio prompt li batte tutti.">
+  <meta property="og:description" content="Rosebud, GDevelop, Jabali vs il mio prompt per Claude. Spoiler: non c'è partita.">
+  <meta property="og:image" content="https://www.gameshtml.it/assets/img/foto-nicola-vino.png">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://www.gameshtml.it/blog/articolo-tool-ai-giochi">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8263041495063014" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --black:   #0A0A0F;
+      --dark:    #12121A;
+      --card:    #1A1A26;
+      --border:  #2A2A3E;
+      --text:    #E8E8F0;
+      --muted:   #6B6B8A;
+      --accent:  #00FF88;
+      --accent2: #FF3366;
+      --accent3: #3399FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      padding-top: 60px;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 150;
+      background: rgba(10,10,15,0.95); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif; font-size: 26px;
+      letter-spacing: 2px; color: var(--text); text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo img {
+      height: 56px; width: auto; display: block;
+      object-fit: cover; clip-path: inset(10% 4% 10% 4%);
+      transform: scale(1.1); transform-origin: left center;
+    }
+    .hamburger {
+      display: flex; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all .25s; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .mobile-menu {
+      display: none; flex-direction: column;
+      background: rgba(18,18,26,0.98); border-bottom: 1px solid var(--border);
+      padding: 12px 0; z-index: 200;
+      position: fixed; top: 60px; left: 0; right: 0;
+      backdrop-filter: blur(12px);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500;
+      padding: 12px 24px; transition: all .15s; border-left: 3px solid transparent;
+    }
+    .mobile-menu a:hover { color: var(--accent); border-left-color: var(--accent); background: rgba(0,255,136,0.04); }
+    .mobile-social { display: flex; gap: 16px; padding: 12px 24px; border-top: 1px solid var(--border); margin-top: 4px; }
+    .mobile-social a { color: var(--muted); font-size: 18px; text-decoration: none; padding: 0 !important; border: none !important; }
+    .btn-donate-nav {
+      background: #0070BA; color: #fff; font-size: 12px; font-weight: 700;
+      padding: 7px 16px; border-radius: 20px; text-decoration: none;
+      margin: 8px 24px 4px; display: inline-block; text-align: center;
+    }
+
+    /* ── BANNER ── */
+    .donation-banner {
+      background: linear-gradient(135deg, #1a237e, #283593);
+      border-bottom: 1px solid #3949ab;
+      padding: 8px 20px; text-align: center; font-size: 13px; color: #e8eaf6;
+    }
+    .donation-banner a { color: #82b1ff; font-weight: 600; text-decoration: none; }
+
+    /* ── AD ── */
+    #ad-banner-top, #ad-banner-bottom {
+      background: #f0f0f0; width: 100%; height: 90px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── HERO ── */
+    .article-hero {
+      background: var(--dark); border-bottom: 1px solid var(--border);
+      padding: 60px 24px 48px; text-align: center;
+    }
+    .article-category {
+      display: inline-block;
+      background: rgba(51,153,255,0.12); border: 1px solid rgba(51,153,255,0.3);
+      color: var(--accent3); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 20px; margin-bottom: 20px;
+    }
+    .article-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(34px, 8vw, 68px);
+      line-height: 1; letter-spacing: 2px;
+      margin-bottom: 16px; max-width: 860px; margin-left: auto; margin-right: auto;
+    }
+    .article-title span { color: var(--accent); }
+    .article-title span.red { color: var(--accent2); }
+    .article-subtitle {
+      font-size: clamp(15px, 3vw, 18px); color: var(--muted);
+      max-width: 600px; margin: 0 auto 28px; line-height: 1.6; font-weight: 300;
+    }
+    .article-meta {
+      display: flex; align-items: center; justify-content: center;
+      gap: 20px; flex-wrap: wrap; font-size: 13px; color: var(--muted);
+    }
+
+    /* ── BODY ── */
+    .article-wrap { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
+    .article-wrap p { font-size: 17px; line-height: 1.85; color: var(--text); margin-bottom: 24px; }
+    .article-wrap p strong { color: var(--accent); font-weight: 600; }
+    .article-wrap p em { color: var(--muted); font-style: italic; }
+    .article-wrap h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(26px, 5vw, 38px); letter-spacing: 2px;
+      color: var(--text); margin: 48px 0 16px; line-height: 1;
+    }
+    .article-wrap h2 span { color: var(--accent); }
+
+    /* ── VERDICT CARDS ── */
+    .verdict-grid { display: grid; gap: 16px; margin: 32px 0; }
+    .verdict-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden;
+    }
+    .verdict-card.bad    { border-left: 4px solid var(--accent2); }
+    .verdict-card.mid    { border-left: 4px solid #FFD700; }
+    .verdict-card.winner { border-left: 4px solid var(--accent); }
+
+    .verdict-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .verdict-name {
+      font-weight: 700; font-size: 16px; color: var(--text);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .verdict-url { font-size: 11px; color: var(--muted); }
+    .verdict-badge {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px; letter-spacing: 1px; flex-shrink: 0;
+    }
+    .verdict-badge.bad    { color: var(--accent2); }
+    .verdict-badge.mid    { color: #FFD700; }
+    .verdict-badge.winner { color: var(--accent); }
+
+    .verdict-body { padding: 16px 18px; }
+    .verdict-body p { font-size: 15px; margin-bottom: 8px; color: var(--muted); }
+    .verdict-body p:last-child { margin-bottom: 0; }
+    .verdict-body strong { color: var(--text); }
+    .verdict-pro  { color: var(--accent) !important; }
+    .verdict-con  { color: var(--accent2) !important; }
+
+    /* ── SCREENSHOT MOCKUP ── */
+    .screenshot-row {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 12px; margin: 24px 0;
+    }
+    .screenshot-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+    }
+    .screenshot-label {
+      padding: 8px 12px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      border-bottom: 1px solid var(--border);
+    }
+    .screenshot-label.bad    { color: var(--accent2); background: rgba(255,51,102,0.05); }
+    .screenshot-label.winner { color: var(--accent);  background: rgba(0,255,136,0.05); }
+    .screenshot-content {
+      padding: 16px; font-size: 12px; color: var(--muted);
+      font-family: 'Courier New', monospace; line-height: 1.8;
+    }
+
+    /* ── CALLOUT ── */
+    .callout {
+      border-left: 3px solid var(--accent); background: rgba(0,255,136,0.05);
+      padding: 20px 24px; margin: 32px 0; border-radius: 0 8px 8px 0;
+      font-size: 16px; line-height: 1.7;
+    }
+    .callout.red   { border-left-color: var(--accent2); background: rgba(255,51,102,0.05); }
+    .callout.blue  { border-left-color: var(--accent3); background: rgba(51,153,255,0.05); }
+    .callout.gold  { border-left-color: #FFD700;        background: rgba(255,215,0,0.05); }
+    .callout-icon  { font-size: 22px; margin-bottom: 8px; display: block; }
+
+    /* ── CONFRONTO TABELLA ── */
+    .compare-table { width: 100%; border-collapse: collapse; margin: 32px 0; font-size: 14px; }
+    .compare-table th {
+      background: var(--card); padding: 12px 16px; text-align: left;
+      font-weight: 700; color: var(--muted); text-transform: uppercase;
+      font-size: 11px; letter-spacing: 0.1em; border-bottom: 1px solid var(--border);
+    }
+    .compare-table td {
+      padding: 14px 16px; border-bottom: 1px solid rgba(42,42,62,0.5);
+      vertical-align: middle; line-height: 1.5;
+    }
+    .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .compare-table .tool-name { font-weight: 700; color: var(--text); font-size: 15px; }
+    .compare-table .voto {
+      font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; text-align: center;
+    }
+    .compare-table .voto.s { color: var(--accent); }
+    .compare-table .voto.a { color: #FFD700; }
+    .compare-table .voto.b { color: var(--accent3); }
+    .compare-table .voto.f { color: var(--accent2); }
+
+    /* ── PROMPT TEASER ── */
+    .prompt-teaser {
+      background: #0d1117; border: 1px solid var(--accent);
+      border-radius: 10px; padding: 24px; margin: 32px 0;
+      position: relative; overflow: hidden;
+    }
+    .prompt-teaser::before {
+      content: '🔒 PROMPT UNIVERSALE';
+      position: absolute; top: 12px; right: 12px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.1em;
+      color: var(--accent); opacity: 0.5;
+    }
+    .prompt-teaser .pt-line {
+      font-family: 'Courier New', monospace; font-size: 13px;
+      line-height: 2.2; color: var(--accent);
+    }
+    .prompt-teaser .pt-line.blur {
+      filter: blur(5px); user-select: none;
+      color: var(--muted);
+    }
+    .prompt-teaser .pt-label {
+      font-size: 11px; color: var(--muted); margin-top: 12px;
+      font-style: italic;
+    }
+
+    /* ── CTA PROMPT ── */
+    .cta-box {
+      background: linear-gradient(135deg, rgba(0,255,136,0.08), rgba(51,153,255,0.08));
+      border: 1px solid rgba(0,255,136,0.25);
+      border-radius: 12px; padding: 32px 24px; margin: 40px 0; text-align: center;
+    }
+    .cta-box h3 {
+      font-family: 'Bebas Neue', sans-serif; font-size: 32px;
+      letter-spacing: 2px; margin-bottom: 10px;
+    }
+    .cta-box h3 span { color: var(--accent); }
+    .cta-box p { font-size: 15px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .cta-btn {
+      display: inline-block; background: var(--accent); color: var(--black);
+      font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 14px;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 14px 32px; border-radius: 6px; text-decoration: none;
+      transition: all .2s; box-shadow: 0 0 24px rgba(0,255,136,0.3);
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(0,255,136,0.5); }
+    .cta-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+    /* ── FOTO ── */
+    .article-photo { margin: 40px 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 8px 32px rgba(0,255,136,0.08); }
+    .article-photo img { width: 100%; display: block; object-fit: cover; max-height: 400px; object-position: center 30%; }
+    .article-photo figcaption { background: var(--card); padding: 10px 16px; font-size: 12px; color: var(--muted); text-align: center; font-style: italic; }
+
+    /* ── FOOTER NAV ── */
+    .article-footer-nav { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 24px; }
+    .back-to-blog { display: inline-flex; align-items: center; gap: 8px; color: var(--accent3); text-decoration: none; font-size: 14px; font-weight: 500; transition: gap .2s; }
+    .back-to-blog:hover { gap: 12px; }
+
+    /* ── TERMINAL SECTION ── */
+    .terminal-section { background: var(--dark); border-top: 1px solid var(--border); padding: 64px 24px; text-align: center; }
+    .terminal-section h2 { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 2px; margin-bottom: 24px; }
+    .terminal-box { background: #0d1117; border: 1px solid var(--border); border-radius: 12px; padding: 24px; font-family: 'Courier New', monospace; font-size: 13px; color: var(--accent); max-width: 560px; margin: 0 auto 24px; line-height: 2.2; min-height: 110px; text-align: left; }
+    .cursor { display: inline-block; width: 9px; height: 14px; background: var(--accent); animation: blink .7s infinite; vertical-align: middle; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .btn-primary { display: inline-block; background: var(--accent); color: var(--black); font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; padding: 14px 32px; border-radius: 4px; text-decoration: none; transition: all .2s; box-shadow: 0 0 20px rgba(0,255,136,0.3); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(0,255,136,0.5); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--dark); border-top: 1px solid var(--border); padding: 40px 24px 24px; text-align: center; }
+    .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 3px; margin-bottom: 12px; }
+    .footer-logo span { color: var(--accent); }
+    .footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color .2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-donate { margin: 12px 0; }
+    .footer-donate a { background: #0070BA; color: #fff; font-size: 13px; font-weight: 700; padding: 10px 24px; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
+    .footer-donate a:hover { background: #005ea6; transform: translateY(-1px); }
+    .footer-copy { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 16px; }
+    .footer-copy a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .article-wrap { padding: 32px 16px 60px; }
+      .article-wrap p { font-size: 16px; }
+      .screenshot-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <a href="/" class="nav-logo"><img src="../assets/img/logo.png" alt="GamesHTML.it"></a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="/">🏠 Home</a>
+  <a href="../giochi">🎮 Giochi</a>
+  <a href="../blog">📝 Blog</a>
+  <a href="../storia">👨‍🍳 La Nostra Storia</a>
+  <a href="../storia#ai">🤖 Fatto con AI</a>
+  <div class="mobile-social">
+    <a href="https://www.tiktok.com/@gameshtml.it" target="_blank" rel="noopener">🎵</a>
+    <a href="https://www.instagram.com/gameshtml.it" target="_blank" rel="noopener">📸</a>
+    <a href="https://www.facebook.com/profile.php?id=61576437023251" target="_blank" rel="noopener">👍</a>
+  </div>
+  <a href="https://paypal.me/NicolaBarbanti" target="_blank" rel="noopener" class="btn-donate-nav">☕ Offrimi un caffè</a>
+</div>
+
+<!-- ── DONATION BANNER ── -->
+<div class="donation-banner">
+  ☕ Questo sito è gratis. <a href="https://paypal.me/NicolaBarbanti" target="_blank" rel="noopener">Offrimi un caffè</a> se ti diverti!
+</div>
+
+<!-- ── AD TOP ── -->
+<div id="ad-banner-top">
+  <ins class="adsbygoogle" style="display:block;width:100%;height:90px"
+       data-ad-client="ca-pub-8263041495063014" data-ad-slot="auto" data-ad-format="horizontal"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<!-- ── HERO ── -->
+<div class="article-hero">
+  <div class="article-category">🎮 Confronti & Test</div>
+  <h1 class="article-title">HO TESTATO 3 TOOL AI<br>PER CREARE GIOCHI.<br><span>IL MIO PROMPT</span> <span class="red">LI BATTE TUTTI.</span></h1>
+  <p class="article-subtitle">
+    Rosebud AI, GDevelop, Jabali. Stessa richiesta per tutti: "Crea Snake". 
+    Poi ho fatto la stessa cosa con il mio metodo. Il confronto non è nemmeno stato imbarazzante — 
+    solo da una parte.
+  </p>
+  <div class="article-meta">
+    <span>✍️ Nicola Barbanti</span>
+    <span>📅 Marzo 2026</span>
+    <span>⏱️ 5 min di lettura</span>
+    <span>🤖 Scritto con Claude AI</span>
+  </div>
+</div>
+
+<!-- ── CORPO ── -->
+<div class="article-wrap">
+
+  <p>
+    Esistono decine di tool che promettono di creare giochi con l'AI. 
+    Basta descrivere quello che vuoi e — magia — il gioco appare. 
+    Almeno così dicono i loro siti, con belle animazioni e testimonial entusiasti.
+  </p>
+
+  <p>
+    Io sono un cuoco di Rimini che ha costruito <span id="stat-narrative-games">30+</span> giochi arcade funzionanti 
+    in un sito reale, con zero background tecnico, usando Claude AI e un prompt 
+    che mi sono costruito nel tempo. Quando ho sentito parlare di questi tool, 
+    la domanda era ovvia: <strong>funzionano meglio del mio metodo?</strong>
+  </p>
+
+  <p>
+    Spoiler: no. Ma andiamo per ordine.
+  </p>
+
+  <figure class="article-photo">
+    <img src="../assets/img/foto-nicola-vino.png" alt="Nicola Barbanti con il vino davanti al pc">
+    <figcaption>La postazione di lavoro. Il vino è fondamentale per mantenere la lucidità critica durante i test.</figcaption>
+  </figure>
+
+  <h2>IL <span>TEST</span></h2>
+
+  <p>
+    Regole semplici: stesso gioco, stesso prompt per tutti. 
+    Ho chiesto a ciascun tool di creare Snake — il classico con il serpente che mangia e cresce. 
+    Niente istruzioni extra, niente personalizzazioni. Solo: <em>"Crea il gioco Snake"</em>. 
+    Poi ho confrontato il risultato con il mio Snake su GamesHTML.it.
+  </p>
+
+  <div class="callout gold">
+    <span class="callout-icon">📏</span>
+    I criteri di valutazione: gioco funzionante, design, mobile-friendly, 
+    personalizzabile, ospitabile sul mio sito senza dipendenze esterne.
+    Cinque criteri. Semplici. Chiari.
+  </div>
+
+  <h2>I <span>RISULTATI</span></h2>
+
+  <div class="verdict-grid">
+
+    <!-- ROSEBUD -->
+    <div class="verdict-card mid">
+      <div class="verdict-head">
+        <div>
+          <div class="verdict-name">🌹 Rosebud AI</div>
+          <div class="verdict-url">rosebud.ai</div>
+        </div>
+        <div class="verdict-badge mid">B+</div>
+      </div>
+      <div class="verdict-body">
+        <p><strong>Cosa ha fatto bene:</strong></p>
+        <p class="verdict-pro">✓ Gioco funzionante in pochi secondi</p>
+        <p class="verdict-pro">✓ Grafica pixel art decente — serpente animato, mela con foglia</p>
+        <p class="verdict-pro">✓ Score e high score presenti</p>
+        <p style="margin-top:12px"><strong>Cosa ha sbagliato:</strong></p>
+        <p class="verdict-con">✗ "GAME OVER" occupa metà schermo e taglia il titolo — su mobile è un disastro</p>
+        <p class="verdict-con">✗ Il gioco vive sulla loro piattaforma, non puoi scaricarlo e metterlo sul tuo sito</p>
+        <p class="verdict-con">✗ Dipendi da Rosebud per sempre — se chiudono, il gioco sparisce</p>
+        <p class="verdict-con">✗ Personalizzare colori e stile richiede di imparare il loro editor</p>
+      </div>
+    </div>
+
+    <!-- GDEVELOP -->
+    <div class="verdict-card bad">
+      <div class="verdict-head">
+        <div>
+          <div class="verdict-name">⚙️ GDevelop</div>
+          <div class="verdict-url">gdevelop.io</div>
+        </div>
+        <div class="verdict-badge bad">F</div>
+      </div>
+      <div class="verdict-body">
+        <p><strong>Cosa ha fatto bene:</strong></p>
+        <p class="verdict-pro">✓ È gratis e open source</p>
+        <p style="margin-top:12px"><strong>Cosa ha sbagliato:</strong></p>
+        <p class="verdict-con">✗ Schermata nera sopra e sotto, il gioco galleggia nel mezzo</p>
+        <p class="verdict-con">✗ Tre oggetti sparsi a caso su sfondo bianco — sembrava un errore di caricamento</p>
+        <p class="verdict-con">✗ Non sono riuscito nemmeno a capire se stavo giocando o stavo ancora nell'editor</p>
+        <p class="verdict-con">✗ È uno strumento per sviluppatori con AI aggiunta sopra — non un generatore AI</p>
+        <p style="margin-top:8px;font-size:13px;color:var(--muted);font-style:italic">
+          GDevelop è probabilmente ottimo per chi sa già sviluppare giochi. Per chi parte da zero, è un muro.
+        </p>
+      </div>
+    </div>
+
+    <!-- JABALI -->
+    <div class="verdict-card mid">
+      <div class="verdict-head">
+        <div>
+          <div class="verdict-name">🐗 Jabali AI</div>
+          <div class="verdict-url">jabali.ai</div>
+        </div>
+        <div class="verdict-badge mid">B</div>
+      </div>
+      <div class="verdict-body">
+        <p><strong>Cosa ha fatto bene:</strong></p>
+        <p class="verdict-pro">✓ Snake funzionante con joystick touch per mobile</p>
+        <p class="verdict-pro">✓ Obiettivo del gioco mostrato in italiano ("mangia e cresci")</p>
+        <p class="verdict-pro">✓ Game Over con punteggio e tasto Riprova</p>
+        <p style="margin-top:12px"><strong>Cosa ha sbagliato:</strong></p>
+        <p class="verdict-con">✗ Design completamente anonimo — verde su nero, zero personalità</p>
+        <p class="verdict-con">✗ "Hai totalizzato 20 punti" — traduzione automatica che fa ridere</p>
+        <p class="verdict-con">✗ Anche qui: il gioco è sulla loro piattaforma, non scaricabile</p>
+        <p class="verdict-con">✗ Non si integra in un sito esistente</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h2>IL <span>CONFRONTO</span> CON IL MIO METODO</h2>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Tool</th>
+        <th>Funziona?</th>
+        <th>Design</th>
+        <th>Mobile</th>
+        <th>Sul mio sito?</th>
+        <th>Voto</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="tool-name">🌹 Rosebud</td>
+        <td>✅ Sì</td>
+        <td>Discreto</td>
+        <td>⚠️ Parziale</td>
+        <td>❌ No</td>
+        <td class="voto a">B+</td>
+      </tr>
+      <tr>
+        <td class="tool-name">⚙️ GDevelop</td>
+        <td>❌ No</td>
+        <td>Inesistente</td>
+        <td>❌ No</td>
+        <td>❌ No</td>
+        <td class="voto f">F</td>
+      </tr>
+      <tr>
+        <td class="tool-name">🐗 Jabali</td>
+        <td>✅ Sì</td>
+        <td>Anonimo</td>
+        <td>✅ Sì</td>
+        <td>❌ No</td>
+        <td class="voto a">B</td>
+      </tr>
+      <tr style="background:rgba(0,255,136,0.04)">
+        <td class="tool-name" style="color:var(--accent)">🤖 Prompt + Claude</td>
+        <td>✅ Sì</td>
+        <td>Personalizzato</td>
+        <td>✅ Sì</td>
+        <td>✅ Sì</td>
+        <td class="voto s">S</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    La differenza fondamentale non è la qualità grafica del singolo gioco. 
+    È la <strong>proprietà e il controllo</strong>. 
+    Con Rosebud e Jabali ottieni un gioco che vive sulla loro piattaforma. 
+    Se domani cambiano i prezzi, chiudono il servizio o decidono di aggiungere 
+    pubblicità — non puoi fare nulla.
+  </p>
+
+  <p>
+    Con il mio metodo, il file HTML è mio. È sul mio server. 
+    Ha il mio design, i miei colori, il mio stile. 
+    Posso modificarlo, copiarlo, venderlo, eliminarlo. 
+    <strong>È mio al 100%.</strong>
+  </p>
+
+  <div class="callout red">
+    <span class="callout-icon">⚠️</span>
+    <strong>Il problema nascosto di tutti questi tool:</strong> ti danno un gioco, 
+    non ti danno un asset. È la differenza tra affittare un appartamento e comprarlo. 
+    Paghi ogni mese e non possiedi niente.
+  </div>
+
+  <h2>IL <span>PROMPT</span> UNIVERSALE — COSA C'È DENTRO</h2>
+
+  <p>
+    Non lo condivido tutto qui — è il risultato di mesi di tentativi, errori e 
+    aggiustamenti. Ma posso mostrarti la struttura generale, così capisci perché funziona.
+  </p>
+
+  <div class="prompt-teaser">
+    <div class="pt-line">Crea un gioco [NOME] in HTML singolo file, CSS e JS inline.</div>
+    <div class="pt-line">Design system: colori [▓▓▓], font [▓▓▓], stile [▓▓▓].</div>
+    <div class="pt-line blur">████████████████████████████████████████████████</div>
+    <div class="pt-line blur">████████████████████████████████████████</div>
+    <div class="pt-line blur">████████████████████████████████████████████████████</div>
+    <div class="pt-line">Mobile-first, controlli touch, navbar standard, footer standard.</div>
+    <div class="pt-line blur">████████████████████████████████████████████████</div>
+    <div class="pt-line">Commento in cima: [firma GamesHTML.it]</div>
+    <div class="pt-label">* Le parti oscurate contengono le istruzioni specifiche che fanno la differenza</div>
+  </div>
+
+  <p>
+    La chiave non è la lunghezza del prompt. È la <strong>struttura</strong>. 
+    Claude ha bisogno di sapere esattamente cosa vuoi, in quale formato, 
+    con quale stile e con quali vincoli tecnici. 
+    Un prompt vago produce un risultato generico. 
+    Un prompt preciso produce un gioco che sembra fatto da un designer.
+  </p>
+
+  <div class="callout">
+    <span class="callout-icon">💡</span>
+    I tool AI per creare giochi usano prompt generici che non conosci e non puoi controllare. 
+    Il mio prompt è costruito su misura per un output specifico — 
+    file HTML standalone, design coerente, codice pulito, zero dipendenze.
+    È questa la differenza.
+  </div>
+
+  <h2>VUOI IL <span>PROMPT</span>?</h2>
+
+  <p>
+    Se stai pensando di costruire qualcosa di simile — un sito di giochi, 
+    un portfolio interattivo, giochi da regalare ai tuoi utenti — 
+    il prompt universale ti fa risparmiare mesi di tentativi.
+  </p>
+
+  <div class="cta-box">
+    <h3>OTTIENI IL <span>PROMPT UNIVERSALE</span></h3>
+    <p>
+      Il prompt completo che uso per creare tutti i giochi di GamesHTML.it. 
+      Pronto da usare con Claude AI. Niente abbonamenti, niente piattaforme esterne. 
+      Solo un file HTML tuo, ogni volta.
+    </p>
+    <a href="/cdn-cgi/l/email-protection#c3aaada5ac83a4a2aea6b0abb7aeafedaab7fcb0b6a1a9a6a0b7fe93b1acaeb3b7e6f1f396adaab5a6b1b0a2afa6e6f1f384a2aea6b08b978e8fedaab7" class="cta-btn">
+      📧 Scrivimi per averlo
+    </a>
+    <div class="cta-note">Rispondo entro 24 ore. Prezzo concordato via email.</div>
+  </div>
+
+  <p>
+    Nel frattempo, se vuoi vedere cosa produce il prompt in azione — 
+    tutti i giochi su GamesHTML.it sono stati creati esattamente così. 
+    Nessun designer, nessun programmatore, nessun tool esterno. 
+    Solo Claude AI, il prompt giusto e un cuoco con troppa energia alle 2 di notte.
+  </p>
+
+  <!-- FOOTER NAV -->
+  <div class="article-footer-nav">
+    <a href="../blog" class="back-to-blog">← Torna al Blog</a>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a href="../giochi" style="color:var(--accent);text-decoration:none;font-size:14px">🎮 Vedi i Giochi</a>
+      <a href="../storia" style="color:var(--accent3);text-decoration:none;font-size:14px">👨‍🍳 La Storia Completa</a>
+    </div>
+  </div>
+
+</div><!-- /article-wrap -->
+
+<!-- ── AD BOTTOM ── -->
+<div id="ad-banner-bottom">
+  <ins class="adsbygoogle" style="display:block;width:100%;height:90px"
+       data-ad-client="ca-pub-8263041495063014" data-ad-slot="auto" data-ad-format="horizontal"></ins>
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<!-- ── TERMINAL ── -->
+<div class="terminal-section">
+  <h2>Chi ha costruito questo sito?</h2>
+  <div class="terminal-box" id="terminal-box"></div>
+  <a href="../storia" class="btn-primary">LEGGI LA STORIA COMPLETA →</a>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">GAMES<span>HTML</span>.IT</div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="../giochi">Giochi</a>
+    <a href="../storia">La Nostra Storia</a>
+    <a href="../blog">Blog</a>
+    <a href="../privacy">Privacy</a>
+    <a href="../cookie">Cookie</a>
+  </div>
+  <div class="footer-donate">
+    <a href="https://paypal.me/NicolaBarbanti" target="_blank" rel="noopener">☕ Offrimi un caffè su PayPal</a>
+  </div>
+  <div class="footer-copy">
+    © 2026 GamesHTML.it — Tutti i giochi sono gratuiti e creati con
+    <a href="https://claude.ai" target="_blank" rel="noopener">Claude AI</a> di Anthropic.
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btn = document.getElementById('hamburger');
+  var menu = document.getElementById('mobile-menu');
+  if(btn && menu){
+    btn.addEventListener('click', function(){ btn.classList.toggle('open'); menu.classList.toggle('open'); });
+    menu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ btn.classList.remove('open'); menu.classList.remove('open'); }); });
+  }
+})();
+
+const lines = [
+  '> chi_ha_costruito_questo_sito.exe',
+  '> AUTORE: Nicola Barbanti',
+  '> PROFESSIONE: Chef di Rimini',
+  '> BACKGROUND_TECNICO: zero',
+  '> STRUMENTO: Claude AI + prompt segreto',
+  '> TOOL_AI_TESTATI: 3 — tutti battuti 🏆',
+];
+let li = 0, ci = 0;
+const tel = document.getElementById('terminal-box');
+function type() {
+  if (li >= lines.length) { tel.innerHTML = lines.join('<br>') + '<br><span class="cursor"></span>'; return; }
+  const cur = lines[li].slice(0, ci + 1);
+  tel.innerHTML = lines.slice(0, li).join('<br>') + (li > 0 ? '<br>' : '') + cur + '<span class="cursor"></span>';
+  ci++;
+  if (ci >= lines[li].length) { li++; ci = 0; setTimeout(type, 380); }
+  else { setTimeout(type, 32); }
+}
+setTimeout(type, 700);
+</script>
+<script src="../assets/js/games-data.js"></script>
+<script>
+(function(){
+  var n = window.GAMES_LIVE_COUNT;
+  if (typeof n !== 'number') return;
+  document.querySelectorAll('#stat-term-games, #stat-cta-games, #stat-narrative-games').forEach(function(el){ el.textContent = n; });
+})();
+</script>
+
+<script src="../assets/js/track-view.js"></script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I nuovi giochi di GamesHTML.it | GamesHTML.it</title>
+<meta name="description" content="Picchia duro in stile Tekken, un rally in 3D e un platform con le bolle: tre giochi nuovi su GamesHTML.it, con la grafica fatta anche grazie a ChatGPT.">
+<link rel="canonical" href="https://www.gameshtml.it/blog/i-nuovi-giochi-di-gameshtml">
+<link rel="icon" type="image/x-icon" href="../favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8263041495063014" crossorigin="anonymous"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap');
+:root {
+  --black:#0A0A0F; --dark:#12121A; --card:#1A1A26;
+  --border:#2A2A3E; --text:#E8E8F0; --muted:#6B6B8A;
+  --accent:#00FF88; --accent2:#FF3366; --accent3:#3399FF; --yellow:#FFD700;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;padding-top:60px;}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);pointer-events:none;z-index:1000;}
+
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all .25s;}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.mobile-menu{display:none;flex-direction:column;background:var(--dark);border-bottom:1px solid var(--border);padding:12px 0;z-index:99;position:relative;}
+.mobile-menu.open{display:flex;}
+.mobile-menu a{color:var(--muted);text-decoration:none;font-size:15px;font-weight:500;padding:12px 24px;transition:all .15s;border-left:3px solid transparent;}
+.mobile-menu a:hover{color:var(--accent);border-left-color:var(--accent);background:rgba(0,255,136,0.04);}
+.mobile-social{display:flex;gap:16px;padding:12px 24px;border-top:1px solid var(--border);margin-top:4px;align-items:center;}
+.mobile-social a{color:var(--muted);border:none!important;padding:0!important;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:16px;text-decoration:none;}
+
+.article-hero{padding:60px 24px 48px;border-bottom:1px solid var(--border);max-width:800px;margin:0 auto;}
+.article-cat{display:inline-flex;align-items:center;gap:6px;background:rgba(51,153,255,0.1);border:1px solid rgba(51,153,255,0.3);border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--accent3);margin-bottom:20px;}
+.article-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(30px,7vw,56px);letter-spacing:1px;line-height:1.05;color:var(--text);margin-bottom:16px;}
+.article-excerpt{font-size:17px;color:var(--muted);line-height:1.7;margin-bottom:24px;max-width:640px;}
+.article-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.meta-author{display:flex;align-items:center;gap:8px;}
+.meta-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent3),var(--accent));display:flex;align-items:center;justify-content:center;font-size:16px;}
+.meta-name{font-size:14px;font-weight:600;color:var(--text);}
+.meta-role{font-size:11px;color:var(--muted);}
+.meta-dot{width:3px;height:3px;background:var(--muted);border-radius:50%;}
+.meta-info{font-size:13px;color:var(--muted);}
+
+.article-body{max-width:720px;margin:0 auto;padding:48px 24px 80px;}
+.article-body h2{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;color:var(--accent3);margin:48px 0 16px;}
+.article-body h2:first-child{margin-top:0;}
+.article-body p{font-size:16px;color:var(--muted);line-height:1.85;margin-bottom:18px;}
+.article-body p strong{color:var(--text);}
+.article-body a{color:var(--accent);text-decoration:none;}
+.article-body a:hover{text-decoration:underline;}
+
+.showcase-card{display:block;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin:14px 0 24px;text-decoration:none;transition:all .2s;}
+.showcase-card:hover{border-color:var(--accent);}
+.showcase-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;}
+.showcase-ph{width:100%;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,#0a1a2e,#1b2d4e);}
+.showcase-ph .em{font-size:48px;}
+.showcase-ph .lbl{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+
+.article-cta{background:linear-gradient(135deg,rgba(0,255,136,0.05),rgba(51,153,255,0.05));border:1px solid var(--border);border-radius:12px;padding:40px;text-align:center;margin-top:56px;}
+.article-cta h3{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:10px;}
+.article-cta h3 span{color:var(--accent);}
+.article-cta p{color:var(--muted);font-size:15px;margin-bottom:24px;line-height:1.6;}
+.btn-primary{background:#00FF88;color:#0A0A0F;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;padding:13px 32px;border:none;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;transition:all .2s;box-shadow:0 0 20px rgba(0,255,136,.3);margin:4px;}
+.btn-primary:hover{background:#00cc6a;transform:translateY(-2px);}
+.btn-secondary{background:transparent;color:var(--text);font-family:'Outfit',sans-serif;font-weight:500;font-size:14px;padding:12px 28px;border:1px solid var(--border);border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;transition:all .2s;margin:4px;}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+
+.article-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:40px;padding-top:24px;border-top:1px solid var(--border);}
+.tag{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:11px;color:var(--muted);}
+.share-row{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap;}
+.share-label{font-size:13px;color:var(--muted);font-weight:500;}
+.share-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);font-family:'Outfit',sans-serif;font-size:12px;font-weight:500;padding:7px 14px;border-radius:4px;cursor:pointer;text-decoration:none;transition:all .15s;}
+.share-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+.mailing-section{background:linear-gradient(135deg,rgba(0,255,136,0.04),rgba(51,153,255,0.04));border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:48px 24px;text-align:center;}
+.mailing-inner{max-width:520px;margin:0 auto;}
+.mailing-icon{font-size:36px;margin-bottom:12px;}
+.mailing-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,6vw,36px);letter-spacing:2px;margin-bottom:8px;}
+.mailing-title span{color:var(--accent);}
+.mailing-sub{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6;}
+.mailing-form{display:flex;gap:8px;max-width:440px;margin:0 auto;flex-wrap:wrap;justify-content:center;}
+.mailing-input{flex:1;min-width:220px;background:var(--card);border:1px solid var(--border);color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;padding:12px 16px;border-radius:4px;outline:none;transition:border-color .2s;}
+.mailing-input:focus{border-color:var(--accent);}
+.mailing-input::placeholder{color:var(--muted);}
+.mailing-btn{background:var(--accent);color:var(--black);font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;padding:12px 24px;border:none;border-radius:4px;cursor:pointer;letter-spacing:.05em;text-transform:uppercase;transition:all .2s;white-space:nowrap;}
+.mailing-btn:hover{background:#00cc6a;transform:translateY(-1px);}
+.mailing-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.mailing-msg{margin-top:12px;font-size:13px;min-height:20px;font-weight:600;}
+.mailing-msg.ok{color:var(--accent);}
+.mailing-msg.err{color:var(--accent2);}
+.mailing-privacy{font-size:11px;color:var(--muted);margin-top:10px;}
+.mailing-privacy a{color:var(--accent);text-decoration:none;}
+
+@media(max-width:600px){
+  .article-hero,.article-body{padding-left:16px;padding-right:16px;}
+}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:150;background:rgba(10,10,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;}
+.nav-logo{text-decoration:none;display:flex;align-items:center;}
+.nav-logo img{height:56px;width:auto;display:block;object-fit:cover;clip-path:inset(10% 4% 10% 4%);transform:scale(1.1);transform-origin:left center;}
+.hamburger{display:flex!important;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;}
+.mobile-menu{display:none;flex-direction:column;background:rgba(18,18,26,0.98);border-bottom:1px solid var(--border);padding:12px 0;z-index:200;position:fixed;top:60px;left:0;right:0;backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.4);max-height:calc(100vh - 60px);overflow-y:auto;}
+.mobile-menu.open{display:flex;}
+.menu-overlay{display:none;position:fixed;inset:0;z-index:199;top:60px;}
+.menu-overlay.show{display:block;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo"><img src="../assets/img/logo.png" alt="GamesHTML.it"></a>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="/">🏠 Home</a>
+  <a href="../giochi">🎮 Giochi</a>
+  <a href="../blog">📝 Blog</a>
+  <a href="../storia">📖 La Nostra Storia</a>
+  <a href="/#ai">🤖 Fatto con AI</a>
+  <a href="https://paypal.me/NicolaBarbanti" target="_blank" style="color:#0070BA;font-weight:700;">☕ Offrimi un caffè</a>
+  <div class="mobile-social">
+    <a href="https://www.tiktok.com/@gameshtml.it" target="_blank">🎵</a>
+    <a href="https://www.instagram.com/gameshtml.it/" target="_blank">📷</a>
+    <a href="https://www.facebook.com/profile.php?id=61576437023251" target="_blank">👍</a>
+  </div>
+</div>
+<div class="menu-overlay" id="menu-overlay"></div>
+<div style="background:linear-gradient(135deg,rgba(0,112,186,0.1),rgba(0,112,186,0.05));border-bottom:1px solid rgba(0,112,186,0.2);padding:10px 24px;display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;">
+  <span style="font-size:13px;color:var(--muted);">☕ Se ti piace GamesHTML.it, offrimi un caffè: aiuta a tenerlo gratuito per tutti!</span>
+  <a href="https://paypal.me/NicolaBarbanti" target="_blank" style="background:#0070BA;color:#fff;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;padding:6px 16px;border-radius:20px;text-decoration:none;white-space:nowrap;">☕ Offrimi un caffè</a>
+</div>
+
+<div class="article-hero">
+  <div class="article-cat">🔵 News</div>
+  <h1 class="article-title">I nuovi giochi di GamesHTML.it</h1>
+  <p class="article-excerpt">Picchia duro in stile Tekken, un rally in 3D e un platform con le bolle: tre giochi nuovi, tre generi diversi, con la grafica fatta anche grazie a ChatGPT.</p>
+  <div class="article-meta">
+    <div class="meta-author">
+      <div class="meta-avatar">👨‍🍳</div>
+      <div>
+        <div class="meta-name">Nicola Barbanti</div>
+        <div class="meta-role">Fondatore GamesHTML.it</div>
+      </div>
+    </div>
+    <div class="meta-dot"></div>
+    <span class="meta-info">Dicembre 2026</span>
+    <div class="meta-dot"></div>
+    <span class="meta-info">3 min di lettura</span>
+  </div>
+</div>
+
+<div class="article-body">
+
+  <div class="highlight" style="background:var(--card);border-left:3px solid var(--accent3);border-radius:0 8px 8px 0;padding:20px 24px;margin:0 0 28px;">
+    <p style="margin:0;color:var(--text);font-size:15px;line-height:1.7;">🎮 Nell'ultimo mese, oltre a rifare i giochi vecchi, ho costruito anche tre giochi nuovi da zero. Sono diversi tra loro, generi diversi, meccaniche diverse, ma hanno una cosa in comune: la grafica l'ho fatta con lo stesso metodo che ho raccontato nel <a href="un-esperimento-con-lai" style="color:var(--accent);">mio ultimo articolo</a>, generando le immagini con ChatGPT invece di disegnarle o comprarle già fatte.</p>
+  </div>
+
+  <h2>Picchia Duro 2.0: combattimento in stile Tekken</h2>
+  <a href="../giochi/picchia-duro-2-0" class="showcase-card">
+    <img src="../assets/img/thumbs/picchia-duro-2-0.jpg" alt="Picchia Duro 2.0">
+  </a>
+  <p>Picchia Duro è il gioco più conosciuto di GamesHTML.it, e con la versione 2.0 ho voluto portarlo su un altro livello. Tre difficoltà da scegliere prima del combattimento (Facile, Normale, Difficile), 14 lottatori, combo a catena con nomi a schermo (pugno pugno calcio, calcio calcio pugno, e altre), un tasto Speciale quando la barra è piena. Di recente ho anche aggiunto nuove pose di combattimento per tutti i 14 lottatori, cinque per ciascuno, così i colpi non sembrano più tutti uguali.</p>
+
+  <h2>Rally di Romagna: un rally in 3D nello stile anni 90</h2>
+  <a href="../giochi/rally-di-romagna" class="showcase-card">
+    <img src="../assets/img/thumbs/rally-di-romagna.jpg" alt="Rally di Romagna">
+  </a>
+  <p>Qui sono uscito dal seminato: un gioco di corse in 3D, ispirato ai vecchi giochi di rally arcade, ma ambientato davvero in Romagna. Quattro prove (Colline di Verucchio, Valmarecchia, Salita a San Marino, Lungomare di Rimini), tre auto con caratteristiche diverse (La Piada, equilibrata; Il Sangiovese, veloce e a 4x4; La Saraghina, agile), una modalità campionato dove parti ultimo e devi scalare la classifica, e un sistema di punti bonus per le derapate.</p>
+
+  <h2>Bubble Chef: Bolle in Pentola</h2>
+  <a href="../giochi/bubble-chef" class="showcase-card">
+    <img src="../assets/img/thumbs/bubble-chef.jpg" alt="Bubble Chef">
+  </a>
+  <p>Un platform a tema cucina, con 50 livelli divisi in 5 mondi (trattoria, cantina, cella frigo, porto, pasticceria) e un boss alla fine di ogni mondo. Bolle di fuoco, acqua e fulmine, super poteri, e un personaggio che raccoglie le lettere di C-H-E-F lungo il percorso.</p>
+
+  <div class="article-cta">
+    <h3>PROVA I <span>NUOVI ARRIVI</span></h3>
+    <p>Sono tutti gratis, nel browser, senza download.</p>
+    <a href="../giochi" class="btn-primary">▶ Vai al Catalogo</a>
+    <a href="../blog" class="btn-secondary">← Torna al Blog</a>
+  </div>
+
+  <div class="article-tags">
+    <span class="tag">News</span>
+    <span class="tag">Giochi Nuovi</span>
+    <span class="tag">Claude AI</span>
+    <span class="tag">GamesHTML.it</span>
+  </div>
+
+  <div class="share-row">
+    <span class="share-label">Condividi:</span>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.gameshtml.it/blog/i-nuovi-giochi-di-gameshtml" target="_blank" class="share-btn">Facebook</a>
+    <a href="https://t.me/share/url?url=https://www.gameshtml.it/blog/i-nuovi-giochi-di-gameshtml" target="_blank" class="share-btn">Telegram</a>
+    <button class="share-btn" onclick="navigator.clipboard.writeText(window.location.href);this.textContent='✓ Copiato!'">Copia link</button>
+  </div>
+
+</div>
+
+<div style="background:var(--dark);border-top:1px solid var(--border);padding:48px 24px;">
+  <div style="max-width:760px;margin:0 auto;">
+    <h2 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,5vw,36px);letter-spacing:2px;margin-bottom:10px;">💬 COMMENTI & <span style="color:var(--accent)">SUGGERIMENTI</span></h2>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:28px;">Quale dei tre nuovi giochi preferisci? Scrivi qui sotto. Per commentare serve un account GitHub gratuito.</p>
+    <div class="giscus" id="giscus-container"></div>
+    <p style="font-size:14px;color:var(--muted);margin-top:8px;display:none" id="giscus-fallback">
+      ⚠️ Il modulo commenti non si è caricato (capita con alcuni blocca-pubblicità/blocca-tracker, perché il dominio è esterno a gameshtml.it). Puoi comunque scrivermi dalla pagina <a href="../contatti" style="color:var(--accent);">Contatti</a>.
+    </p>
+    <script src="https://giscus.app/client.js"
+            data-repo="gameshtmlit/gameshtml"
+            data-repo-id="R_kgDORqpoPQ"
+            data-category="General"
+            data-category-id="DIC_kwDORqpoPc4C4xAd"
+            data-mapping="url"
+            data-strict="0"
+            data-reactions-enabled="1"
+            data-emit-metadata="0"
+            data-input-position="top"
+            data-theme="transparent_dark"
+            data-lang="it"
+            crossorigin="anonymous"
+            async
+            onerror="document.getElementById('giscus-fallback').style.display='block'">
+    </script>
+    <script>
+    setTimeout(function(){
+      var box = document.getElementById('giscus-container');
+      if (box && !box.querySelector('iframe')) {
+        var fb = document.getElementById('giscus-fallback');
+        if (fb) fb.style.display = 'block';
+      }
+    }, 8000);
+    </script>
+  </div>
+</div>
+
+<div class="mailing-section">
+  <div class="mailing-inner">
+    <div class="mailing-icon">📧</div>
+    <h2 class="mailing-title">RESTA <span>AGGIORNATO</span></h2>
+    <p class="mailing-sub">Nuovi giochi, nuovi articoli, aggiornamenti del sito.<br>Iscriviti e non perderti nulla, zero spam, promesso!</p>
+    <div class="mailing-form">
+      <input class="mailing-input" type="email" id="mail-input" placeholder="la-tua-email@esempio.it" autocomplete="email">
+      <button class="mailing-btn" id="mail-btn">Iscriviti →</button>
+    </div>
+    <div class="mailing-msg" id="mail-msg"></div>
+    <div class="mailing-privacy">Iscrivendoti accetti la nostra <a href="../privacy">Privacy Policy</a>. Puoi disiscriverti in qualsiasi momento.</div>
+  </div>
+</div>
+
+<footer style="background:var(--dark);border-top:1px solid var(--border);padding:40px 24px 24px;text-align:center;">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:3px;margin-bottom:12px;">GAMES<span style="color:var(--accent);">HTML</span>.it</div>
+  <div style="display:flex;gap:12px;justify-content:center;align-items:center;margin-bottom:16px;">
+    <a href="https://paypal.me/NicolaBarbanti" target="_blank" style="background:#0070BA;color:#fff;font-size:12px;font-weight:700;padding:7px 16px;border-radius:20px;text-decoration:none;">☕ Offrimi un caffè</a>
+  </div>
+  <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+    <a href="/" style="color:var(--muted);text-decoration:none;font-size:13px;">Home</a>
+    <a href="../giochi" style="color:var(--muted);text-decoration:none;font-size:13px;">Giochi</a>
+    <a href="../storia" style="color:var(--muted);text-decoration:none;font-size:13px;">La Nostra Storia</a>
+    <a href="../blog" style="color:var(--muted);text-decoration:none;font-size:13px;">Blog</a>
+    <a href="../privacy" style="color:var(--muted);text-decoration:none;font-size:13px;">Privacy Policy</a>
+    <a href="../cookie" style="color:var(--muted);text-decoration:none;font-size:13px;">Cookie Policy</a>
+    <a href="../contatti" style="color:var(--muted);text-decoration:none;font-size:13px;">Contatti</a>
+  </div>
+  <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+    © 2026 GamesHTML.it. Tutti i giochi sono gratuiti e creati con
+    <a href="https://claude.ai" target="_blank" style="color:var(--accent);text-decoration:none;">Claude AI</a> di Anthropic.<br>
+    Account non richiesto per giocare. Dati minimi per classifiche, newsletter e pubblicità, vedi la <a href="../privacy" style="color:var(--accent);text-decoration:none;">Privacy Policy</a>.
+  </div>
+</footer>
+
+<script>
+(function(){
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyzJXSY7t1Kq7bwRs9WLs6uYfhGrV4IZhSJF0-iW7-jUcxVSO2bmS6Cdv2NcCCFxqAs/exec';
+  var btn = document.getElementById('mail-btn');
+  var inp = document.getElementById('mail-input');
+  var msg = document.getElementById('mail-msg');
+  if(!btn) return;
+  btn.addEventListener('click', function(){
+    var email = inp.value.trim();
+    if(!email || email.indexOf('@') === -1){
+      msg.textContent = '⚠️ Inserisci un email valida!';
+      msg.className = 'mailing-msg err';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Invio...';
+    msg.textContent = '';
+    var iframeId = 'mail-iframe-' + Date.now();
+    var iframe = document.createElement('iframe');
+    iframe.name = iframeId;
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+    var form = document.createElement('form');
+    form.method = 'GET';
+    form.action = SCRIPT_URL;
+    form.target = iframeId;
+    var f1 = document.createElement('input');
+    f1.type = 'hidden'; f1.name = 'email'; f1.value = email;
+    form.appendChild(f1);
+    var f2 = document.createElement('input');
+    f2.type = 'hidden'; f2.name = 'source'; f2.value = 'gameshtml.it';
+    form.appendChild(f2);
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(function(){
+      msg.textContent = '✅ Iscritto con successo! Benvenuto 🎉';
+      msg.className = 'mailing-msg ok';
+      inp.value = '';
+      btn.disabled = false;
+      btn.textContent = 'Iscriviti →';
+      try{ document.body.removeChild(iframe); document.body.removeChild(form); }catch(ex){}
+    }, 2000);
+  });
+  inp.addEventListener('keydown', function(e){ if(e.key==='Enter') btn.click(); });
+})();
+</script>
+
+<script>
+(function(){
+  var btn=document.getElementById('hamburger'),menu=document.getElementById('mobile-menu'),overlay=document.getElementById('menu-overlay');
+  function closeMenu(){btn.classList.remove('open');menu.classList.remove('open');if(overlay)overlay.classList.remove('show');}
+  if(btn&&menu){
+    btn.addEventListener('click',function(){btn.classList.toggle('open');menu.classList.toggle('open');if(overlay)overlay.classList.toggle('show');});
+    menu.querySelectorAll('a').forEach(function(a){a.addEventListener('click',closeMenu);});
+    if(overlay)overlay.addEventListener('click',closeMenu);
+  }
+})();
+</script>
+<script src="../assets/js/games-data.js"></script>
+<script src="../assets/js/track-view.js"></script>
+</body>
+</html>

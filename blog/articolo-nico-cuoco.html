@@ -1,0 +1,490 @@
+<!-- Creato con Claude AI (Anthropic) · GamesHTML.it · Prompt: Nicola Barbanti -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="../favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ho creato un platform game stile Super Mario con un solo prompt — GamesHTML.it</title>
+  <meta name="description" content="Come ho creato Nico il Cuoco, un platform game con 30 livelli, zone segrete e boss, usando Claude AI. Dal primo prompt al gioco finito: la storia vera.">
+  <meta name="keywords" content="claude ai platform game, creare giochi html, super mario clone ai, nico il cuoco, gameshtml">
+  <meta property="og:title" content="Ho creato un platform game stile Super Mario con un solo prompt">
+  <meta property="og:description" content="30 livelli, zone segrete, boss giganti e un cuoco pixel art. Tutto partito da un prompt. La storia vera di Nico il Cuoco.">
+  <meta property="og:image" content="https://www.gameshtml.it/assets/img/blog-nico-cuoco.png">
+  <meta property="og:type" content="article">
+  <link rel="canonical" href="https://www.gameshtml.it/blog/articolo-nico-cuoco">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8263041495063014" crossorigin="anonymous"></script>
+
+  <style>
+    :root {
+      --black:   #0A0A0F;
+      --dark:    #12121A;
+      --card:    #1A1A26;
+      --border:  #2A2A3E;
+      --text:    #E8E8F0;
+      --muted:   #6B6B8A;
+      --accent:  #00FF88;
+      --accent2: #FF3366;
+      --accent3: #3399FF;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--black); color: var(--text); font-family: 'Outfit', sans-serif; min-height: 100vh; padding-top: 60px; }
+
+    /* ── NAVBAR ── */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 150; background: rgba(10,10,15,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 2px; color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .nav-logo img { height: 56px; width: auto; display: block; object-fit: cover; clip-path: inset(10% 4% 10% 4%); transform: scale(1.1); transform-origin: left center; }
+    .hamburger { display: flex; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; transition: all .25s; }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .mobile-menu { display: none; flex-direction: column; background: rgba(18,18,26,0.98); border-bottom: 1px solid var(--border); padding: 12px 0; z-index: 200; position: fixed; top: 60px; left: 0; right: 0; backdrop-filter: blur(12px); }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; padding: 12px 24px; transition: all .15s; border-left: 3px solid transparent; }
+    .mobile-menu a:hover { color: var(--accent); border-left-color: var(--accent); background: rgba(0,255,136,0.04); }
+    .mobile-social { display: flex; gap: 16px; padding: 12px 24px; border-top: 1px solid var(--border); margin-top: 4px; }
+    .mobile-social a { color: var(--muted); font-size: 18px; text-decoration: none; padding: 0 !important; border: none !important; }
+    .btn-donate-nav { background: #0070BA; color: #fff; font-size: 12px; font-weight: 700; padding: 7px 16px; border-radius: 20px; text-decoration: none; margin: 8px 24px 4px; display: inline-block; text-align: center; }
+
+    /* ── BANNER ── */
+    .donation-banner { background: linear-gradient(135deg, #1a237e, #283593); border-bottom: 1px solid #3949ab; padding: 8px 20px; text-align: center; font-size: 13px; color: #e8eaf6; }
+    .donation-banner a { color: #82b1ff; font-weight: 600; text-decoration: none; }
+
+    /* ── AD ── */
+    #ad-banner-top, #ad-banner-bottom { background: #f0f0f0; width: 100%; height: 90px; display: flex; align-items: center; justify-content: center; }
+
+    /* ── HERO ── */
+    .article-hero { background: var(--dark); border-bottom: 1px solid var(--border); padding: 60px 24px 48px; text-align: center; }
+    .article-category { display: inline-block; background: rgba(0,255,136,0.12); border: 1px solid rgba(0,255,136,0.3); color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 20px; }
+    .article-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(34px, 8vw, 68px); line-height: 1; letter-spacing: 2px; margin-bottom: 16px; max-width: 860px; margin-left: auto; margin-right: auto; }
+    .article-title span { color: var(--accent); }
+    .article-subtitle { font-size: clamp(15px, 3vw, 18px); color: var(--muted); max-width: 620px; margin: 0 auto 28px; line-height: 1.6; font-weight: 300; }
+    .article-meta { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+
+    /* ── BODY ── */
+    .article-wrap { max-width: 760px; margin: 0 auto; padding: 56px 24px 80px; }
+    .article-wrap p { font-size: 17px; line-height: 1.85; color: var(--text); margin-bottom: 24px; }
+    .article-wrap p strong { color: var(--accent); font-weight: 600; }
+    .article-wrap p em { color: var(--muted); font-style: italic; }
+    .article-wrap h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(26px, 5vw, 38px); letter-spacing: 2px; color: var(--text); margin: 48px 0 16px; line-height: 1; }
+    .article-wrap h2 span { color: var(--accent); }
+
+    /* ── PHOTO ── */
+    .article-photo { margin: 40px 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 8px 32px rgba(0,255,136,0.08); }
+    .article-photo img { width: 100%; display: block; object-fit: cover; max-height: 420px; object-position: center; }
+    .article-photo figcaption { background: var(--card); padding: 10px 16px; font-size: 12px; color: var(--muted); text-align: center; font-style: italic; }
+
+    /* ── STAT ROW ── */
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin: 32px 0; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; text-align: center; }
+    .stat-box .num { font-family: 'Bebas Neue', sans-serif; font-size: 44px; color: var(--accent); line-height: 1; margin-bottom: 4px; }
+    .stat-box .num.red { color: var(--accent2); }
+    .stat-box .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+    /* ── PROMPT BOX ── */
+    .prompt-box { background: #0d1117; border: 1px solid var(--accent); border-radius: 10px; padding: 24px; margin: 32px 0; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.9; color: var(--accent); position: relative; overflow: hidden; }
+    .prompt-box::before { content: '💬 IL PROMPT'; position: absolute; top: 10px; right: 14px; font-size: 9px; font-weight: 800; letter-spacing: 0.15em; color: var(--muted); font-family: 'Outfit', sans-serif; }
+    .prompt-box .muted { color: var(--muted); }
+
+    /* ── TIMELINE ── */
+    .timeline { margin: 32px 0; }
+    .tl-item { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(42,42,62,.5); align-items: flex-start; }
+    .tl-item:last-child { border-bottom: none; }
+    .tl-num { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--accent); line-height: 1; flex-shrink: 0; width: 40px; }
+    .tl-num.red { color: var(--accent2); }
+    .tl-content { flex: 1; }
+    .tl-title { font-weight: 700; font-size: 16px; margin-bottom: 4px; color: var(--text); }
+    .tl-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ── FEATURE GRID ── */
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 32px 0; }
+    .feature-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+    .feature-icon { font-size: 28px; margin-bottom: 10px; display: block; }
+    .feature-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--text); }
+    .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── CALLOUT ── */
+    .callout { border-left: 3px solid var(--accent); background: rgba(0,255,136,0.05); padding: 20px 24px; margin: 32px 0; border-radius: 0 8px 8px 0; font-size: 16px; line-height: 1.7; }
+    .callout.red { border-left-color: var(--accent2); background: rgba(255,51,102,0.05); }
+    .callout.blue { border-left-color: var(--accent3); background: rgba(51,153,255,0.05); }
+    .callout-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+
+    /* ── WORLD TABLE ── */
+    .world-table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; }
+    .world-table th { background: var(--card); padding: 10px 14px; text-align: left; font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 10px; letter-spacing: 0.1em; border-bottom: 1px solid var(--border); }
+    .world-table td { padding: 11px 14px; border-bottom: 1px solid rgba(42,42,62,.4); vertical-align: middle; }
+    .world-table tr:hover td { background: rgba(255,255,255,.02); }
+    .world-num { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--accent); }
+
+    /* ── CTA ── */
+    .cta-box { background: linear-gradient(135deg, rgba(0,255,136,.08), rgba(51,153,255,.08)); border: 1px solid rgba(0,255,136,.25); border-radius: 12px; padding: 32px 24px; margin: 40px 0; text-align: center; }
+    .cta-box h3 { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 2px; margin-bottom: 10px; }
+    .cta-box h3 span { color: var(--accent); }
+    .cta-box p { font-size: 15px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .cta-btn { display: inline-block; background: var(--accent); color: var(--black); font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; padding: 14px 32px; border-radius: 6px; text-decoration: none; transition: all .2s; box-shadow: 0 0 24px rgba(0,255,136,.3); }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(0,255,136,.5); }
+
+    /* ── FOOTER NAV ── */
+    .article-footer-nav { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 24px; }
+    .back-to-blog { display: inline-flex; align-items: center; gap: 8px; color: var(--accent3); text-decoration: none; font-size: 14px; font-weight: 500; transition: gap .2s; }
+    .back-to-blog:hover { gap: 12px; }
+
+    /* ── TERMINAL ── */
+    .terminal-section { background: var(--dark); border-top: 1px solid var(--border); padding: 64px 24px; text-align: center; }
+    .terminal-section h2 { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 2px; margin-bottom: 24px; }
+    .terminal-box { background: #0d1117; border: 1px solid var(--border); border-radius: 12px; padding: 24px; font-family: 'Courier New', monospace; font-size: 13px; color: var(--accent); max-width: 560px; margin: 0 auto 24px; line-height: 2.2; min-height: 110px; text-align: left; }
+    .cursor { display: inline-block; width: 9px; height: 14px; background: var(--accent); animation: blink .7s infinite; vertical-align: middle; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .btn-primary { display: inline-block; background: var(--accent); color: var(--black); font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; padding: 14px 32px; border-radius: 4px; text-decoration: none; transition: all .2s; box-shadow: 0 0 20px rgba(0,255,136,.3); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(0,255,136,.5); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--dark); border-top: 1px solid var(--border); padding: 40px 24px 24px; text-align: center; }
+    .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 3px; margin-bottom: 12px; }
+    .footer-logo span { color: var(--accent); }
+    .footer-links { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 13px; transition: color .2s; }
+    .footer-links a:hover { color: var(--accent); }
+    .footer-donate { margin: 12px 0; }
+    .footer-donate a { background: #0070BA; color: #fff; font-size: 13px; font-weight: 700; padding: 10px 24px; border-radius: 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
+    .footer-donate a:hover { background: #005ea6; transform: translateY(-1px); }
+    .footer-copy { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 16px; }
+    .footer-copy a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 600px) { .article-wrap { padding: 32px 16px 60px; } .article-wrap p { font-size: 16px; } }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav>
+  <a href="/" class="nav-logo"><img src="../assets/img/logo.png" alt="GamesHTML.it"></a>
+  <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="/">🏠 Home</a>
+  <a href="../giochi">🎮 Giochi</a>
+  <a href="../blog">📝 Blog</a>
+  <a href="../storia">👨‍🍳 La Nostra Storia</a>
+  <div class="mobile-social">
+    <a href="https://www.tiktok.com/@gameshtml.it" target="_blank" rel="noopener">🎵</a>
+    <a href="https://www.instagram.com/gameshtml.it" target="_blank" rel="noopener">📸</a>
+    <a href="https://www.facebook.com/profile.php?id=61576437023251" target="_blank" rel="noopener">👍</a>
+  </div>
+  <a href="https://paypal.me/NicolaBarbanti" target="_blank" rel="noopener" class="btn-donate-nav">☕ Offrimi un caffè</a>
+</div>
+
+<!-- ── DONATION BANNER ── -->
+<div class="donation-banner">
+  ☕ Questo sito è gratis. <a href="https://paypal.me/NicolaBarbanti" target="_blank" rel="noopener">Offrimi un caffè</a> se ti diverti!
+</div>
+
+<!-- ── AD TOP ── -->
+<div id="ad-banner-top">
+  <ins class="adsbygoogle" style="display:block;width:100%;height:90px" data-ad-client="ca-pub-8263041495063014" data-ad-slot="auto" data-ad-format="horizontal"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<!-- ── HERO ── -->
+<div class="article-hero">
+  <div class="article-category">🎮 Dietro le Quinte</div>
+  <h1 class="article-title">HO CREATO UN PLATFORM GAME<br>STILE SUPER MARIO<br><span>CON UN SOLO PROMPT</span></h1>
+  <p class="article-subtitle">
+    30 livelli, 10 mondi, zone segrete, boss giganti, power-up, musica 8-bit e un cuoco pixel art come protagonista.
+    Tutto partito da una riga di testo mandata a Claude AI.
+  </p>
+  <div class="article-meta">
+    <span>✍️ Nicola Barbanti</span>
+    <span>📅 Marzo 2026</span>
+    <span>⏱️ 7 min di lettura</span>
+    <span>🤖 Scritto con Claude AI</span>
+  </div>
+</div>
+
+<!-- ── CORPO ── -->
+<div class="article-wrap">
+
+  <p>
+    C'è un momento, quando stai costruendo qualcosa con l'AI, in cui ti rendi conto che quello che hai davanti
+    è diventato qualcosa di più grande di quello che avevi immaginato. Per me quel momento è arrivato
+    quando ho visto Nico — un cuoco pixel art con cappello bianco, grembiule verde neon e occhiali —
+    saltare su una pentola ambulante che camminava su un pavimento di mattoni illuminato al neon,
+    in un gioco che <strong>non esisteva tre ore prima.</strong>
+  </p>
+
+  <figure class="article-photo">
+    <img src="../assets/img/blog-nico-cuoco.png" alt="Nico il Cuoco - platform game pixel art GamesHTML.it">
+    <figcaption>Nico il Cuoco — 30 livelli, 10 mondi, zone segrete. Tutto creato con Claude AI in una sessione.</figcaption>
+  </figure>
+
+  <h2>IL <span>PROMPT</span> DI PARTENZA</h2>
+
+  <p>
+    Ho inserito nel mio Google Sheet tutti i parametri del gioco — genere, meccaniche, stile visivo,
+    note tecniche — e la formula ha generato automaticamente il prompt completo da mandare a Claude.
+    Questo è ciò che Claude ha ricevuto:
+  </p>
+
+  <div class="prompt-box">
+    Crea un gioco arcade "Nico il Cuoco" completamente funzionante come file HTML singolo autonomo.<br>
+    Genere: Platform. Controlli: Frecce / WASD + Touch.<br>
+    Meccanica: corri, salta, colpisci nemici dall'alto, raccogli ingredienti, raggiungi la fine del livello.<br>
+    <span class="muted">Personaggio: cuoco pixel art con cappello bianco, grembiule verde neon, occhiali.</span><br>
+    <span class="muted">Nemici: pentole ambulanti + coltelli volanti. Boss: cuoco cattivo gigante.</span><br>
+    <span class="muted">Livelli progressivi, musica 8-bit, classifica localStorage, AdSense, touch mobile...</span>
+  </div>
+
+  <p>
+    Un prompt lungo e dettagliato — costruito in settimane di iterazioni sul mio sistema di prompt universale.
+    Il risultato al primo invio? <strong>Un gioco completo e funzionante.</strong>
+    Nico correva, saltava, la musica suonava, i nemici camminavano. Non perfetto — ma giocabile.
+  </p>
+
+  <div class="stat-row">
+    <div class="stat-box">
+      <div class="num">1</div>
+      <div class="label">Prompt iniziale</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">15</div>
+      <div class="label">Iterazioni di fix</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">30</div>
+      <div class="label">Livelli finali</div>
+    </div>
+    <div class="stat-box">
+      <div class="num red">∞</div>
+      <div class="label">Divertimento</div>
+    </div>
+  </div>
+
+  <h2>I <span>BUG</span> E LE EVOLUZIONI</h2>
+
+  <p>
+    Il gioco al primo colpo era buono, ma non era ancora quello che avevo in testa.
+    Quello che è seguito è stato un processo iterativo — ogni sessione di gioco rivelava qualcosa
+    da migliorare, e ogni miglioramento apriva la porta a nuove idee.
+    Ecco com'è andata:
+  </p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <span class="tl-num">01</span>
+      <div class="tl-content">
+        <div class="tl-title">Bug livello — il timer infinito</div>
+        <div class="tl-desc">Il gioco diceva "Livello Superato" ma i punti continuavano ad aumentare all'infinito senza mai passare al livello 2. Il check veniva eseguito ogni frame, resettando il timer continuamente. Fix: flag <em>levelTransitioning</em> per bloccare il re-trigger.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <span class="tl-num">02</span>
+      <div class="tl-content">
+        <div class="tl-title">Sistema power-up a 3 stati</div>
+        <div class="tl-desc">Aggiunto il sistema stile Mario: normale → grande (fungo) → invincibile (stella, 5 secondi). Se sei grande e vieni colpito torni piccolo senza perdere una vita. Se sei piccolo e vieni colpito, perdi una vita.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <span class="tl-num">03</span>
+      <div class="tl-content">
+        <div class="tl-title">30 livelli — 10 mondi × 3 sottolivelli</div>
+        <div class="tl-desc">Da un livello infinito a 30 livelli strutturati: Cucina di Casa, Ristorante Elegante, Mercato all'Aperto, Pizzeria Napoletana, Spiaggia d'Estate, Cantina Misteriosa, Treno Notturno, Vulcano Infernale, Castello Medievale, Spazio Finale.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <span class="tl-num">04</span>
+      <div class="tl-content">
+        <div class="tl-title">Bug stomp — cadere non uccideva i nemici</div>
+        <div class="tl-desc">Se saltavi su un nemico da lontano lo uccidevi. Se ci cadevi dal bordo di una piattaforma, ti toglieva una vita. Fix con <em>player.prevY</em>: ora l'unica cosa che conta è da dove arrivavi, non quanto veloce stavi andando.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <span class="tl-num">05</span>
+      <div class="tl-content">
+        <div class="tl-title">Zone segrete con tubi</div>
+        <div class="tl-desc">Come Mario con i tubi. Ogni livello ha 4-6 tubi sul pavimento — tutti identici visivamente. Solo uno è segreto. Sali sopra, tieni premuto ↓, e entri in una stanza nascosta con 15 pomodori e 1 fungo. Layout diverso per ogni mondo.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <span class="tl-num">06</span>
+      <div class="tl-content">
+        <div class="tl-title">Memoria tra i livelli</div>
+        <div class="tl-desc">Se finisci un livello da grande, al livello successivo riparti grande. La stella non si porta — ma la dimensione sì. Esattamente come Super Mario Bros originale.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>I 10 <span>MONDI</span></h2>
+
+  <table class="world-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nome Mondo</th>
+        <th>Atmosfera</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="world-num">1</td><td>Cucina di Casa</td><td>Notte, scaffali, pentole sui ripiani</td></tr>
+      <tr><td class="world-num">2</td><td>Ristorante Elegante</td><td>Colonne dorate, candele, atmosfera raffinata</td></tr>
+      <tr><td class="world-num">3</td><td>Mercato all'Aperto</td><td>Cielo blu, nuvole, tende colorate</td></tr>
+      <tr><td class="world-num">4</td><td>Pizzeria Napoletana</td><td>Forno a legna incandescente, mattoni caldi</td></tr>
+      <tr><td class="world-num">5</td><td>Spiaggia d'Estate</td><td>Mare, onde, ombrelloni</td></tr>
+      <tr><td class="world-num">6</td><td>Cantina Misteriosa</td><td>Stalattiti, funghi luminescenti, gocce</td></tr>
+      <tr><td class="world-num">7</td><td>Treno Notturno</td><td>Stelle veloci, pali, fili elettrici</td></tr>
+      <tr><td class="world-num">8</td><td>Vulcano Infernale</td><td>Lava, pietre cadenti, cielo rosso</td></tr>
+      <tr><td class="world-num">9</td><td>Castello Medievale</td><td>Merlature, luna, torce</td></tr>
+      <tr><td class="world-num">10</td><td>Spazio Finale</td><td>Stelle dense, pianeta, asteroidi</td></tr>
+    </tbody>
+  </table>
+
+  <h2>COSA C'È <span>DENTRO</span> IL GIOCO</h2>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <span class="feature-icon">👨‍🍳</span>
+      <div class="feature-title">Nico il Cuoco</div>
+      <div class="feature-desc">Pixel art completa con animazione corsa, cappello bianco, grembiule verde neon, occhiali. Si ingrandisce con il fungo.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🍳</span>
+      <div class="feature-title">Pentole Ambulanti</div>
+      <div class="feature-desc">Nemici con occhi, vapore, intelligenza di inseguimento. Si allarmano quando ti avvicini, cambiano espressione.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔪</span>
+      <div class="feature-title">Coltelli Volanti</div>
+      <div class="feature-desc">Nemici aerei con moto sinusoidale. Non puoi stomparli — devi evitarli.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">👿</span>
+      <div class="feature-title">Boss Gigante</div>
+      <div class="feature-desc">Cuoco cattivo con barra HP, appare al 3° sottolivello di ogni mondo. Salta, insegue, ha una cicatrice.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🍄</span>
+      <div class="feature-title">Power-up</div>
+      <div class="feature-desc">Fungo = grande + salto alto (permanente). Stella = invincibile 5 secondi. Solo 2 power-up per livello.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🚇</span>
+      <div class="feature-title">Zone Segrete</div>
+      <div class="feature-desc">Tubi nascosti in ogni livello. Solo uno è segreto. Trova quale, tieni ↓ e scopri la stanza con 15 pomodori e un fungo.</div>
+    </div>
+  </div>
+
+  <h2>COSA HO <span>IMPARATO</span></h2>
+
+  <div class="callout">
+    <span class="callout-icon">💡</span>
+    <strong>Il primo prompt fa il 70% del lavoro.</strong> Se il prompt è preciso, dettagliato e ben strutturato,
+    il gioco funziona già al primo colpo. Il restante 30% è iterazione — bug da fixare,
+    feature da aggiungere, bilanciamento da affinare. Ma la struttura portante arriva tutta subito.
+  </div>
+
+  <p>
+    Nico il Cuoco è il gioco più complesso che abbia mai creato su GamesHTML.it.
+    Non è solo tecnicamente più ricco degli altri — è il primo in cui mi sono davvero
+    perso a giocare mentre lo testavo. Quando ti dimentichi che stai testando un gioco
+    che hai appena creato e inizi solo a giocare, <strong>significa che hai fatto qualcosa di buono.</strong>
+  </p>
+
+  <div class="callout blue">
+    <span class="callout-icon">🎮</span>
+    La cosa più assurda di tutta questa storia? Io sono un cuoco di Rimini.
+    Non so programmare. Non so cosa sia un Canvas 2D, non so come funziona il Web Audio API,
+    non so niente di pixel art. Eppure questo gioco esiste.
+    Questo è quello che l'AI ha reso possibile nel 2026.
+  </div>
+
+  <div class="cta-box">
+    <h3>GIOCA A <span>NICO IL CUOCO</span></h3>
+    <p>Gratis, nel browser, senza download. Quanti livelli riesci a superare?</p>
+    <a href="../giochi/nicoilcuoco" class="cta-btn">🍳 GIOCA ORA →</a>
+  </div>
+
+  <div class="article-footer-nav">
+    <a href="../blog" class="back-to-blog">← Torna al Blog</a>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <a href="../giochi" style="color:var(--accent);text-decoration:none;font-size:14px">🎮 Tutti i Giochi</a>
+      <a href="../storia" style="color:var(--accent3);text-decoration:none;font-size:14px">👨‍🍳 La Storia Completa</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── AD BOTTOM ── -->
+<div id="ad-banner-bottom">
+  <ins class="adsbygoogle" style="display:block;width:100%;height:90px" data-ad-client="ca-pub-8263041495063014" data-ad-slot="auto" data-ad-format="horizontal"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<!-- ── TERMINAL ── -->
+<div class="terminal-section">
+  <h2>Chi ha costruito questo sito?</h2>
+  <div class="terminal-box" id="terminal-box"></div>
+  <a href="../storia" class="btn-primary">LEGGI LA STORIA COMPLETA →</a>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">GAMES<span>HTML</span>.IT</div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="../giochi">Giochi</a>
+    <a href="../storia">La Nostra Storia</a>
+    <a href="../blog">Blog</a>
+    <a href="../privacy">Privacy</a>
+    <a href="../cookie">Cookie</a>
+  </div>
+  <div class="footer-donate">
+    <a href="https://paypal.me/NicolaBarbanti" target="_blank" rel="noopener">☕ Offrimi un caffè su PayPal</a>
+  </div>
+  <div class="footer-copy">
+    © 2026 GamesHTML.it — Tutti i giochi sono gratuiti e creati con
+    <a href="https://claude.ai" target="_blank" rel="noopener">Claude AI</a> di Anthropic.
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btn = document.getElementById('hamburger');
+  var menu = document.getElementById('mobile-menu');
+  if(btn && menu){
+    btn.addEventListener('click', function(){ btn.classList.toggle('open'); menu.classList.toggle('open'); });
+    menu.querySelectorAll('a').forEach(function(a){ a.addEventListener('click', function(){ btn.classList.remove('open'); menu.classList.remove('open'); }); });
+  }
+})();
+
+const lines = [
+  '> chi_ha_costruito_questo_sito.exe',
+  '> AUTORE: Nicola Barbanti',
+  '> PROFESSIONE: Chef di Rimini',
+  '> GIOCHI_CREATI: 29 (e contando)',
+  '> ULTIMO_GIOCO: Nico il Cuoco 🍳',
+  '> LIVELLI: 30 · MONDI: 10 · BUG: 0',
+];
+let li = 0, ci = 0;
+const tel = document.getElementById('terminal-box');
+function type() {
+  if (li >= lines.length) { tel.innerHTML = lines.join('<br>') + '<br><span class="cursor"></span>'; return; }
+  const cur = lines[li].slice(0, ci + 1);
+  tel.innerHTML = lines.slice(0, li).join('<br>') + (li > 0 ? '<br>' : '') + cur + '<span class="cursor"></span>';
+  ci++;
+  if (ci >= lines[li].length) { li++; ci = 0; setTimeout(type, 380); }
+  else { setTimeout(type, 32); }
+}
+setTimeout(type, 700);
+</script>
+
+<script src="../assets/js/track-view.js"></script>
+</body>
+</html>
