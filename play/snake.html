@@ -1,0 +1,692 @@
+<!--
+  Creato con Claude AI Anthropic
+  GamesHTML.it
+  Prompt: Nicola Barbanti
+-->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/snake');}}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Snake - GamesHTML.it</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+  :root{
+    --neon-green:#00ff41;
+    --neon-red:#ff0040;
+    --neon-cyan:#00ffff;
+    --neon-yellow:#ffff00;
+    --bg:#060610;
+    --panel:#0a0a1a;
+  }
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Orbitron',monospace;}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+
+  /* SCANLINES OVERLAY */
+  body::before{
+    content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+    background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,65,0.015) 2px,rgba(0,255,65,0.015) 4px);
+    pointer-events:none;z-index:1000;
+  }
+
+  .screen{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;}
+  .screen.hidden{display:none !important;}
+
+  /* NEON TEXT */
+  .neon-title{
+    font-size:clamp(2rem,8vw,5rem);font-weight:900;color:var(--neon-green);
+    text-shadow:0 0 10px var(--neon-green),0 0 30px var(--neon-green),0 0 60px var(--neon-green),0 0 100px rgba(0,255,65,0.5);
+    letter-spacing:0.2em;text-align:center;animation:titlePulse 2s ease-in-out infinite;
+  }
+  @keyframes titlePulse{0%,100%{text-shadow:0 0 10px var(--neon-green),0 0 30px var(--neon-green),0 0 60px var(--neon-green);}50%{text-shadow:0 0 5px var(--neon-green),0 0 15px var(--neon-green),0 0 30px var(--neon-green),0 0 80px var(--neon-green);}}
+
+  .neon-sub{font-size:clamp(0.6rem,2.5vw,1rem);color:rgba(0,255,65,0.6);letter-spacing:0.3em;text-align:center;margin:8px 0 32px;}
+
+  .btn{
+    background:transparent;border:2px solid var(--neon-green);color:var(--neon-green);
+    font-family:'Orbitron',monospace;font-weight:700;letter-spacing:0.15em;
+    padding:16px 40px;font-size:clamp(0.8rem,3vw,1.1rem);cursor:pointer;
+    text-transform:uppercase;min-height:60px;min-width:180px;
+    box-shadow:0 0 15px rgba(0,255,65,0.3),inset 0 0 15px rgba(0,255,65,0.05);
+    transition:all 0.2s;position:relative;overflow:hidden;
+  }
+  .btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(0,255,65,0.1),transparent);transition:left 0.4s;}
+  .btn:hover::before,.btn:active::before{left:100%;}
+  .btn:hover,.btn:active{background:rgba(0,255,65,0.1);box-shadow:0 0 30px rgba(0,255,65,0.5),inset 0 0 20px rgba(0,255,65,0.1);}
+  .btn.red{border-color:var(--neon-red);color:var(--neon-red);box-shadow:0 0 15px rgba(255,0,64,0.3);}
+  .btn.red:hover,.btn.red:active{background:rgba(255,0,64,0.1);box-shadow:0 0 30px rgba(255,0,64,0.5);}
+
+  /* GAME LAYOUT */
+  #gameScreen{padding:0;}
+  #gameWrapper{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;}
+
+  /* HUD */
+  #hud{
+    display:flex;align-items:center;justify-content:space-between;width:100%;max-width:600px;
+    padding:8px 12px;border:1px solid rgba(0,255,65,0.2);background:rgba(0,0,0,0.5);
+  }
+  .hud-item{display:flex;flex-direction:column;align-items:center;}
+  .hud-label{font-size:0.5rem;color:rgba(0,255,65,0.4);letter-spacing:0.2em;margin-bottom:2px;}
+  .hud-value{font-size:clamp(0.9rem,3vw,1.3rem);color:var(--neon-green);font-weight:700;text-shadow:0 0 8px var(--neon-green);}
+  #hud .hud-value.red{color:var(--neon-red);text-shadow:0 0 8px var(--neon-red);}
+
+  /* CANVAS */
+  #gameCanvas{
+    outline:none;border:2px solid var(--neon-green);
+    box-shadow:0 0 20px rgba(0,255,65,0.4),0 0 60px rgba(0,255,65,0.15),inset 0 0 40px rgba(0,0,0,0.8);
+    display:block;background:#000;
+  }
+
+  /* D-PAD */
+  #dpad{display:grid;grid-template-columns:60px 60px 60px;grid-template-rows:60px 60px 60px;gap:4px;margin-top:8px;}
+  .dpad-btn{
+    width:60px;height:60px;background:rgba(0,255,65,0.05);border:1px solid rgba(0,255,65,0.3);
+    color:var(--neon-green);font-size:1.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer;
+    border-radius:4px;transition:all 0.1s;
+  }
+  .dpad-btn:active,.dpad-btn.active{background:rgba(0,255,65,0.2);box-shadow:0 0 10px rgba(0,255,65,0.5);}
+  .dpad-empty{background:transparent;border:none;}
+
+  /* PAUSE BTN */
+  #pauseBtn{
+    position:absolute;top:12px;right:12px;width:50px;height:50px;
+    background:rgba(0,255,65,0.05);border:1px solid rgba(0,255,65,0.3);
+    color:var(--neon-green);font-size:1.2rem;cursor:pointer;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;
+    z-index:10;
+  }
+
+  /* START SCREEN */
+  .start-info{
+    border:1px solid rgba(0,255,65,0.2);padding:16px 24px;margin:16px 0;
+    max-width:340px;width:100%;
+  }
+  .info-row{display:flex;justify-content:space-between;font-size:clamp(0.6rem,2vw,0.75rem);color:rgba(0,255,65,0.5);padding:4px 0;letter-spacing:0.1em;}
+  .info-row span:last-child{color:var(--neon-green);}
+
+  /* HALL OF FAME */
+  .hof-list{width:100%;max-width:400px;}
+  .hof-entry{
+    display:flex;align-items:center;gap:12px;padding:10px 14px;
+    border-bottom:1px solid rgba(0,255,65,0.1);font-size:clamp(0.65rem,2.5vw,0.85rem);
+  }
+  .hof-rank{width:30px;text-align:center;font-weight:700;}
+  .hof-name{flex:1;color:rgba(0,255,65,0.9);letter-spacing:0.1em;}
+  .hof-score{color:var(--neon-green);font-weight:700;}
+  .hof-level{color:rgba(0,255,65,0.4);font-size:0.7em;}
+  .medal-gold{color:#ffd700;text-shadow:0 0 8px #ffd700;}
+  .medal-silver{color:#c0c0c0;text-shadow:0 0 8px #c0c0c0;}
+  .medal-bronze{color:#cd7f32;text-shadow:0 0 8px #cd7f32;}
+
+  /* GAME OVER */
+  .go-score{font-size:clamp(2rem,8vw,4rem);font-weight:900;color:var(--neon-green);text-shadow:0 0 20px var(--neon-green);margin:16px 0;}
+  .go-sub{font-size:0.7rem;color:rgba(0,255,65,0.5);letter-spacing:0.3em;margin-bottom:8px;}
+
+  /* NAME INPUT */
+  #nameInput{
+    background:transparent;border:none;border-bottom:2px solid var(--neon-green);
+    color:var(--neon-green);font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:700;
+    text-align:center;letter-spacing:0.3em;text-transform:uppercase;width:200px;outline:none;
+    text-shadow:0 0 8px var(--neon-green);caret-color:var(--neon-green);
+  }
+  .name-hint{font-size:0.55rem;color:rgba(0,255,65,0.3);letter-spacing:0.2em;margin-top:4px;}
+
+  .hidden{display:none !important;}
+  /* PAUSED OVERLAY */
+  #pauseOverlay{
+    position:fixed;top:0;left:0;width:100%;height:100%;
+    background:rgba(0,0,0,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:100;
+  }
+  .pause-title{font-size:clamp(1.5rem,6vw,3rem);font-weight:900;color:var(--neon-cyan);
+    text-shadow:0 0 20px var(--neon-cyan);letter-spacing:0.3em;margin-bottom:24px;}
+
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+
+  /* LEVEL UP FLASH */
+  #levelFlash{
+    position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+    font-size:clamp(1.5rem,6vw,3rem);font-weight:900;color:var(--neon-yellow);
+    text-shadow:0 0 30px var(--neon-yellow);letter-spacing:0.2em;
+    pointer-events:none;z-index:500;opacity:0;
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<!-- START SCREEN -->
+<div id="startScreen" class="screen">
+ <div class="neon-title">SNAKE</div>
+ <div class="neon-title" style="font-size:clamp(2.5rem,10vw,6rem);margin-top:-16px;">NEON</div>
+ <div class="neon-sub">◆ ARCADE EDITION ◆</div>
+ <div class="start-info">
+ <div class="info-row"><span>MOVIMENTO</span><span>D-PAD / SWIPE / ARROW KEYS</span></div>
+ <div class="info-row"><span>MANGIA</span><span>🔴 CIBO ROSSO</span></div>
+ <div class="info-row"><span>EVITA</span><span>TE STESSO</span></div>
+ <div class="info-row"><span>VELOCITÀ</span><span>AUMENTA PER LIVELLO</span></div>
+ </div>
+ <div class="btn-row">
+ <button class="btn" id="startBtn">▶ INIZIA</button>
+ <button class="btn" id="hofBtn">🏆 CLASSIFICA</button>
+ </div>
+</div>
+
+<!-- HALL OF FAME SCREEN -->
+<div id="hofScreen" class="screen hidden">
+ <div class="neon-title" style="font-size:clamp(1.2rem,5vw,2.5rem);margin-bottom:4px;">HALL OF FAME</div>
+ <div class="neon-sub" style="margin-bottom:16px;">TOP 7 CAMPIONI</div>
+ <div class="hof-list" id="hofList"></div>
+ <div style="margin-top:22px;text-align:center;font-size:0.75rem;letter-spacing:0.2em;color:rgba(0,255,65,0.5);">🌍 CLASSIFICA GLOBALE</div>
+ <div class="hof-list" id="hofListGlobal"></div>
+ <div class="btn-row" style="margin-top:24px;">
+ <button class="btn" id="hofBackBtn">◀ INDIETRO</button>
+ <button class="btn red" id="hofClearBtn">🗑 RESET</button>
+ </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="gameScreen" class="screen hidden">
+ <div id="gameWrapper">
+ <div id="hud">
+ <div class="hud-item"><div class="hud-label">PUNTEGGIO</div><div class="hud-value" id="scoreVal">0</div></div>
+ <div class="hud-item"><div class="hud-label">LIVELLO</div><div class="hud-value" id="levelVal">1</div></div>
+ <div class="hud-item"><div class="hud-label">LUNGHEZZA</div><div class="hud-value red" id="lengthVal">3</div></div>
+ <div class="hud-item"><div class="hud-label">RECORD</div><div class="hud-value" id="bestVal">0</div></div>
+ </div>
+ <canvas id="gameCanvas" tabindex="0"></canvas>
+ <div id="dpad">
+ <div class="dpad-empty"></div>
+ <div class="dpad-btn" id="dUp">▲</div>
+ <div class="dpad-empty"></div>
+ <div class="dpad-btn" id="dLeft">◀</div>
+ <div class="dpad-btn" style="background:rgba(0,255,65,0.03);border:1px solid rgba(0,255,65,0.1);">●</div>
+ <div class="dpad-btn" id="dRight">▶</div>
+ <div class="dpad-empty"></div>
+ <div class="dpad-btn" id="dDown">▼</div>
+ <div class="dpad-empty"></div>
+ </div>
+ </div>
+ <button id="pauseBtn">⏸</button>
+ <div id="pauseOverlay" class="hidden">
+ <div class="pause-title">PAUSA</div>
+ <div class="btn-row">
+ <button class="btn" id="resumeBtn">▶ RIPRENDI</button>
+ <button class="btn red" id="quitBtn">✕ ESCI</button>
+ </div>
+ </div>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div id="gameOverScreen" class="screen hidden">
+ <div class="neon-title" style="color:var(--neon-red);text-shadow:0 0 20px var(--neon-red),0 0 60px var(--neon-red);font-size:clamp(1.5rem,7vw,3.5rem);">GAME OVER</div>
+ <div class="go-sub">PUNTEGGIO FINALE</div>
+ <div class="go-score" id="goScore">0</div>
+ <div class="go-sub" style="margin-top:0;">LIVELLO <span id="goLevel" style="color:var(--neon-green);">1</span> | LUNGHEZZA <span id="goLength" style="color:var(--neon-red);">3</span></div>
+ <div style="margin:20px 0;text-align:center;">
+ <div class="name-hint">INSERISCI IL TUO NOME (8 CHAR)</div>
+ <input type="text" id="nameInput" maxlength="8" placeholder="AAA" autocomplete="off" spellcheck="false">
+ <div class="name-hint">PREMI INVIO O SALVA</div>
+ </div>
+ <div class="btn-row">
+ <button class="btn" id="saveBtn">💾 SALVA</button>
+ <button class="btn" id="restartBtn">▶ RIGIOCA</button>
+ <button class="btn" id="goHofBtn">🏆 CLASSIFICA</button>
+ </div>
+</div>
+
+<!-- LEVEL UP FLASH -->
+<div id="levelFlash">LEVEL UP!</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const GAME_ID = 'snake';
+const GRID = 20;
+let canvas, ctx;
+let cellSize, cols, rows;
+let snake, dir, nextDir, food;
+let score, level, bestScore;
+let gameLoop, lastTime, speed;
+let gameState = 'start'; // start | playing | paused | gameover
+let foodPulse = 0;
+let saved = false;
+
+// ─── INIT CANVAS ─────────────────────────────────────────────────────────────
+function initCanvas() {
+  canvas = document.getElementById('gameCanvas');
+  ctx = canvas.getContext('2d');
+  resizeCanvas();
+}
+
+function resizeCanvas() {
+  const wrapper = document.getElementById('gameWrapper');
+  const hud = document.getElementById('hud');
+  const dpad = document.getElementById('dpad');
+  const hudH = hud ? hud.offsetHeight : 0;
+  const dpadH = dpad ? dpad.offsetHeight : 0;
+  const gaps = 8 * 3 + 16 * 2;
+  const maxW = Math.min(window.innerWidth - 32, 600);
+  const maxH = window.innerHeight - hudH - dpadH - gaps;
+  const size = Math.min(maxW, maxH);
+  cellSize = Math.floor(size / GRID);
+  cols = GRID; rows = GRID;
+  canvas.width = cellSize * cols;
+  canvas.height = cellSize * rows;
+}
+
+// ─── GAME INIT ───────────────────────────────────────────────────────────────
+function startGame() {
+  // Reset state
+  saved = false;
+  score = 0;
+  level = 1;
+  speed = 150;
+  dir = {x:1,y:0};
+  nextDir = {x:1,y:0};
+  gameState = 'idle';
+
+  // Stop any running loop
+  cancelAnimationFrame(gameLoop);
+  gameLoop = null;
+
+  // Show game screen (removes 'hidden' from gameScreen)
+  showScreen('gameScreen');
+
+  // Ensure pause overlay is hidden
+  document.getElementById('pauseOverlay').classList.add('hidden');
+
+  // Use double rAF to ensure DOM is painted and canvas has dimensions
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      resizeCanvas();
+
+      // Safety check: if canvas has no size, retry
+      if(canvas.width === 0 || cellSize === 0) {
+        resizeCanvas();
+      }
+
+      const cx = Math.floor(cols/2);
+      const cy = Math.floor(rows/2);
+      snake = [{x:cx,y:cy},{x:cx-1,y:cy},{x:cx-2,y:cy}];
+      placeFood();
+
+      bestScore = getBest();
+      document.getElementById('bestVal').textContent = bestScore;
+      updateHUD();
+
+      gameState = 'playing';
+      lastTime = 0;
+      accumulator = 0;
+      gameLoop = requestAnimationFrame(tick);
+    });
+  });
+}
+
+function placeFood() {
+  let pos;
+  do {
+    pos = {x: Math.floor(Math.random()*cols), y: Math.floor(Math.random()*rows)};
+  } while(snake.some(s=>s.x===pos.x&&s.y===pos.y));
+  food = pos;
+}
+
+// ─── GAME TICK ───────────────────────────────────────────────────────────────
+let accumulator = 0;
+function tick(timestamp) {
+  if(gameState !== 'playing') return;
+  if(lastTime === 0) lastTime = timestamp;
+  const delta = timestamp - lastTime;
+  lastTime = timestamp;
+  accumulator += delta;
+  foodPulse = (foodPulse + delta * 0.005) % (Math.PI * 2);
+
+  if(accumulator >= speed) {
+    accumulator -= speed;
+    update();
+  }
+  draw();
+  gameLoop = requestAnimationFrame(tick);
+}
+
+function update() {
+  dir = {...nextDir};
+  // PAC-MAN wrap: esci da un lato, rientri dall'altro
+  const head = {
+    x: ((snake[0].x + dir.x) + cols) % cols,
+    y: ((snake[0].y + dir.y) + rows) % rows
+  };
+
+  // self collision (escludi la coda che si sposterà)
+  const body = snake.slice(0, snake.length - 1);
+  if(body.some(s=>s.x===head.x&&s.y===head.y)) {
+    endGame(); return;
+  }
+
+  snake.unshift(head);
+
+  if(head.x === food.x && head.y === food.y) {
+    score += level * 10;
+    // level up every 5 food
+    if(snake.length % 5 === 0) {
+      level++;
+      speed = Math.max(60, 150 - (level-1)*12);
+      showLevelUp();
+    }
+    placeFood();
+    updateHUD();
+  } else {
+    snake.pop();
+  }
+}
+
+function showLevelUp() {
+  const el = document.getElementById('levelFlash');
+  el.textContent = 'LEVEL ' + level + '!';
+  el.style.opacity = 1;
+  el.style.transition = 'none';
+  setTimeout(()=>{
+    el.style.transition = 'opacity 1s';
+    el.style.opacity = 0;
+  }, 800);
+}
+
+function updateHUD() {
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('levelVal').textContent = level;
+  document.getElementById('lengthVal').textContent = snake.length;
+  if(score > getBest()) document.getElementById('bestVal').textContent = score;
+}
+
+// ─── DRAW ─────────────────────────────────────────────────────────────────────
+function draw() {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // grid dots
+  ctx.fillStyle = 'rgba(0,255,65,0.04)';
+  for(let x=0;x<cols;x++) for(let y=0;y<rows;y++) {
+    ctx.fillRect(x*cellSize+cellSize/2-1, y*cellSize+cellSize/2-1, 2, 2);
+  }
+
+  // food
+  const pulse = Math.sin(foodPulse);
+  const glow = 8 + pulse * 6;
+  const fc = food;
+  const fx = fc.x * cellSize + cellSize/2;
+  const fy = fc.y * cellSize + cellSize/2;
+  const fr = cellSize/2 - 2;
+  ctx.save();
+  ctx.shadowColor = '#ff0040';
+  ctx.shadowBlur = glow * 2;
+  const grad = ctx.createRadialGradient(fx,fy,0,fx,fy,fr);
+  grad.addColorStop(0,'#ff6080');
+  grad.addColorStop(0.5,'#ff0040');
+  grad.addColorStop(1,'rgba(255,0,64,0.3)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(fx, fy, fr * (0.85 + pulse*0.15), 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+
+  // snake
+  for(let i=0;i<snake.length;i++) {
+    const s = snake[i];
+    const x = s.x * cellSize;
+    const y = s.y * cellSize;
+    const alpha = i === 0 ? 1 : Math.max(0.3, 1 - i/(snake.length*1.5));
+    const pad = i === 0 ? 1 : 2;
+
+    ctx.save();
+    if(i === 0) {
+      ctx.shadowColor = '#00ff41';
+      ctx.shadowBlur = 15;
+    }
+    const g = ctx.createLinearGradient(x,y,x+cellSize,y+cellSize);
+    if(i===0) {
+      g.addColorStop(0,'#80ffa0');
+      g.addColorStop(1,'#00ff41');
+    } else {
+      g.addColorStop(0,`rgba(0,${Math.floor(200*alpha)},${Math.floor(60*alpha)},${alpha})`);
+      g.addColorStop(1,`rgba(0,${Math.floor(255*alpha)},${Math.floor(65*alpha)},${alpha})`);
+    }
+    ctx.fillStyle = g;
+    ctx.fillRect(x+pad, y+pad, cellSize-pad*2, cellSize-pad*2);
+
+    // head eyes
+    if(i===0) {
+      ctx.fillStyle = '#000';
+      ctx.shadowBlur = 0;
+      const eyeSize = Math.max(2, cellSize/7);
+      let ex1,ey1,ex2,ey2;
+      if(dir.x===1){ex1=x+cellSize*0.75;ey1=y+cellSize*0.25;ex2=x+cellSize*0.75;ey2=y+cellSize*0.65;}
+      else if(dir.x===-1){ex1=x+cellSize*0.2;ey1=y+cellSize*0.25;ex2=x+cellSize*0.2;ey2=y+cellSize*0.65;}
+      else if(dir.y===-1){ex1=x+cellSize*0.25;ey1=y+cellSize*0.2;ex2=x+cellSize*0.65;ey2=y+cellSize*0.2;}
+      else{ex1=x+cellSize*0.25;ey1=y+cellSize*0.75;ex2=x+cellSize*0.65;ey2=y+cellSize*0.75;}
+      ctx.beginPath();ctx.arc(ex1,ey1,eyeSize,0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.arc(ex2,ey2,eyeSize,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+// ─── GAME OVER ────────────────────────────────────────────────────────────────
+function endGame() {
+  gameState = 'gameover';
+  cancelAnimationFrame(gameLoop);
+  document.getElementById('goScore').textContent = score;
+  document.getElementById('goLevel').textContent = level;
+  document.getElementById('goLength').textContent = snake.length;
+  document.getElementById('nameInput').value = '';
+  saved = false;
+  showScreen('gameOverScreen');
+}
+
+// ─── PAUSE ───────────────────────────────────────────────────────────────────
+function pauseGame() {
+  if(gameState !== 'playing') return;
+  gameState = 'paused';
+  cancelAnimationFrame(gameLoop);
+  document.getElementById('pauseOverlay').classList.remove('hidden');
+}
+
+function resumeGame() {
+  if(gameState !== 'paused') return;
+  document.getElementById('pauseOverlay').classList.add('hidden');
+  gameState = 'playing';
+  lastTime = performance.now();
+  accumulator = 0;
+  gameLoop = requestAnimationFrame(tick);
+}
+
+// ─── DIRECTION ───────────────────────────────────────────────────────────────
+function setDir(dx,dy) {
+  if(dx===1&&dir.x===-1) return;
+  if(dx===-1&&dir.x===1) return;
+  if(dy===1&&dir.y===-1) return;
+  if(dy===-1&&dir.y===1) return;
+  nextDir = {x:dx,y:dy};
+}
+
+// ─── SCREEN MANAGEMENT ───────────────────────────────────────────────────────
+function showScreen(id) {
+  ['startScreen','hofScreen','gameScreen','gameOverScreen'].forEach(s=>{
+    document.getElementById(s).classList.toggle('hidden', s!==id);
+  });
+  if(id==='gameScreen') {
+    setTimeout(resizeCanvas, 50);
+  }
+}
+
+// ─── HALL OF FAME ─────────────────────────────────────────────────────────────
+function getHOF() {
+  try { return JSON.parse(localStorage.getItem('snakeNeonHOF')||'[]'); } catch(e) { return []; }
+}
+function saveHOF(hof) {
+  localStorage.setItem('snakeNeonHOF', JSON.stringify(hof));
+}
+function getBest() {
+  const hof = getHOF();
+  return hof.length ? hof[0].score : 0;
+}
+function addHOF(name, sc, lv) {
+  let hof = getHOF();
+  hof.push({name: name.toUpperCase().substring(0,8)||'PLAYER', score: sc, level: lv});
+  hof.sort((a,b)=>b.score-a.score);
+  hof = hof.slice(0,7);
+  saveHOF(hof);
+}
+function renderHOFGlobal() {
+  const el = document.getElementById('hofListGlobal');
+  if(!el || !window.ClassificaGlobale) return;
+  el.innerHTML = '<div style="text-align:center;color:rgba(0,255,65,0.3);padding:20px;">Caricamento...</div>';
+  ClassificaGlobale.top(GAME_ID, 7).then(function(rows){
+    if(!rows.length){ el.innerHTML = '<div style="text-align:center;color:rgba(0,255,65,0.3);padding:30px;letter-spacing:0.2em;font-size:0.8rem;">NESSUN RECORD GLOBALE</div>'; return; }
+    const medals = ['🥇','🥈','🥉'];
+    const mClass = ['medal-gold','medal-silver','medal-bronze'];
+    el.innerHTML = rows.map((e,i)=>{
+      const rank = i<3 ? `<span class="${mClass[i]}">${medals[i]}</span>` : `<span style="color:rgba(0,255,65,0.4)">${i+1}</span>`;
+      return `<div class="hof-entry">
+        <div class="hof-rank">${rank}</div>
+        <div class="hof-name">${(e.player_name||'PLAYER').toUpperCase()}</div>
+        <div><div class="hof-score">${e.score}</div></div>
+      </div>`;
+    }).join('');
+  });
+}
+
+function renderHOF() {
+  const hof = getHOF();
+  const el = document.getElementById('hofList');
+  if(!hof.length) {
+    el.innerHTML = '<div style="text-align:center;color:rgba(0,255,65,0.3);padding:30px;letter-spacing:0.2em;font-size:0.8rem;">NESSUN RECORD</div>';
+    return;
+  }
+  el.innerHTML = hof.map((e,i)=>{
+    const medals = ['🥇','🥈','🥉'];
+    const mClass = ['medal-gold','medal-silver','medal-bronze'];
+    const rank = i<3 ? `<span class="${mClass[i]}">${medals[i]}</span>` : `<span style="color:rgba(0,255,65,0.4)">${i+1}</span>`;
+    return `<div class="hof-entry">
+      <div class="hof-rank">${rank}</div>
+      <div class="hof-name">${e.name}</div>
+      <div>
+        <div class="hof-score">${e.score}</div>
+        <div class="hof-level">LVL ${e.level}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── KEYBOARD ────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e=>{
+  if(gameState==='playing'||gameState==='paused') {
+    switch(e.key) {
+      case 'ArrowUp': case 'w': case 'W': e.preventDefault(); setDir(0,-1); break;
+      case 'ArrowDown': case 's': case 'S': e.preventDefault(); setDir(0,1); break;
+      case 'ArrowLeft': case 'a': case 'A': e.preventDefault(); setDir(-1,0); break;
+      case 'ArrowRight': case 'd': case 'D': e.preventDefault(); setDir(1,0); break;
+      case 'Escape': case 'p': case 'P':
+        if(gameState==='playing') pauseGame();
+        else if(gameState==='paused') resumeGame();
+        break;
+    }
+  }
+  if(e.key==='Enter'&&gameState==='gameover') saveName();
+});
+
+// ─── TOUCH / SWIPE ───────────────────────────────────────────────────────────
+let touchStart = null;
+document.addEventListener('touchstart', e=>{
+  touchStart = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+}, {passive:true});
+document.addEventListener('touchend', e=>{
+  if(!touchStart||gameState!=='playing') return;
+  const dx = e.changedTouches[0].clientX - touchStart.x;
+  const dy = e.changedTouches[0].clientY - touchStart.y;
+  const ab = Math.abs(dx), ay = Math.abs(dy);
+  if(Math.max(ab,ay) < 20) return;
+  if(ab > ay) setDir(dx>0?1:-1, 0);
+  else setDir(0, dy>0?1:-1);
+  touchStart = null;
+}, {passive:true});
+
+// ─── D-PAD TOUCH ─────────────────────────────────────────────────────────────
+function setupDpad() {
+  const btns = [
+    {id:'dUp',dx:0,dy:-1},{id:'dDown',dx:0,dy:1},
+    {id:'dLeft',dx:-1,dy:0},{id:'dRight',dx:1,dy:0}
+  ];
+  btns.forEach(({id,dx,dy})=>{
+    const el = document.getElementById(id);
+    let interval = null;
+    const go = ()=>{ if(gameState==='playing') setDir(dx,dy); };
+    const stop = ()=>{ clearInterval(interval); el.classList.remove('active'); };
+
+    el.addEventListener('touchstart', e=>{
+      e.preventDefault();
+      el.classList.add('active');
+      go();
+      interval = setInterval(go, 150);
+    }, {passive:false});
+    el.addEventListener('touchend', e=>{ e.preventDefault(); stop(); }, {passive:false});
+    el.addEventListener('touchcancel', stop, {passive:false});
+    el.addEventListener('mousedown', e=>{ go(); interval=setInterval(go,150); el.classList.add('active'); });
+    el.addEventListener('mouseup', stop);
+    el.addEventListener('mouseleave', stop);
+  });
+}
+
+// ─── BUTTONS ─────────────────────────────────────────────────────────────────
+function saveName() {
+  if(saved) return;
+  const name = document.getElementById('nameInput').value.trim() || 'PLAYER';
+  addHOF(name, score, level);
+  saved = true;
+  document.getElementById('saveBtn').textContent = '✓ SALVATO';
+  if(window.ClassificaGlobale) ClassificaGlobale.invia(GAME_ID, name, score);
+}
+
+document.getElementById('startBtn').addEventListener('touchstart', e=>{ e.preventDefault(); startGame(); }, {passive:false});
+document.getElementById('startBtn').addEventListener('click', startGame);
+
+document.getElementById('hofBtn').addEventListener('touchstart', e=>{ e.preventDefault(); renderHOF(); renderHOFGlobal(); showScreen('hofScreen'); }, {passive:false});
+document.getElementById('hofBtn').addEventListener('click', ()=>{ renderHOF(); renderHOFGlobal(); showScreen('hofScreen'); });
+
+document.getElementById('hofBackBtn').addEventListener('touchstart', e=>{ e.preventDefault(); showScreen('startScreen'); }, {passive:false});
+document.getElementById('hofBackBtn').addEventListener('click', ()=>showScreen('startScreen'));
+
+document.getElementById('hofClearBtn').addEventListener('touchstart', e=>{ e.preventDefault(); if(confirm('Reset classifica?')){ localStorage.removeItem('snakeNeonHOF'); renderHOF(); } }, {passive:false});
+document.getElementById('hofClearBtn').addEventListener('click', ()=>{ if(confirm('Reset classifica?')){ localStorage.removeItem('snakeNeonHOF'); renderHOF(); } });
+
+document.getElementById('pauseBtn').addEventListener('touchstart', e=>{ e.preventDefault(); if(gameState==='playing') pauseGame(); }, {passive:false});
+document.getElementById('pauseBtn').addEventListener('click', ()=>{ if(gameState==='playing') pauseGame(); });
+
+document.getElementById('resumeBtn').addEventListener('touchstart', e=>{ e.preventDefault(); resumeGame(); }, {passive:false});
+document.getElementById('resumeBtn').addEventListener('click', resumeGame);
+
+document.getElementById('quitBtn').addEventListener('touchstart', e=>{ e.preventDefault(); gameState='gameover'; cancelAnimationFrame(gameLoop); showScreen('startScreen'); }, {passive:false});
+document.getElementById('quitBtn').addEventListener('click', ()=>{ gameState='gameover'; cancelAnimationFrame(gameLoop); showScreen('startScreen'); });
+
+document.getElementById('saveBtn').addEventListener('touchstart', e=>{ e.preventDefault(); saveName(); }, {passive:false});
+document.getElementById('saveBtn').addEventListener('click', saveName);
+
+document.getElementById('restartBtn').addEventListener('touchstart', e=>{ e.preventDefault(); startGame(); }, {passive:false});
+document.getElementById('restartBtn').addEventListener('click', startGame);
+
+document.getElementById('goHofBtn').addEventListener('touchstart', e=>{ e.preventDefault(); renderHOF(); renderHOFGlobal(); showScreen('hofScreen'); }, {passive:false});
+document.getElementById('goHofBtn').addEventListener('click', ()=>{ renderHOF(); renderHOFGlobal(); showScreen('hofScreen'); });
+
+window.addEventListener('resize', ()=>{ if(gameState==='playing'||gameState==='paused') resizeCanvas(); });
+
+// ─── BOOT ────────────────────────────────────────────────────────────────────
+initCanvas();
+setupDpad();
+bestScore = getBest();
+</script>
+</body>
+</html>

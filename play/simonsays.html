@@ -1,0 +1,777 @@
+<!-- Creato con Claude AI Anthropic GamesHTML.it Prompt Nicola Barbanti -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/simonsays');}}catch(e){}})();</script>
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SIMON SAYS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+  :root {
+    --c-red:    #ff2052;
+    --c-green:  #00ff87;
+    --c-blue:   #00b4ff;
+    --c-yellow: #ffe600;
+    --c-bg:     #060610;
+    --c-panel:  #0a0a1a;
+    --c-border: #1a1a3a;
+    --glow-r: 0 0 18px #ff2052, 0 0 40px #ff205266;
+    --glow-g: 0 0 18px #00ff87, 0 0 40px #00ff8766;
+    --glow-b: 0 0 18px #00b4ff, 0 0 40px #00b4ff66;
+    --glow-y: 0 0 18px #ffe600, 0 0 40px #ffe60066;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--c-bg);
+    color: #fff;
+    font-family: 'Orbitron', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  /* ── AD BANNERS ── */
+  .ad-slot {
+    width: 100%;
+    height: 90px;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-family: sans-serif;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  /* ── WRAPPER ── */
+  #game-wrapper {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  /* ── HUD ── */
+  #hud {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    background: var(--c-panel);
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+  }
+  .hud-label { font-size: 9px; color: #555; letter-spacing: 2px; }
+  .hud-val   { font-size: 20px; font-weight: 900; color: #fff; line-height: 1; }
+  #hud-score-box, #hud-best-box, #hud-level-box { display:flex; flex-direction:column; align-items:center; }
+  #btn-mute {
+    background: none; border: none; cursor: pointer;
+    font-size: 22px; line-height: 1; padding: 4px;
+    filter: drop-shadow(0 0 6px #fff8);
+  }
+
+  /* ── SIMON BOARD ── */
+  #board {
+    position: relative;
+    width: min(340px, 92vw);
+    height: min(340px, 92vw);
+    border-radius: 50%;
+    background: #080814;
+    box-shadow: 0 0 0 6px #111128, 0 0 40px #000;
+    flex-shrink: 0;
+  }
+
+  .btn-simon {
+    position: absolute;
+    width: 48%;
+    height: 48%;
+    cursor: pointer;
+    transition: filter 0.08s, opacity 0.08s;
+    user-select: none;
+  }
+  .btn-simon.dim { opacity: 0.18; filter: brightness(0.3); }
+  .btn-simon.lit { opacity: 1; }
+  .btn-simon.active { opacity: 1; }
+
+  /* TOP-LEFT: red */
+  #btn-0 {
+    top: 2%; left: 2%;
+    width: 47%; height: 47%;
+    background: radial-gradient(circle at 60% 60%, #ff5070, var(--c-red));
+    border-radius: 100% 10% 10% 10%;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    border-radius: 48% 6% 6% 6% / 48% 6% 6% 6%;
+  }
+  /* TOP-RIGHT: green */
+  #btn-1 {
+    top: 2%; right: 2%;
+    width: 47%; height: 47%;
+    background: radial-gradient(circle at 40% 60%, #80ffbc, var(--c-green));
+    border-radius: 6% 48% 6% 6% / 6% 48% 6% 6%;
+  }
+  /* BOTTOM-LEFT: blue */
+  #btn-2 {
+    bottom: 2%; left: 2%;
+    width: 47%; height: 47%;
+    background: radial-gradient(circle at 60% 40%, #60d4ff, var(--c-blue));
+    border-radius: 6% 6% 6% 48% / 6% 6% 6% 48%;
+  }
+  /* BOTTOM-RIGHT: yellow */
+  #btn-3 {
+    bottom: 2%; right: 2%;
+    width: 47%; height: 47%;
+    background: radial-gradient(circle at 40% 40%, #ffed60, var(--c-yellow));
+    border-radius: 6% 6% 48% 6% / 6% 6% 48% 6%;
+  }
+
+  /* center circle */
+  #board::after {
+    content: 'SIMON';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 30%;
+    height: 30%;
+    background: var(--c-bg);
+    border-radius: 50%;
+    border: 3px solid #1a1a3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(7px, 2.5vw, 11px);
+    font-weight: 900;
+    color: #2a2a5a;
+    letter-spacing: 2px;
+    pointer-events: none;
+    z-index: 10;
+    /* fake flex via line-height */
+    line-height: min(102px, 30vw);
+    text-align: center;
+  }
+
+  /* glow on active */
+  #btn-0.active { box-shadow: var(--glow-r); opacity:1; filter: brightness(1.6); }
+  #btn-1.active { box-shadow: var(--glow-g); opacity:1; filter: brightness(1.6); }
+  #btn-2.active { box-shadow: var(--glow-b); opacity:1; filter: brightness(1.6); }
+  #btn-3.active { box-shadow: var(--glow-y); opacity:1; filter: brightness(1.6); }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(4,4,18,0.97);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    gap: 18px;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .screen.visible { opacity: 1; pointer-events: all; }
+
+  .screen-title {
+    font-size: clamp(36px, 12vw, 64px);
+    font-weight: 900;
+    letter-spacing: 6px;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .neon-r { color: var(--c-red);    text-shadow: 0 0 20px var(--c-red),    0 0 60px var(--c-red); }
+  .neon-g { color: var(--c-green);  text-shadow: 0 0 20px var(--c-green),  0 0 60px var(--c-green); }
+  .neon-b { color: var(--c-blue);   text-shadow: 0 0 20px var(--c-blue),   0 0 60px var(--c-blue); }
+  .neon-y { color: var(--c-yellow); text-shadow: 0 0 20px var(--c-yellow), 0 0 60px var(--c-yellow); }
+
+  .btn-arcade {
+    background: transparent;
+    border: 2px solid currentColor;
+    color: var(--c-green);
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(14px, 4vw, 18px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 14px 36px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.15s, box-shadow 0.15s;
+    text-shadow: 0 0 10px currentColor;
+    box-shadow: 0 0 12px currentColor, inset 0 0 8px #0008;
+  }
+  .btn-arcade:hover, .btn-arcade:active {
+    background: #00ff8722;
+    box-shadow: 0 0 24px currentColor, inset 0 0 12px #00ff8722;
+  }
+  .btn-arcade.red   { color: var(--c-red); }
+  .btn-arcade.blue  { color: var(--c-blue); }
+  .btn-arcade.yellow{ color: var(--c-yellow); }
+
+  .instructions {
+    font-size: clamp(11px, 3vw, 13px);
+    color: #556;
+    text-align: center;
+    letter-spacing: 1px;
+    line-height: 1.8;
+    max-width: 320px;
+  }
+  .instructions span { color: #889; }
+
+  /* GAME OVER */
+  #screen-gameover .go-score {
+    font-size: clamp(48px, 15vw, 80px);
+    font-weight: 900;
+    color: var(--c-red);
+    text-shadow: 0 0 30px var(--c-red);
+  }
+  #screen-gameover .go-label {
+    font-size: 11px; color: #556; letter-spacing: 3px;
+  }
+
+  /* LEADERBOARD */
+  #screen-leaderboard { justify-content: flex-start; padding-top: 40px; overflow-y: auto; }
+  .lb-title { font-size: clamp(20px,7vw,32px); font-weight:900; letter-spacing:4px; color:var(--c-yellow); text-shadow:0 0 20px var(--c-yellow); margin-bottom:4px; }
+  .lb-subtitle { font-size:10px; color:#445; letter-spacing:3px; margin-bottom:16px; }
+  #lb-table, #lb-table-global { width:100%; max-width:360px; border-collapse:collapse; }
+  #lb-table th, #lb-table-global th { font-size:9px; color:#445; letter-spacing:2px; padding:6px 8px; border-bottom:1px solid #1a1a3a; }
+  #lb-table td, #lb-table-global td { font-size:clamp(13px,4vw,16px); padding:10px 8px; border-bottom:1px solid #111128; }
+  #lb-table tr.highlight td { color:var(--c-yellow); text-shadow:0 0 10px var(--c-yellow); }
+  .lb-rank  { color:#334; width:40px; }
+  .lb-name  { font-weight:700; letter-spacing:2px; }
+  .lb-pts   { text-align:right; color:var(--c-green); }
+
+  /* NAME INPUT */
+  #name-input-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
+  #name-input-wrap p { font-size:11px; color:#556; letter-spacing:2px; }
+  #name-input {
+    background:#0a0a1a; border:2px solid var(--c-yellow);
+    color:var(--c-yellow); font-family:'Orbitron',monospace;
+    font-size:28px; font-weight:900; letter-spacing:8px;
+    text-align:center; width:140px; padding:10px;
+    border-radius:4px; outline:none;
+    text-shadow:0 0 10px var(--c-yellow);
+    box-shadow:0 0 16px var(--c-yellow)44;
+    text-transform:uppercase;
+  }
+
+  /* STATUS MSG */
+  #status-msg {
+    font-size: clamp(11px,3.5vw,14px);
+    letter-spacing: 3px;
+    color: #445;
+    height: 22px;
+    text-align: center;
+    transition: color 0.2s;
+  }
+  #status-msg.watching { color: var(--c-blue); text-shadow: 0 0 8px var(--c-blue); }
+  #status-msg.your-turn{ color: var(--c-green); text-shadow: 0 0 8px var(--c-green); }
+  #status-msg.wrong    { color: var(--c-red);   text-shadow: 0 0 8px var(--c-red); }
+
+  /* scanlines */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, #0003 2px, #0003 4px);
+    pointer-events:none;
+    z-index:200;
+    opacity:0.25;
+  }
+
+  .lb-title-global { font-size: clamp(15px,5vw,22px); font-weight:900; letter-spacing:3px; color:var(--c-green); text-shadow:0 0 16px var(--c-green); margin-top:22px; margin-bottom:4px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<!-- AD TOP -->
+<div id="ad-banner-top" class="ad-slot">AD BANNER — 728×90</div>
+
+<div id="game-wrapper">
+  <!-- HUD -->
+  <div id="hud">
+    <div id="hud-score-box">
+      <span class="hud-label">SCORE</span>
+      <span class="hud-val" id="hud-score">0</span>
+    </div>
+    <div id="hud-level-box">
+      <span class="hud-label">LEVEL</span>
+      <span class="hud-val" id="hud-level">1</span>
+    </div>
+    <div id="hud-best-box">
+      <span class="hud-label">BEST</span>
+      <span class="hud-val" id="hud-best">0</span>
+    </div>
+    <button id="btn-mute" title="Mute/Unmute">🔊</button>
+  </div>
+
+  <!-- STATUS -->
+  <div id="status-msg">PREMI START</div>
+
+  <!-- SIMON BOARD -->
+  <div id="board">
+    <div class="btn-simon dim" id="btn-0"></div>
+    <div class="btn-simon dim" id="btn-1"></div>
+    <div class="btn-simon dim" id="btn-2"></div>
+    <div class="btn-simon dim" id="btn-3"></div>
+  </div>
+</div>
+
+<!-- AD BOTTOM -->
+<div id="ad-banner-bottom" class="ad-slot">AD BANNER — 728×90</div>
+
+<!-- ── SCREEN: START ── -->
+<div class="screen visible" id="screen-start">
+  <div class="screen-title">
+    <span class="neon-r">SI</span><span class="neon-g">MO</span><span class="neon-b">N </span><span class="neon-y">SAYS</span>
+  </div>
+  <div class="instructions">
+    <span>OSSERVA</span> la sequenza di colori<br>
+    poi <span>RIPETILA</span> nell'ordine esatto.<br>
+    Ogni livello aggiunge un colore.<br>
+    Quanto lontano riesci ad arrivare?
+  </div>
+  <button class="btn-arcade" id="btn-start">▶ START</button>
+  <button class="btn-arcade blue" id="btn-lb-start">🏆 CLASSIFICA</button>
+</div>
+
+<!-- ── SCREEN: GAME OVER ── -->
+<div class="screen" id="screen-gameover">
+  <div class="screen-title neon-r">GAME<br>OVER</div>
+  <div class="go-label">PUNTEGGIO FINALE</div>
+  <div class="go-score" id="go-score-val">0</div>
+  <div id="name-input-wrap" style="display:none">
+    <p>🏆 NUOVO RECORD — INSERISCI LE TUE INIZIALI</p>
+    <input id="name-input" maxlength="3" placeholder="AAA" autocomplete="off" spellcheck="false">
+    <button class="btn-arcade yellow" id="btn-save-name">SALVA</button>
+  </div>
+  <button class="btn-arcade red" id="btn-restart">↺ RIGIOCA</button>
+  <button class="btn-arcade blue" id="btn-lb-go">🏆 CLASSIFICA</button>
+</div>
+
+<!-- ── SCREEN: LEADERBOARD ── -->
+<div class="screen" id="screen-leaderboard">
+  <div class="lb-title">🏆 CLASSIFICA</div>
+  <div class="lb-subtitle">TOP 10 — LOCAL ARCADE</div>
+  <table id="lb-table">
+    <thead><tr>
+      <th class="lb-rank">#</th>
+      <th class="lb-name" style="text-align:left">NOME</th>
+      <th class="lb-pts">PUNTI</th>
+    </tr></thead>
+    <tbody id="lb-body"></tbody>
+  </table>
+  <div class="lb-title-global">🌍 CLASSIFICA GLOBALE</div>
+  <div class="lb-subtitle">TOP 10 — MONDIALE</div>
+  <table id="lb-table-global">
+    <thead><tr>
+      <th class="lb-rank">#</th>
+      <th class="lb-name" style="text-align:left">NOME</th>
+      <th class="lb-pts">PUNTI</th>
+    </tr></thead>
+    <tbody id="lb-body-global"></tbody>
+  </table>
+  <button class="btn-arcade" id="btn-lb-close" style="margin-top:20px">✕ CHIUDI</button>
+</div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════
+   AUDIO ENGINE  (Web Audio API, 8-bit style)
+═══════════════════════════════════════════════ */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let actx = null;
+let muted = false;
+
+function ensureAudio() {
+  if (!actx) actx = new AudioCtx();
+  if (actx.state === 'suspended') actx.resume();
+}
+
+function playTone(freq, type='square', dur=0.18, vol=0.3, startDelay=0) {
+  if (muted) return;
+  ensureAudio();
+  const t   = actx.currentTime + startDelay;
+  const osc = actx.createOscillator();
+  const gain= actx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain);
+  gain.connect(actx.destination);
+  osc.start(t);
+  osc.stop(t + dur + 0.01);
+}
+
+const TONES = [
+  392,  // G4  - red
+  523,  // C5  - green
+  659,  // E5  - blue
+  784,  // G5  - yellow
+];
+
+function playColor(idx) { playTone(TONES[idx], 'square', 0.22, 0.28); }
+
+function playSuccess() {
+  [523,659,784,1046].forEach((f,i) => playTone(f,'square',0.12,0.25, i*0.09));
+}
+
+function playGameOver() {
+  [300,260,220,180].forEach((f,i) => playTone(f,'sawtooth',0.22,0.3, i*0.14));
+}
+
+function playRecord() {
+  const melody = [523,659,784,1046,1318,1046,784,659,523];
+  melody.forEach((f,i) => playTone(f,'square',0.1,0.25, i*0.1));
+}
+
+/* ═══════════════════════════════════════════════
+   MUTE TOGGLE
+═══════════════════════════════════════════════ */
+const btnMute = document.getElementById('btn-mute');
+btnMute.addEventListener('click', () => {
+  muted = !muted;
+  btnMute.textContent = muted ? '🔇' : '🔊';
+});
+
+/* ═══════════════════════════════════════════════
+   LOCALSTORAGE
+═══════════════════════════════════════════════ */
+const LS_BEST = 'simon_best';
+const LS_LB   = 'simon_lb';
+
+function getBest() { return parseInt(localStorage.getItem(LS_BEST)||'0',10); }
+function setBest(v) { localStorage.setItem(LS_BEST, v); }
+function getLB() { try { return JSON.parse(localStorage.getItem(LS_LB)||'[]'); } catch(e){ return []; } }
+function saveLB(arr) { localStorage.setItem(LS_LB, JSON.stringify(arr)); }
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+let sequence   = [];
+let playerSeq  = [];
+let level      = 0;
+let score      = 0;
+let playing    = false;
+let accepting  = false;
+let animating  = false;
+let pendingHighlight = -1; // index of new LB entry
+
+/* speeds: ms between flashes */
+function flashDelay(lvl) {
+  if (lvl < 5)  return 600;
+  if (lvl < 10) return 480;
+  if (lvl < 15) return 380;
+  if (lvl < 20) return 300;
+  return 240;
+}
+function flashDuration(lvl) {
+  return Math.max(200, flashDelay(lvl) * 0.65);
+}
+
+/* ═══════════════════════════════════════════════
+   DOM REFS
+═══════════════════════════════════════════════ */
+const btns       = [0,1,2,3].map(i => document.getElementById('btn-'+i));
+const hudScore   = document.getElementById('hud-score');
+const hudBest    = document.getElementById('hud-best');
+const hudLevel   = document.getElementById('hud-level');
+const statusMsg  = document.getElementById('status-msg');
+
+const scrStart   = document.getElementById('screen-start');
+const scrGO      = document.getElementById('screen-gameover');
+const scrLB      = document.getElementById('screen-leaderboard');
+
+const goScoreVal = document.getElementById('go-score-val');
+const nameWrap   = document.getElementById('name-input-wrap');
+const nameInput  = document.getElementById('name-input');
+
+/* ═══════════════════════════════════════════════
+   SCREEN HELPERS
+═══════════════════════════════════════════════ */
+function showScreen(el)  { el.classList.add('visible'); }
+function hideScreen(el)  { el.classList.remove('visible'); }
+function hideAll()       { [scrStart,scrGO,scrLB].forEach(hideScreen); }
+
+/* ═══════════════════════════════════════════════
+   HUD UPDATE
+═══════════════════════════════════════════════ */
+function updateHUD() {
+  hudScore.textContent = score;
+  hudLevel.textContent = level;
+  hudBest.textContent  = Math.max(getBest(), score);
+}
+
+/* ═══════════════════════════════════════════════
+   BOARD VISUALS
+═══════════════════════════════════════════════ */
+function dimAll() { btns.forEach(b => { b.classList.remove('active'); b.classList.add('dim'); }); }
+function litAll() { btns.forEach(b => { b.classList.remove('dim','active'); }); }
+
+function flashButton(idx, duration) {
+  return new Promise(res => {
+    btns[idx].classList.remove('dim');
+    btns[idx].classList.add('active');
+    playColor(idx);
+    setTimeout(() => {
+      btns[idx].classList.remove('active');
+      btns[idx].classList.add('dim');
+      setTimeout(res, 60);
+    }, duration);
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   SEQUENCE PLAYBACK
+═══════════════════════════════════════════════ */
+async function playSequence() {
+  animating = true;
+  accepting = false;
+  setStatus('GUARDA...', 'watching');
+  dimAll();
+  await sleep(500);
+
+  const dur  = flashDuration(level);
+  const gap  = flashDelay(level);
+
+  for (let i = 0; i < sequence.length; i++) {
+    await flashButton(sequence[i], dur);
+    await sleep(gap - dur);
+  }
+
+  await sleep(200);
+  litAll();
+  animating = false;
+  accepting = true;
+  playerSeq = [];
+  setStatus('TUO TURNO!', 'your-turn');
+}
+
+/* ═══════════════════════════════════════════════
+   GAME FLOW
+═══════════════════════════════════════════════ */
+function startGame() {
+  hideAll();
+  sequence  = [];
+  playerSeq = [];
+  score     = 0;
+  level     = 0;
+  playing   = true;
+  updateHUD();
+  nextLevel();
+}
+
+function nextLevel() {
+  level++;
+  score = (level - 1) * 10;
+  updateHUD();
+  sequence.push(Math.floor(Math.random() * 4));
+  setTimeout(playSequence, 400);
+}
+
+function onPlayerInput(idx) {
+  if (!accepting || animating) return;
+  ensureAudio();
+
+  const pos = playerSeq.length;
+  playerSeq.push(idx);
+
+  // flash the pressed button
+  btns[idx].classList.add('active');
+  playColor(idx);
+  setTimeout(() => btns[idx].classList.remove('active'), 180);
+
+  if (playerSeq[pos] !== sequence[pos]) {
+    // WRONG
+    wrongAnswer();
+    return;
+  }
+
+  if (playerSeq.length === sequence.length) {
+    // COMPLETED SEQUENCE
+    accepting = false;
+    score = level * 10;
+    updateHUD();
+    playSuccess();
+    setStatus('✓ PERFETTO!', 'watching');
+    if (score > getBest()) setBest(score);
+    setTimeout(nextLevel, 900);
+  }
+}
+
+function wrongAnswer() {
+  accepting = false;
+  playing   = false;
+  setStatus('SBAGLIATO!', 'wrong');
+  playGameOver();
+  dimAll();
+
+  // flash wrong red
+  btns.forEach(b => { b.style.background=''; });
+
+  setTimeout(() => {
+    gameOver();
+  }, 1200);
+}
+
+function gameOver() {
+  goScoreVal.textContent = score;
+
+  // update best
+  const prevBest = getBest();
+  if (score > prevBest) setBest(score);
+  hudBest.textContent = getBest();
+
+  // check leaderboard
+  const lb = getLB();
+  const qualifies = lb.length < 10 || score > lb[lb.length-1]?.pts;
+
+  nameWrap.style.display = 'none';
+  nameInput.value = '';
+  const btnSave = document.getElementById('btn-save-name');
+  btnSave.disabled = false;
+  btnSave.textContent = 'SALVA';
+
+  showScreen(scrGO);
+
+  // show LB after 0.6s
+  setTimeout(() => {
+    if (qualifies && score > 0) {
+      nameWrap.style.display = 'flex';
+      playRecord();
+      setTimeout(() => nameInput.focus(), 100);
+    } else {
+      openLeaderboard(-1);
+    }
+  }, 600);
+}
+
+/* ═══════════════════════════════════════════════
+   LEADERBOARD
+═══════════════════════════════════════════════ */
+function saveName() {
+  const btnSave = document.getElementById('btn-save-name');
+  if (btnSave.disabled) return;
+  btnSave.disabled = true;
+  btnSave.textContent = '✓ SALVATO';
+  let name = nameInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').substring(0,3);
+  if (!name) name = 'AAA';
+  const lb = getLB();
+  lb.push({ name, pts: score });
+  lb.sort((a,b) => b.pts - a.pts);
+  if (lb.length > 10) lb.length = 10;
+  saveLB(lb);
+  const idx = lb.findIndex(e => e.name===name && e.pts===score);
+  nameWrap.style.display = 'none';
+  if (window.ClassificaGlobale) {
+    ClassificaGlobale.invia('simonsays', name, score).then(() => renderLBGlobal());
+  }
+  openLeaderboard(idx);
+}
+
+function openLeaderboard(highlightIdx) {
+  pendingHighlight = highlightIdx;
+  renderLB(highlightIdx);
+  renderLBGlobal();
+  showScreen(scrLB);
+}
+
+function renderLBGlobal() {
+  const body = document.getElementById('lb-body-global');
+  if (!body || !window.ClassificaGlobale) return;
+  body.innerHTML = '<tr><td colspan="3" style="color:#334;text-align:center;padding:20px;letter-spacing:2px;font-size:12px;">CARICAMENTO...</td></tr>';
+  ClassificaGlobale.top('simonsays', 10).then(rows => {
+    if (!rows.length) {
+      body.innerHTML = '<tr><td colspan="3" style="color:#334;text-align:center;padding:20px;letter-spacing:2px;font-size:12px;">NESSUN RECORD GLOBALE</td></tr>';
+      return;
+    }
+    body.innerHTML = '';
+    rows.forEach((e,i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="lb-rank">${i+1}</td><td class="lb-name">${(e.player_name||'PLAYER').toUpperCase()}</td><td class="lb-pts">${e.score}</td>`;
+      body.appendChild(tr);
+    });
+  });
+}
+
+function renderLB(highlightIdx) {
+  const lb   = getLB();
+  const body = document.getElementById('lb-body');
+  body.innerHTML = '';
+  if (lb.length === 0) {
+    body.innerHTML = '<tr><td colspan="3" style="color:#334;text-align:center;padding:20px;letter-spacing:2px;font-size:12px;">NESSUN RECORD ANCORA</td></tr>';
+    return;
+  }
+  lb.forEach((e,i) => {
+    const tr = document.createElement('tr');
+    if (i === highlightIdx) tr.classList.add('highlight');
+    tr.innerHTML = `<td class="lb-rank">${i+1}</td><td class="lb-name">${e.name}</td><td class="lb-pts">${e.pts}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   STATUS
+═══════════════════════════════════════════════ */
+function setStatus(msg, cls='') {
+  statusMsg.textContent = msg;
+  statusMsg.className   = cls;
+}
+
+/* ═══════════════════════════════════════════════
+   BUTTON EVENTS
+═══════════════════════════════════════════════ */
+btns.forEach((b,i) => {
+  function handle(e) { e.preventDefault(); onPlayerInput(i); }
+  b.addEventListener('click', handle);
+  b.addEventListener('touchstart', handle, { passive:false });
+});
+
+document.getElementById('btn-start').addEventListener('click', () => { ensureAudio(); startGame(); });
+document.getElementById('btn-lb-start').addEventListener('click', () => { openLeaderboard(-1); });
+document.getElementById('btn-lb-go').addEventListener('click', () => { openLeaderboard(-1); });
+document.getElementById('btn-restart').addEventListener('click', () => { hideAll(); startGame(); });
+document.getElementById('btn-lb-close').addEventListener('click', () => {
+  hideScreen(scrLB);
+  if (!playing) showScreen(scrGO);
+});
+document.getElementById('btn-save-name').addEventListener('click', saveName);
+
+nameInput.addEventListener('keydown', e => { if (e.key==='Enter') saveName(); });
+nameInput.addEventListener('input', () => {
+  nameInput.value = nameInput.value.toUpperCase().replace(/[^A-Z0-9]/g,'').substring(0,3);
+});
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+hudBest.textContent = getBest();
+dimAll();
+setStatus('PREMI START', '');
+showScreen(scrStart);
+</script>
+</body>
+</html>
