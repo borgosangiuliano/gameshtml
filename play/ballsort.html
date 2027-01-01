@@ -1,0 +1,982 @@
+<!--
+  Creato con Claude AI Anthropic
+  GamesHTML.it
+  Prompt: Nicola Barbanti
+-->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/ballsort');}}catch(e){}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ball Sort - GamesHTML.it</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+  :root{
+    --bg:#0D1024; --bg2:#1A2050; --surface:#1A2042; --surface2:#242B58; --border:#323B75;
+    --text:#F1F3FF; --muted:#8E97C4;
+    --accent:#FFB347; --accent2:#FF7A5C; --good:#5FE3A1; --danger:#FF6B7A; --gold:#FFD24D;
+    --paper:#F6F1E6; --paper-line:#E2D9C5; --ink:#1F2340;
+    --bs:max(240px, min(calc(100vw - 22px), 620px, calc(100dvh - var(--chrome,255px))));
+  }
+  *{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+  html,body{overscroll-behavior:none;}
+  body{
+    font-family:'Outfit',system-ui,-apple-system,sans-serif;
+    background:radial-gradient(ellipse at 50% -10%, var(--bg2), var(--bg) 62%) no-repeat, var(--bg);
+    color:var(--text); min-height:100dvh; display:flex; flex-direction:column; align-items:center; overflow-x:hidden;
+  }
+  #app{width:100%;max-width:620px;flex:1;display:flex;flex-direction:column;padding:0 12px 16px;}
+  .screen{display:none;flex-direction:column;align-items:center;flex:1;width:100%;}
+  .screen.active{display:flex;}
+  h1,h2,h3{font-family:'Bebas Neue',sans-serif;letter-spacing:1px;font-weight:400;}
+
+  /* BUTTONS */
+  .btn{font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;letter-spacing:.03em;border:none;border-radius:12px;padding:13px 24px;cursor:pointer;transition:transform .12s,box-shadow .12s,opacity .12s;}
+  .btn:active{transform:scale(.96);}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#2b1300;box-shadow:0 6px 22px rgba(255,150,70,.3);}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1.5px solid var(--border);}
+  .btn-secondary:hover{border-color:var(--accent);}
+  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important;}
+  .btn-icon{width:42px;height:42px;border-radius:10px;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0;}
+  /* il pulsante 🏠 fisso copre l'angolo in alto a sinistra: i pulsanti "indietro" partono più a destra */
+  .back{margin-left:52px;}
+  @media(max-width:400px){ .btn-icon{width:38px;height:38px;} .back{margin-left:46px;} }
+
+  /* START */
+  #screen-start{justify-content:center;gap:18px;padding:26px 8px 10px;text-align:center;}
+  .logo-title{font-size:clamp(54px,15vw,84px);line-height:.9;}
+  .logo-title span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .logo-sub{font-size:11px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-top:6px;}
+  #demo-wrap{padding:9px;background:var(--paper);border-radius:20px;box-shadow:0 10px 36px rgba(0,0,0,.45);}
+  #demo{--bs:156px;}
+  .rules-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px 18px;text-align:left;width:100%;max-width:400px;}
+  .rules-box h3{font-size:15px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+  .rules-box ul{list-style:none;font-size:13.5px;line-height:1.65;color:#C9D0F0;}
+  .rules-box li{padding-left:18px;position:relative;margin:3px 0;}
+  .rules-box li::before{content:'';position:absolute;left:0;top:.62em;width:9px;height:9px;border-radius:3px;background:var(--accent);}
+  .start-btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px;}
+  .start-btns .btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .streak{font-size:12px;font-weight:700;background:rgba(255,255,255,.18);border-radius:999px;padding:2px 9px;}
+
+  /* SCREEN HEADER */
+  .sh{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 0 12px;gap:8px;}
+  .sh h2{font-size:26px;text-align:center;flex:1;}
+  .sh .sp{width:42px;flex-shrink:0;}
+
+  /* LEVEL CARDS */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;}
+  .lcard{position:relative;border-radius:20px;padding:18px 14px 14px;text-align:center;cursor:pointer;border:2px solid var(--edge);background:var(--fill);color:var(--ink);box-shadow:0 5px 0 var(--edge);transition:transform .1s, box-shadow .1s;font-family:'Outfit',sans-serif;}
+  .lcard:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge);}
+  .lcard .big{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1;letter-spacing:1px;}
+  .lcard .nm{font-weight:800;font-size:18px;margin-top:2px;}
+  .lcard .meta{font-size:12px;font-weight:600;margin-top:6px;opacity:.72;line-height:1.4;}
+  .lcard .tick{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;}
+  .lcard.done{filter:saturate(.8);}
+
+  /* DAILY */
+  .dhead{width:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:16px;}
+  .ddate{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1;text-transform:capitalize;}
+  .dprog{flex:1;max-width:200px;text-align:right;font-size:12px;color:var(--muted);}
+  .bar{height:12px;border-radius:8px;border:1.5px solid var(--border);background:var(--surface);overflow:hidden;margin-bottom:6px;}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s;}
+  .dnote{font-size:12.5px;color:var(--muted);text-align:center;margin-top:16px;line-height:1.55;}
+
+  /* GAME */
+  #hud{width:100%;display:flex;align-items:center;gap:10px;padding:10px 0 8px;}
+  .hud-title{flex:1;display:flex;flex-direction:column;line-height:1.1;min-width:0;}
+  .hud-title b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:24px;letter-spacing:1px;}
+  .hud-title small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+  .hud-title small.daily{color:var(--accent);font-weight:700;}
+  .hud-time{text-align:center;min-width:56px;}
+  .hud-time span{display:block;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+  .hud-time b{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:24px;line-height:1;}
+  #prog{width:var(--bs);height:7px;border-radius:6px;background:var(--surface);border:1px solid var(--border);overflow:hidden;margin:2px 0 10px;}
+  #prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--good));transition:width .25s;}
+
+  #boardWrap{padding:10px;background:var(--paper);border-radius:24px;box-shadow:0 14px 44px rgba(0,0,0,.5), inset 0 -3px 0 rgba(0,0,0,.08);transition:box-shadow .4s;}
+  #boardWrap.won{box-shadow:0 0 0 3px var(--good), 0 0 50px rgba(95,227,161,.45), 0 14px 44px rgba(0,0,0,.5);}
+  .board{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:10px 8px;touch-action:manipulation;user-select:none;-webkit-user-select:none;margin:0 auto;}
+  .tube{width:var(--tw);height:calc(var(--tw) * 4.35);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:2px solid #7a8aa8;border-top:none;border-radius:0 0 calc(var(--tw)*.32) calc(var(--tw)*.32);position:relative;display:flex;flex-direction:column-reverse;align-items:center;padding:calc(var(--tw)*.08) calc(var(--tw)*.07);gap:calc(var(--tw)*.07);cursor:pointer;box-shadow:inset 0 6px 14px rgba(0,0,0,.35);transition:transform .12s,box-shadow .15s,border-color .15s;box-sizing:border-box;}
+  .tube::before{content:'';position:absolute;top:-2px;left:-4px;right:-4px;height:6px;border:2px solid #7a8aa8;border-bottom:none;border-radius:6px 6px 0 0;}
+  .tube.sel{transform:translateY(-8px);border-color:#5FE3A1;box-shadow:0 8px 22px rgba(95,227,161,.3),inset 0 6px 14px rgba(0,0,0,.3);}
+  .tube.done{border-color:#5FE3A1;}
+  .tube.hnt{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,210,77,.35),0 0 14px rgba(255,210,77,.5),inset 0 6px 14px rgba(0,0,0,.35);}
+  .tube.new{animation:tubeIn .35s ease;}
+  @keyframes tubeIn{from{opacity:0;transform:translateY(-14px) scale(.7)}to{opacity:1;transform:none}}
+  .ball{width:100%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--tw)*.4);font-weight:700;box-shadow:inset 0 -4px 6px rgba(0,0,0,.25),inset 0 3px 4px rgba(255,255,255,.35),0 2px 3px rgba(0,0,0,.3);flex-shrink:0;}
+  .ball.pop{animation:ballPop .28s ease;}
+  @keyframes ballPop{0%{transform:scale(.55)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .tube.shake{animation:tubeShake .32s;}
+  @keyframes tubeShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+  .board.winning .ball{animation:ballPop .5s ease both;}
+  #btn-clear.glow{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(255,210,77,.6);}
+
+  #tools{width:100%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
+  #tools .btn{padding:10px 14px;font-size:13px;}
+  .tip{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;max-width:360px;line-height:1.5;}
+
+  /* WIN OVERLAY */
+  #overlay{display:none;position:fixed;inset:0;background:rgba(6,8,22,.78);backdrop-filter:blur(4px);z-index:300;align-items:center;justify-content:center;padding:18px;overflow-y:auto;}
+  #overlay.open{display:flex;}
+  .lc-box{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:26px 24px;width:min(370px,94vw);text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 22px 70px rgba(0,0,0,.55);animation:boxIn .35s ease-out;}
+  @keyframes boxIn{0%{transform:scale(.88) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+  .lc-title{font-size:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .lc-big{font-family:'Bebas Neue',sans-serif;font-size:64px;line-height:.95;color:var(--good);}
+  .lc-big small{display:block;font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+  .lc-rows{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:6px 14px;text-align:left;}
+  .lc-rows div{display:flex;justify-content:space-between;font-size:13.5px;padding:6px 0;border-bottom:1px solid #1f2650;color:#C9D0F0;}
+  .lc-rows div:last-child{border-bottom:none;}
+  .lc-rows b{color:var(--text);}
+  .lc-rows .neg b{color:var(--danger);}
+  .lc-rows .pos b{color:var(--good);}
+  .lc-stats{display:flex;justify-content:center;gap:28px;font-size:12px;color:var(--muted);}
+  .lc-stats b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:24px;color:var(--text);letter-spacing:1px;}
+  .lc-note{font-size:12.5px;color:var(--accent);background:rgba(255,179,71,.1);border:1px solid rgba(255,179,71,.35);border-radius:12px;padding:9px 12px;}
+  .lc-btns{display:flex;flex-direction:column;gap:8px;margin-top:2px;}
+
+  /* LEADERBOARD */
+  #screen-board{justify-content:flex-start;gap:14px;}
+  .mystat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;display:flex;justify-content:space-around;gap:14px;text-align:center;width:100%;}
+  .mystat div{flex:1;min-width:0;}
+  .mystat b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:26px;color:var(--accent);letter-spacing:1px;}
+  .mystat span{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;}
+  #board-table-global{width:100%;border-collapse:collapse;}
+  #board-table-global th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 8px;text-align:left;border-bottom:1px solid var(--border);}
+  #board-table-global td{padding:9px 8px;font-size:14px;border-bottom:1px solid #1f2650;}
+  #board-table-global td:last-child,#board-table-global th:last-child{text-align:right;}
+  #input-name-global{width:100%;padding:11px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;text-align:center;}
+
+  [hidden]{display:none!important;}
+  /* coach: tutorial e consigli */
+  #coach{display:none;width:calc(var(--bs) + 20px);max-width:100%;background:var(--surface);border:1.5px solid var(--accent);border-radius:14px;padding:11px 36px 11px 14px;font-size:13.5px;line-height:1.5;color:#E6E9FF;margin:0 0 10px;position:relative;}
+  #screen-game.has-coach #coach{display:block;}
+  #screen-game.has-coach{--bs:max(240px, min(calc(100vw - 22px), 620px, calc(100dvh - var(--chrome,350px))));}
+  #coach b{color:var(--accent);}
+  #coach .cx{position:absolute;top:2px;right:4px;background:none;border:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:6px 8px;}
+  #coach .skip{display:block;margin-top:6px;font-size:12px;color:var(--muted);background:none;border:none;text-decoration:underline;cursor:pointer;padding:0;font-family:inherit;}
+  @keyframes ghostPulse{0%,100%{opacity:.45}50%{opacity:1}}
+  /* mappa livelli */
+  .worlds{width:100%;display:flex;flex-direction:column;gap:20px;}
+  .world h3{font-size:22px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;}
+  .world h3 small{font-family:'Outfit',sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+  .lvgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;}
+  .lv{aspect-ratio:1;border-radius:14px;border:2px solid var(--edge);background:var(--fill);color:var(--ink);font-family:'Outfit',sans-serif;font-weight:800;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;cursor:pointer;box-shadow:0 3px 0 var(--edge);padding:0;transition:transform .1s, box-shadow .1s;}
+  .lv:active{transform:translateY(3px);box-shadow:0 0 0 var(--edge);}
+  .lv .st{font-size:10px;letter-spacing:1px;height:12px;line-height:12px;color:#7a5200;}
+  .lv.locked{background:var(--surface);border-color:var(--border);color:var(--muted);box-shadow:none;opacity:.5;cursor:not-allowed;font-size:16px;}
+  .lv.cur{outline:3px solid var(--accent);outline-offset:2px;}
+  .lc-stars{font-size:40px;letter-spacing:6px;color:#3a4666;line-height:1;}
+  .lc-stars .on{color:var(--gold);display:inline-block;animation:starPop .4s ease backwards;}
+  .lc-stars .on:nth-child(2){animation-delay:.18s}.lc-stars .on:nth-child(3){animation-delay:.36s}
+  @keyframes starPop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+  #toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.7);background:var(--surface2);border:1px solid var(--accent);color:var(--text);font-size:14px;font-weight:700;padding:12px 22px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;z-index:400;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center;}
+  #toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+<style>/*FITv1*/
+@media (max-width:700px){
+  #app{padding:0 5px 8px;}
+  #screen-game #boardWrap{padding:5px;border-radius:16px;}
+  #hud{padding:8px 0 4px;}
+  #prog{margin:0 0 6px;}
+  #screen-game .tip{display:none;}
+  #tools{margin-top:8px;}
+  #screen-game #boardWrap{margin-top:auto;}
+  #screen-game #tools{margin-bottom:auto;}
+}
+</style>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(10,15,25,0.65);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);">🏠</a>
+
+<div id="app">
+
+  <!-- START -->
+  <div id="screen-start" class="screen active">
+    <div>
+      <div class="logo-title">Ball<span> Sort</span></div>
+      <div class="logo-sub">Ordina i colori | GamesHTML.it</div>
+    </div>
+    <div id="demo-wrap"><div id="demo" class="board"></div></div>
+    <div class="rules-box">
+      <h3>Come si gioca</h3>
+      <ul>
+        <li>Tocca una provetta e poi quella dove versare la pallina in cima</li>
+        <li>Puoi versare solo su una pallina dello stesso colore o in una provetta vuota</li>
+        <li>Ogni provetta deve contenere un solo colore</li>
+        <li>Ogni 400 punti guadagni una 🧪 provetta extra da usare quando sei in difficoltà</li>
+      </ul>
+    </div>
+    <div class="start-btns">
+      <button class="btn btn-primary" id="btn-lv">🧩 LIVELLI <span class="streak" id="lv-chip">Livello 1</span></button>
+      <button class="btn btn-secondary" id="btn-play">🎲 PARTITA LIBERA</button>
+      <button class="btn btn-secondary" id="btn-daily">📅 SFIDA GIORNALIERA <span class="streak" id="streak-chip" style="display:none"></span></button>
+      <button class="btn btn-secondary" id="btn-goboard">🏆 CLASSIFICA</button>
+    </div>
+  </div>
+
+  <!-- MAPPA LIVELLI -->
+  <div id="screen-map" class="screen">
+    <div class="sh">
+      <button class="btn-icon back" id="btn-map-back">←</button>
+      <h2>Livelli</h2>
+      <span class="sp"></span>
+    </div>
+    <div class="dhead">
+      <div class="ddate" id="map-title">Livello 1 di 10000</div>
+      <div class="dprog"><div class="bar"><i id="map-bar"></i></div><span id="map-count">0 completati</span></div>
+    </div>
+    <div class="worlds" id="worlds"></div>
+  </div>
+
+  <!-- SCELTA DIFFICOLTA (partita libera) -->
+  <div id="screen-levels" class="screen">
+    <div class="sh">
+      <button class="btn-icon back" id="btn-levels-back">←</button>
+      <h2>Scegli la difficoltà</h2>
+      <span class="sp"></span>
+    </div>
+    <div class="cards" id="level-cards"></div>
+    <p class="dnote">Più colori, più difficile. Più sei veloce e meno aiuti usi, più punti fai. Ogni 400 punti vinci una provetta extra.</p>
+  </div>
+
+  <!-- SFIDA GIORNALIERA -->
+  <div id="screen-daily" class="screen">
+    <div class="sh">
+      <button class="btn-icon back" id="btn-daily-back">←</button>
+      <h2>Sfida giornaliera</h2>
+      <span class="sp"></span>
+    </div>
+    <div class="dhead">
+      <div class="ddate" id="daily-date">oggi</div>
+      <div class="dprog"><div class="bar"><i id="daily-bar"></i></div><span id="daily-count">0 su 4 completati</span></div>
+    </div>
+    <div class="cards" id="daily-cards"></div>
+    <p class="dnote" id="daily-note">Quattro puzzle uguali per tutti, che cambiano ogni giorno. Le sfide giornaliere valgono +50% di punti.</p>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="screen">
+    <div id="hud">
+      <button class="btn-icon back" id="btn-game-back">←</button>
+      <div class="hud-title"><b id="hud-level">Facile</b><small id="hud-sub">5×5</small></div>
+      <div class="hud-time"><span>Tempo</span><b id="hud-time">0:00</b></div>
+    </div>
+    <div id="prog"><i id="prog-fill"></i></div>
+    <div id="coach"><button class="cx" id="coach-x" aria-label="Chiudi" hidden>×</button><div id="coach-text"></div><button class="skip" id="coach-skip" hidden>Salta il tutorial</button></div>
+    <div id="boardWrap"><div id="board" class="board"></div></div>
+    <div id="tools">
+      <button class="btn btn-secondary" id="btn-undo">↩ Annulla</button>
+      <button class="btn btn-secondary" id="btn-clear">🗑 Pulisci</button>
+      <button class="btn btn-secondary" id="btn-hint">💡 Aiuto 3</button>
+      <button class="btn btn-secondary" id="btn-mute" title="Suoni">🔊</button>
+    </div>
+    <p class="tip">Tocca una provetta, poi la destinazione. ↩ annulla senza limiti, 💡 suggerisce la mossa (costa il 25% dei punti base), 🧪 aggiunge una provetta vuota: ne guadagni una ogni 400 punti.</p>
+  </div>
+
+  <!-- CLASSIFICA -->
+  <div id="screen-board" class="screen">
+    <div class="sh">
+      <button class="btn-icon back" id="btn-board-back">←</button>
+      <h2>🏆 Classifica</h2>
+      <span class="sp"></span>
+    </div>
+    <div class="mystat">
+      <div><b id="my-total">0</b><span>Punti totali</span></div>
+      <div><b id="my-solved">0</b><span>Puzzle risolti</span></div>
+      <div><b id="my-streak">0</b><span>Serie 🔥</span></div>
+    </div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:8px;">
+      <input type="text" id="input-name-global" maxlength="12" placeholder="Il tuo nome" autocomplete="off" spellcheck="false">
+      <button class="btn btn-primary" id="btn-save-global" style="width:100%;">🌍 Salva i miei punti totali</button>
+    </div>
+    <table id="board-table-global">
+      <thead><tr><th>#</th><th>Nome</th><th>Punti</th></tr></thead>
+      <tbody id="board-body-global"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<div id="overlay">
+  <div class="lc-box">
+    <div class="lc-title" id="win-title">RISOLTO!</div>
+    <div class="lc-stars" id="win-stars" hidden></div>
+    <div class="lc-big"><span id="win-score">+0</span><small>punti</small></div>
+    <div class="lc-rows" id="win-rows"></div>
+    <div class="lc-stats">
+      <div><b id="win-time">0:00</b>Tempo</div>
+      <div><b id="win-total">0</b>Totale</div>
+    </div>
+    <div class="lc-note" id="win-note" style="display:none"></div>
+    <div class="lc-btns">
+      <button class="btn btn-primary" id="btn-next">Nuovo puzzle →</button>
+      <button class="btn btn-secondary" id="btn-retry" hidden>🔄 Rigioca il livello</button>
+      <button class="btn btn-secondary" id="btn-win-menu">☰ Menu</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  BALL SORT | GamesHTML.it
+//  Creato con Claude AI Anthropic | Prompt: Nicola Barbanti
+// ═══════════════════════════════════════════════════════════════
+const GAME_ID = 'ballsort';
+
+
+/* ── COLORI E PALLINE ── */
+const COLORS = [
+  ['#F6B8B8','#E26D6D'], ['#FCCB94','#E8963A'], ['#F8E58F','#D9B92E'], ['#BFE08F','#7DAE3C'],
+  ['#A2E3C9','#3FB48A'], ['#9FC8F0','#4A88CC'], ['#CDB8F0','#8F68D2'], ['#F5B5DC','#D06BA8']
+];
+const PALETTE = [
+  {hex:'#FF4757', sym:'●'}, {hex:'#FFA502', sym:'▲'}, {hex:'#FFDD59', sym:'★'},
+  {hex:'#2ED573', sym:'■'}, {hex:'#17C0EB', sym:'◆'}, {hex:'#3742FA', sym:'▼', dark:true},
+  {hex:'#B24BF3', sym:'✚'}, {hex:'#FF6FB5', sym:'♥'}, {hex:'#C0722A', sym:'⬟'},
+  {hex:'#57606F', sym:'✦', dark:true}, {hex:'#2F3640', sym:'❄', dark:true}, {hex:'#F1F2F6', sym:'✿'}
+];
+const CAP = 4;
+const TUBE_EVERY = 400; // una provetta extra ogni 400 punti guadagnati
+const LEVELS = [
+  {nome:'Facile',    colors:5,  empty:2, base:100, par:90,  lab:'5 colori'},
+  {nome:'Medio',     colors:7,  empty:2, base:250, par:150, lab:'7 colori'},
+  {nome:'Difficile', colors:9,  empty:2, base:500, par:240, lab:'9 colori'},
+  {nome:'Esperto',   colors:12, empty:2, base:900, par:360, lab:'12 colori'}
+];
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function hashStr(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function specFor(L){ return {colors:Math.min(12, 3+Math.floor((L-1)/5)), empty:2}; }
+/* ── LOGICA ── */
+function isSorted(t){ if(!t.length) return true; if(t.length!==CAP) return false; return t.every(b=>b===t[0]); }
+function isSolved(tubes){ return tubes.every(isSorted); }
+function legalMove(tubes,a,b){
+  if (a===b || !tubes[a].length || tubes[b].length>=CAP) return false;
+  const ball=tubes[a][tubes[a].length-1];
+  return !tubes[b].length || tubes[b][tubes[b].length-1]===ball;
+}
+function legalMoves(tubes){ const m=[]; for (let a=0;a<tubes.length;a++){ if(!tubes[a].length) continue; for (let b=0;b<tubes.length;b++) if (a!==b && legalMove(tubes,a,b)) m.push([a,b]); } return m; }
+function topRun(t){ if(!t.length) return 0; const c=t[t.length-1]; let n=0; for (let i=t.length-1;i>=0&&t[i]===c;i--) n++; return n; }
+function pour(tubes,a,b){ // sposta la pila in cima; ritorna quante palline
+  const n=Math.max(1,Math.min(topRun(tubes[a]), CAP-tubes[b].length)); const mv=[];
+  for (let i=0;i<n;i++) mv.push(tubes[a].pop()); for (let i=mv.length-1;i>=0;i--) tubes[b].push(mv[i]); return n;
+}
+function genTubes(seed, colors, empty){
+  const rand=mulberry32(seed>>>0);
+  for (let attempt=0; attempt<8; attempt++){
+    const balls=[]; for (let c=0;c<colors;c++) for (let i=0;i<CAP;i++) balls.push(c);
+    for (let i=balls.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); const t=balls[i]; balls[i]=balls[j]; balls[j]=t; }
+    const tubes=[]; for (let c=0;c<colors;c++) tubes.push(balls.slice(c*CAP,c*CAP+CAP));
+    for (let e=0;e<empty;e++) tubes.push([]);
+    if (!isSolved(tubes)) return tubes;
+  }
+  return null;
+}
+function keyOf(tubes){ return tubes.map(t=>t.join('.')).sort().join('|'); }
+// risolutore a profondità con limite di nodi: ritorna la lista di mosse [a,b] oppure null
+function solve(tubes0, maxNodes){
+  maxNodes=maxNodes||40000;
+  const seen=new Set(); let nodes=0; const path=[];
+  function score(t,a,b){
+    const dst=t[b], src=t[a], c=src[src.length-1];
+    if (dst.length && dst.every(x=>x===c)) return 3000+dst.length+(dst.length+topRun(src)>=CAP?500:0);
+    if (!dst.length){ if (src.every(x=>x===c)) return -500; return 200-src.length; }
+    return 100+ (dst[dst.length-1]===c?20:0);
+  }
+  function dfs(t){
+    if (isSolved(t)) return true;
+    if (++nodes>maxNodes) return false;
+    const k=keyOf(t); if (seen.has(k)) return false; seen.add(k);
+    const ms=legalMoves(t).filter(([a,b])=>!(isSorted(t[a])) && !(t[b].length===0 && t[a].every(x=>x===t[a][0])));
+    ms.sort((x,y)=>score(t,y[0],y[1])-score(t,x[0],x[1]));
+    for (const [a,b] of ms){
+      const u=t.map(x=>x.slice()); pour(u,a,b); path.push([a,b]);
+      if (dfs(u)) return true; path.pop(); if (nodes>maxNodes) return false;
+    }
+    return false;
+  }
+  return dfs(tubes0.map(x=>x.slice())) ? path.slice() : null;
+}
+function bestHintMove(tubes){
+  const usable=legalMoves(tubes).filter(([a])=>!isSorted(tubes[a])); const pool=usable.length?usable:legalMoves(tubes);
+  let best=null, bs=-1e9;
+  for (const [a,b] of pool){
+    const dst=tubes[b], pure=!dst.length||dst.every(x=>x===dst[0]); let s;
+    if (pure && dst.length) s=2000+dst.length+(dst.length+1===CAP?1000:0); else if (!dst.length) s=100-tubes[a].length; else s=-1;
+    if (s>bs){ bs=s; best=[a,b]; }
+  }
+  return best;
+}
+// genera un livello garantito risolvibile (con 1 sola provetta vuota controlla col risolutore)
+function genLevel(seed, colors, empty){
+  if (empty>=2) return {tubes:genTubes(seed,colors,empty), empty};
+  for (let k=0;k<60;k++){ const t=genTubes((seed+k*7919)>>>0,colors,1); if (t && solve(t,30000)) return {tubes:t, empty:1}; }
+  return {tubes:genTubes(seed,colors,2), empty:2};
+}
+
+/* ── DATE / STORAGE ── */
+function pad2(x){ return (x<10?'0':'')+x; }
+function dateStr(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function todayStr(){ return dateStr(new Date()); }
+function yesterdayStr(){ const d=new Date(); d.setDate(d.getDate()-1); return dateStr(d); }
+
+const PKEY='bs2_progress_v1', DKEY='bs2_daily_v1', NKEY='bs2_name', MKEY='bs2_muted';
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+function loadProgress(){
+  let p={}; try{ p=JSON.parse(lsGet(PKEY)||'{}'); }catch(e){}
+  return {
+    total: Math.max(0, Math.floor(p.total||0)),
+    solved: Array.isArray(p.solved)&&p.solved.length===4 ? p.solved.map(x=>x|0) : [0,0,0,0],
+    best: Array.isArray(p.best)&&p.best.length===4 ? p.best : [null,null,null,null],
+    lv: {
+      max: Math.max(1, Math.min(100, (p.lv&&p.lv.max)|0 || 1)),
+      stars: (p.lv && p.lv.stars && typeof p.lv.stars==='object') ? p.lv.stars : {},
+      done: (p.lv && p.lv.done && typeof p.lv.done==='object') ? p.lv.done : {}
+    }
+  };
+}
+function saveProgress(){ lsSet(PKEY, JSON.stringify(progress)); }
+let progress = loadProgress();
+
+function loadDaily(){
+  let d={}; try{ d=JSON.parse(lsGet(DKEY)||'{}'); }catch(e){}
+  const streak = d.streak && typeof d.streak==='object' ? d.streak : {last:null,count:0};
+  if (d.date !== todayStr()) d = {date:todayStr(), done:{}};
+  d.done = d.done || {}; d.streak = streak;
+  return d;
+}
+function saveDaily(){ lsSet(DKEY, JSON.stringify(daily)); }
+let daily = loadDaily();
+function currentStreak(){
+  const s = daily.streak;
+  return (s.last===todayStr() || s.last===yesterdayStr()) ? (s.count||0) : 0;
+}
+
+/* ── AUDIO ── */
+let audioCtx=null, muted = lsGet(MKEY)==='1';
+function getAudio(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+function beep(freq,dur,type,vol,delay){
+  if(muted) return;
+  try{
+    const ctx=getAudio(), t0=ctx.currentTime+(delay||0);
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.15, t0); g.gain.exponentialRampToValueAtTime(.001, t0+dur);
+    o.start(t0); o.stop(t0+dur);
+  }catch(e){}
+}
+const sfx = {
+  place(ok){ beep(ok?660:420,.09,'sine',.15); },
+  mark(){ beep(560,.05,'sine',.1); },
+
+  erase(){ beep(300,.07,'triangle',.13); },
+  bad(){ beep(170,.12,'sawtooth',.1); },
+  hint(){ beep(880,.1,'sine',.14); beep(1175,.12,'sine',.12,.09); },
+  win(){ [523,659,784,1047,1319].forEach((f,i)=>beep(f,.16,'square',.14,i*.1)); }
+};
+
+/* ── TOAST ── */
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1900);
+}
+
+/* ── SCHERMATE ── */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function fmtTime(s){ const m=Math.floor(s/60), r=s%60; return m+':'+(r<10?'0':'')+r; }
+
+/* ═══════════ BOARD (provette) ═══════════ */
+function ballHtml(ci){
+  const c=PALETTE[ci%PALETTE.length];
+  return '<div class="ball" style="background:'+c.hex+';color:'+(c.dark?'rgba(255,255,255,.85)':'rgba(0,0,0,.55)')+'">'+c.sym+'</div>';
+}
+function bsLayout(n, demo){
+  const g=8, W = demo ? 170 : Math.min(window.innerWidth-30, 560);
+  const coach = document.getElementById('screen-game').classList.contains('has-coach');
+  const H = demo ? 150 : Math.max(180, window.innerHeight - 292 - (coach?110:0));
+  let best=null;
+  for (let R=1;R<=3;R++){
+    const k=Math.ceil(n/R);
+    const tw=Math.min(66, (W-(k-1)*g)/k - 2, (H-(R-1)*10)/R/4.35);
+    if (!best || tw>best.tw) best={tw:Math.floor(tw), k, R};
+  }
+  best.w=best.k*best.tw+(best.k-1)*g+ best.k*4;
+  return best;
+}
+function makeBoard(host, p, onTube, opts){
+  opts=opts||{};
+  host.innerHTML=''; host.classList.remove('winning'); host.classList.toggle('demo', !!opts.demo);
+  let prevN=0;
+  return {
+    host,
+    draw(st){
+      const n=st.tubes.length, L=bsLayout(n, opts.demo);
+      host.style.setProperty('--tw', L.tw+'px'); host.style.width=L.w+'px';
+      host.innerHTML='';
+      st.tubes.forEach((t,i)=>{
+        const d=document.createElement('div');
+        d.className='tube'+(st.sel===i?' sel':'')+(t.length&&isSorted(t)?' done':'')+(st.hint&&st.hint.indexOf(i)>=0?' hnt':'')+(i>=prevN&&prevN>0&&n>prevN?' new':'');
+        d.dataset.i=i; d.innerHTML=t.map(ballHtml).join('');
+        if (st.pop && st.pop.b===i){ const bs=d.querySelectorAll('.ball'); for (let k=0;k<st.pop.n;k++){ const e=bs[bs.length-1-k]; if (e) e.classList.add('pop'); } }
+        if (onTube) d.addEventListener('click',()=>onTube(i));
+        host.appendChild(d);
+      });
+      prevN=n;
+    },
+    shake(i){ const e=host.children[i]; if (e){ e.classList.add('shake'); setTimeout(()=>e.classList.remove('shake'),320); } },
+    ghost(){}, win(){ host.classList.add('winning'); }
+  };
+}
+/* ═══════════ PARTITA ═══════════ */
+let cur = null;      // partita in corso
+let board = null;    // oggetto board del gioco
+let timerInt = null;
+
+function elapsed(){ return cur ? cur.acc + (cur.running ? (Date.now()-cur.seg)/1000 : 0) : 0; }
+function elapsedSec(){ return Math.floor(elapsed()); }
+function resumeTimer(){ if(cur && !cur.solved && !cur.running){ cur.running=true; cur.seg=Date.now(); } }
+function pauseTimer(){ if(cur && cur.running){ cur.acc += (Date.now()-cur.seg)/1000; cur.running=false; } }
+function tickHud(){ if(cur) document.getElementById('hud-time').textContent = fmtTime(elapsedSec()); }
+
+const TKEY = 'bs2_tubes_used';
+function tubesUsed(){ try{ return +(localStorage.getItem(TKEY)||0); }catch(e){ return 0; } }
+function tubesEarned(){ return Math.floor(Math.max(0,progress.total)/TUBE_EVERY); }
+function tubesAvail(){ return Math.max(0, tubesEarned()-tubesUsed()); }
+function beginGame(p, meta){
+  cur = Object.assign({p:p, tubes:p.tubes.map(t=>t.slice()), hist:[], sel:-1, hint:null, pop:null, hints:0, extra:0, acc:0, seg:Date.now(), running:true, solved:false, lost:false, over:false, busy:false, salt:0, moves:0}, meta);
+  board = makeBoard(document.getElementById('board'), p, tapTube);
+  document.getElementById('boardWrap').classList.remove('won');
+  document.getElementById('hud-level').textContent = meta.title;
+  const sub = document.getElementById('hud-sub'); sub.className = meta.mode==='daily' ? 'daily' : '';
+  document.getElementById('overlay').classList.remove('open');
+  tut = null; setCoach(null);
+  if (meta.mode==='level' && meta.L===1){ tut = {}; }
+  else if (meta.mode==='level' && TIPS[meta.L]) setCoach(TIPS[meta.L], {close:true});
+  showScreen('game');
+  refreshGame(); tickHud();
+  clearInterval(timerInt); timerInt = setInterval(tickHud, 500);
+}
+function restartGame(){
+  const m=cur, salt=(m.salt|0)+1;
+  if (m.mode==='level') startLevel(m.L, salt); else startPuzzle(m.li, m.mode, salt);
+}
+function startPuzzle(li, mode, salt){
+  const L = LEVELS[li];
+  const seed = mode==='daily' ? hashStr('bs|'+todayStr()+'|'+li) : (((Math.random()*4294967296)>>>0)+(salt|0));
+  if (mode==='daily') daily = loadDaily();
+  const scoring = !(mode==='daily' && daily.done[li]!==undefined);
+  beginGame({tubes:genTubes(seed,L.colors,L.empty), colors:L.colors}, { li, mode, scoring, salt:salt|0, title:L.nome, sub:'', par:L.par });
+}
+function isWon(){ return isSolved(cur.tubes); }
+function sortedCount(){ return cur.tubes.filter(t=>t.length===CAP&&isSorted(t)).length; }
+function deadlock(){
+  if (isSolved(cur.tubes)) return false;
+  const lm=legalMoves(cur.tubes);
+  if (!lm.length) return true;
+  if (lm.length===1 && cur.hist.length){ const [pa,pb]=cur.hist[cur.hist.length-1]; if (lm[0][0]===pb && lm[0][1]===pa) return true; }
+  return false;
+}
+function refreshGame(){
+  tutApply();
+  board.draw({tubes:cur.tubes, sel:cur.sel, hint:cur.hint, pop:cur.pop});
+  cur.pop=null;
+  document.getElementById('prog-fill').style.width = (sortedCount()/cur.p.colors*100)+'%';
+  document.getElementById('hud-sub').textContent = sortedCount()+'/'+cur.p.colors+' complete'+(cur.mode==='daily'?' | Sfida':'')+' | mosse '+cur.moves;
+  const h=document.getElementById('btn-hint'); h.textContent='💡 Aiuto '+(3-cur.hints); h.disabled=cur.hints>=3||cur.over||!!tut;
+  const u=document.getElementById('btn-undo'); u.textContent='↩'; u.disabled=!cur.hist.length||cur.over;
+  const t=document.getElementById('btn-clear'); t.textContent='🧪 +1 ('+tubesAvail()+')'; t.disabled=cur.over||!!tut;
+  t.classList.toggle('glow', tubesAvail()>0 && !cur.over);
+  document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+}
+function tapTube(i){
+  if (!cur || cur.over || cur.busy) return;
+  if (audioCtx && audioCtx.state==='suspended') audioCtx.resume();
+  cur.hint=null;
+  if (cur.sel<0){ if (!cur.tubes[i].length) return; cur.sel=i; sfx.mark(); refreshGame(); return; }
+  if (cur.sel===i){ cur.sel=-1; refreshGame(); return; }
+  if (legalMove(cur.tubes,cur.sel,i)){
+    const a=cur.sel, n=pour(cur.tubes,a,i);
+    cur.hist.push([a,i,n]); cur.moves++; cur.sel=-1; cur.pop={b:i,n};
+    sfx.place(true); refreshGame();
+    if (isSolved(cur.tubes)){ cur.over=true; cur.busy=true; setTimeout(()=>{ cur.busy=false; onWin(); },380); return; }
+    if (deadlock()){ setCoach('<b>Sei bloccato!</b> Non ci sono mosse utili: premi <b>↩</b> per tornare indietro oppure usa una provetta extra <b>🧪</b>.', {close:true}); sfx.bad(); }
+  } else {
+    sfx.bad(); board.shake(i);
+    if (cur.tubes[i].length) cur.sel=i; else cur.sel=-1;
+    refreshGame();
+  }
+}
+function endOverlay(){}
+function lose(){}
+function bindBoard(){}
+function undo(){
+  if (!cur || cur.over || !cur.hist.length) return;
+  const [a,b,n]=cur.hist.pop();
+  for (let k=0;k<n;k++) cur.tubes[a].push(cur.tubes[b].pop());
+  cur.moves=Math.max(0,cur.moves-1); cur.sel=-1; cur.hint=null; cur.pop=null;
+  if (!tut) setCoach(null);
+  refreshGame();
+}
+function clearAll(){ // provetta extra (premio punti)
+  if (!cur || cur.over) return;
+  if (tubesAvail()<=0){ const mancano=TUBE_EVERY - (Math.max(0,progress.total)%TUBE_EVERY); showToast('Ti serve una provetta extra: guadagna ancora '+mancano+' punti per averne una'); sfx.bad(); return; }
+  if (cur.extra>=2){ showToast('Massimo 2 provette extra per partita'); sfx.bad(); return; }
+  try{ localStorage.setItem(TKEY, String(tubesUsed()+1)); }catch(e){}
+  cur.tubes.push([]); cur.extra++; cur.sel=-1; cur.hint=null; setCoach(null);
+  sfx.hint(); showToast('Provetta extra aggiunta 🧪'); refreshGame();
+}
+function useHint(){
+  if (!cur || cur.over || cur.hints>=3) return;
+  let mv=null;
+  if (cur.solRest && cur.solRest.length && cur.solKey===keyOf(cur.tubes)){ mv=cur.solRest[0]; }
+  else { const s=solve(cur.tubes, 25000); if (s && s.length){ mv=s[0]; cur.solRest=s; } else { mv=bestHintMove(cur.tubes); cur.solRest=null; } }
+  if (mv && cur.solRest){ const t=cur.tubes.map(x=>x.slice()); pour(t,mv[0],mv[1]); cur.solRest=cur.solRest.slice(1); cur.solKey=keyOf(t); }
+  if (!mv){ showToast('Nessuna mossa disponibile: usa ↩ o una provetta extra'); return; }
+  cur.hints++; sfx.hint();
+  if (cur.hints===1) showToast('Aiuto usato: -25% dei punti base');
+  cur.sel=-1; cur.hint=mv; refreshGame();
+  clearTimeout(cur.hintT); cur.hintT=setTimeout(()=>{ if(cur){ cur.hint=null; refreshGame(); } }, 2200);
+}
+/* ── punteggio ── */
+function calcScore(li, secs, hints, isDaily){
+  const L = LEVELS[li];
+  const tb = Math.round(L.base * Math.max(0, 1 - secs/L.par));
+  const hp = hints * Math.round(L.base*0.25);
+  const sub = Math.max(Math.round(L.base*0.2), L.base + tb - hp);
+  const bonus = isDaily ? Math.round(sub*0.5) : 0;
+  return { base:L.base, tb, hp, bonus, total: sub+bonus };
+}
+
+function calcLevelScore(L, secs, hints, par){
+  const base = L===1 ? 20 : 25 + 9*L;
+  const tb = Math.round(base * Math.max(0, 1 - secs/(2*par)));
+  const hp = hints * Math.round(base*0.25);
+  const sub = Math.max(Math.round(base*0.2), base + tb - hp);
+  return { base, tb, hp, bonus:0, total:sub };
+}
+
+function onWin(){
+  cur.solved = true; pauseTimer(); clearInterval(timerInt);
+  const secs = elapsedSec();
+  tickHud();
+  const isLevel = cur.mode==='level', isDaily = cur.mode==='daily';
+  let sc = {base:0,tb:0,hp:0,bonus:0,total:0}, stars = 0, firstTime = true, betterStars = false, recordTime = false;
+  if (isLevel){
+    const L = cur.L;
+    firstTime = !progress.lv.done[L];
+    stars = cur.hints>0 ? 1 : (secs<=cur.par ? 3 : 2);
+    if (firstTime) sc = calcLevelScore(L, secs, cur.hints, cur.par);
+    betterStars = !firstTime && stars > (progress.lv.stars[L]||0);
+    progress.lv.done[L] = 1;
+    progress.lv.stars[L] = Math.max(progress.lv.stars[L]||0, stars);
+    progress.lv.max = Math.max(progress.lv.max, Math.min(MAXLV, L+1));
+  } else {
+    sc = cur.scoring ? calcScore(cur.li, secs, cur.hints, isDaily) : sc;
+    progress.solved[cur.li]++;
+    const b = progress.best[cur.li];
+    recordTime = (b!==null && secs<b);
+    if (b===null || secs<b) progress.best[cur.li] = secs;
+  }
+  progress.total += sc.total;
+  saveProgress();
+  if (isDaily && cur.scoring){
+    daily = loadDaily();
+    daily.done[cur.li] = sc.total;
+    if (daily.streak.last !== todayStr()){
+      daily.streak.count = daily.streak.last===yesterdayStr() ? (daily.streak.count||0)+1 : 1;
+      daily.streak.last = todayStr();
+    }
+    saveDaily();
+  }
+  board.win(); refreshGame();
+  document.getElementById('boardWrap').classList.add('won');
+  sfx.win();
+
+  document.getElementById('win-title').textContent = isLevel ? 'LIVELLO '+cur.L+' COMPLETATO' : 'RISOLTO!';
+  const st = document.getElementById('win-stars');
+  st.hidden = !isLevel;
+  if (isLevel) st.innerHTML = [1,2,3].map(i=>'<span class="'+(i<=stars?'on':'')+'">★</span>').join('');
+  document.getElementById('win-score').textContent = '+'+sc.total;
+  const rows = [];
+  if (isLevel && !firstTime){
+    rows.push('<div><span>Punti già incassati in precedenza</span><b>0</b></div>');
+  } else if (cur.scoring){
+    rows.push('<div><span>Punti base</span><b>'+sc.base+'</b></div>');
+    rows.push('<div class="pos"><span>Bonus velocità</span><b>+'+sc.tb+'</b></div>');
+    if (sc.hp>0) rows.push('<div class="neg"><span>Aiuti usati ('+cur.hints+')</span><b>-'+sc.hp+'</b></div>');
+    if (sc.bonus>0) rows.push('<div class="pos"><span>Bonus sfida giornaliera</span><b>+'+sc.bonus+'</b></div>');
+  } else {
+    rows.push('<div><span>Sfida già completata oggi</span><b>0</b></div>');
+  }
+  document.getElementById('win-rows').innerHTML = rows.join('');
+  document.getElementById('win-time').textContent = fmtTime(secs);
+  document.getElementById('win-total').textContent = progress.total;
+  const note = document.getElementById('win-note');
+  const s = currentStreak();
+  let msg = '';
+  if (isLevel){
+    if (betterStars) msg = '⭐ Hai migliorato le stelle di questo livello!';
+    else if (stars===1) msg = 'Una stella perché hai usato un aiuto. Senza aiuti ne prendi almeno due.';
+    else if (stars===2) msg = 'Per la terza stella chiudi il livello senza aiuti e sotto i '+fmtTime(cur.par)+'.';
+  } else if (isDaily && cur.scoring && s>1) msg = '🔥 Serie di '+s+' giorni di fila!';
+  else if (recordTime) msg = '⚡ Nuovo record personale su questa difficoltà!';
+  note.style.display = msg ? '' : 'none'; note.textContent = msg;
+  const nextBtn = document.getElementById('btn-next');
+  document.getElementById('btn-retry').hidden = !isLevel;
+  if (isLevel) nextBtn.textContent = cur.L>=MAXLV ? '🏁 Torna ai livelli' : 'Livello successivo →';
+  else if (isDaily){
+    const nextLi = [0,1,2,3].find(i=>daily.done[i]===undefined);
+    nextBtn.textContent = nextLi===undefined ? '📅 Torna alla sfida' : 'Prossimo puzzle →';
+  } else nextBtn.textContent = 'Nuovo puzzle →';
+  setTimeout(()=>document.getElementById('overlay').classList.add('open'), 900);
+}
+
+/* ═══════════ LIVELLI (campagna da 100) ═══════════ */
+const MAXLV = 100;
+function dEff(L){ L=Math.max(1,Math.min(MAXLV,L|0)); if (L<=3) return L; const mx=MAXLV, u=(L-3)/(mx-3), w=u*(1-u)*(1-u)/0.148148; return Math.min(mx, L+0.22*mx*w); }
+const WORLDS = [
+  {n:1, lab:'3 e 4 colori',   from:1,  to:6,  nome:'Primi passi'},
+  {n:2, lab:'5 e 6 colori',   from:7, to:10,  nome:'Apprendista'},
+  {n:3, lab:'7 e 8 colori',   from:11, to:15,  nome:'Solutore'},
+  {n:4, lab:'9 e 10 colori',  from:16, to:21,  nome:'Stratega'},
+  {n:5, lab:'11 e 12 colori', from:22, to:33,  nome:'Maestro'},
+  {n:6, lab:'12 colori',      from:34, to:52,  nome:'Gran maestro'},
+  {n:7, lab:'12 colori',      from:53, to:80,  nome:'Leggenda'},
+  {n:8, lab:'12 colori',      from:81, to:100, nome:'Campione'}
+];
+function worldIdx(L){ for (let i=0;i<WORLDS.length;i++) if (L<=WORLDS[i].to) return i; return WORLDS.length-1; }
+// dati dei livelli
+const LEVEL_TABLE = null;
+// consigli che compaiono sopra la griglia in alcuni livelli
+const TIPS = {"2": "Da qui in poi i colori aumentano. Se ti blocchi usa ↩ o una provetta extra 🧪.", "7": "Con più colori conviene liberare una provetta alla volta: svuota quella con meno palline.", "22": "12 colori: pianifica bene. Le provette extra 🧪 ti salvano nei momenti difficili."};
+
+/* tutorial del livello 1 */
+let tut = null;
+function setCoach(html, o){
+  const sc = document.getElementById('screen-game');
+  if (!html){ sc.classList.remove('has-coach'); return; }
+  o = o || {};
+  document.getElementById('coach-text').innerHTML = html;
+  document.getElementById('coach-x').hidden = !o.close;
+  document.getElementById('coach-skip').hidden = !o.skip;
+  sc.classList.add('has-coach');
+}
+function tutApply(){
+  if (!tut || !board || cur.over) return;
+  const k=cur.moves;
+  if (k<3){ const s=solve(cur.tubes,5000); cur.hint = (cur.sel<0 && s && s.length) ? s[0] : null; }
+  else cur.hint=null;
+  if (k===0) setCoach('<b>Ball Sort!</b> Tocca una provetta per sollevare la pallina in cima, poi tocca la provetta dove vuoi versarla. Ti evidenzio la prima mossa.', {skip:true});
+  else if (k<3) setCoach('Puoi versare solo su una pallina <b>dello stesso colore</b> oppure in una provetta <b>vuota</b>. Se in cima ce ne sono più uguali, si spostano tutte insieme.', {skip:true});
+  else setCoach('Obiettivo: ogni provetta deve contenere <b>un solo colore</b>. Se sbagli, <b>↩</b> annulla senza limiti. Le provette extra <b>🧪</b> si guadagnano con i punti: una ogni '+TUBE_EVERY+'.', {skip:true});
+}
+function startLevel(L, salt){
+  L = Math.max(1, Math.min(MAXLV, L|0));
+  const sp = L===1 ? {colors:3, empty:2} : specFor(Math.round(dEff(L)));
+  const par = L===1 ? 60 : Math.round(15 + sp.colors*9 + L*0.3);
+  const t = genTubes(1000003*L+12345+(salt|0)*7919, sp.colors, sp.empty);
+  beginGame({tubes:t, colors:sp.colors}, { mode:'level', L, li:-1, scoring:true, par, salt:salt|0, title:'Livello '+L, sub:'' });
+}
+function renderMap(){
+  const mx = Math.min(MAXLV, progress.lv.max|0 || 1);
+  const doneN = Object.keys(progress.lv.done).length;
+  let starsTot = 0; for (const k in progress.lv.stars) starsTot += progress.lv.stars[k]|0;
+  document.getElementById('map-title').textContent = doneN>=MAXLV ? 'Tutti i livelli completati!' : 'Livello '+mx+' di '+MAXLV;
+  document.getElementById('map-bar').style.width = (doneN/MAXLV*100)+'%';
+  document.getElementById('map-count').textContent = doneN+' completati | '+starsTot+' ★';
+  const wc = [3,1,5,6,0,4,7,2,3,1];
+  document.getElementById('worlds').innerHTML = WORLDS.map((w,wi)=>{
+    const col = COLORS[wc[wi]];
+    let btns = '';
+    for (let L=w.from; L<=w.to; L++){
+      const locked = L>mx, st = progress.lv.stars[L]|0;
+      btns += '<button class="lv'+(locked?' locked':'')+(L===mx&&doneN<MAXLV?' cur':'')+'" data-l="'+L+'" style="--fill:'+col[0]+';--edge:'+col[1]+'"'+(locked?' disabled':'')+'>'
+        +'<span>'+(locked?'🔒':L)+'</span><span class="st">'+(st?('★'.repeat(st)+'☆'.repeat(3-st)):'')+'</span></button>';
+    }
+    return '<div class="world"><h3>'+w.nome+'<small>'+w.lab+' | livelli '+w.from+' a '+w.to+'</small></h3><div class="lvgrid">'+btns+'</div></div>';
+  }).join('');
+  requestAnimationFrame(function(){ const c=document.querySelector('.lv.cur'); if (c && c.scrollIntoView) c.scrollIntoView({block:'center'}); });
+}
+function openMap(){ renderMap(); showScreen('map'); requestAnimationFrame(function(){ const c=document.querySelector('.lv.cur'); if (c && c.scrollIntoView) c.scrollIntoView({block:'center'}); }); }
+
+/* ═══════════ MENU ═══════════ */
+function cardStyle(li){ const c=COLORS[[3,1,5,6][li]]; return '--fill:'+c[0]+';--edge:'+c[1]; }
+function renderLevels(){
+  document.getElementById('level-cards').innerHTML = LEVELS.map((L,i)=>{
+    const best = progress.best[i]!==null ? 'Record '+fmtTime(progress.best[i]) : 'Mai giocato';
+    return '<button class="lcard" data-li="'+i+'" style="'+cardStyle(i)+'">'
+      +'<div class="big">'+L.lab+'</div><div class="nm">'+L.nome+'</div>'
+      +'<div class="meta">fino a '+(L.base*2)+' punti<br>'+progress.solved[i]+' risolti | '+best+'</div></button>';
+  }).join('');
+  document.querySelectorAll('#level-cards .lcard').forEach(b=>b.addEventListener('click',()=>startPuzzle(+b.dataset.li,'free')));
+}
+function renderDaily(){
+  daily = loadDaily();
+  const d = new Date();
+  document.getElementById('daily-date').textContent = d.toLocaleDateString('it-IT',{weekday:'long', day:'numeric', month:'long'});
+  const doneN = [0,1,2,3].filter(i=>daily.done[i]!==undefined).length;
+  document.getElementById('daily-bar').style.width = (doneN/4*100)+'%';
+  document.getElementById('daily-count').textContent = doneN+' su 4 completati';
+  document.getElementById('daily-cards').innerHTML = LEVELS.map((L,i)=>{
+    const done = daily.done[i]!==undefined;
+    return '<button class="lcard'+(done?' done':'')+'" data-li="'+i+'" style="'+cardStyle(i)+'">'
+      +(done?'<span class="tick">✓</span>':'')
+      +'<div class="big">'+L.lab+'</div><div class="nm">'+L.nome+'</div>'
+      +'<div class="meta">'+(done ? '+'+daily.done[i]+' punti<br>tocca per rigiocarla' : 'fino a '+Math.round(L.base*3)+' punti<br>+50% sfida')+'</div></button>';
+  }).join('');
+  document.querySelectorAll('#daily-cards .lcard').forEach(b=>b.addEventListener('click',()=>startPuzzle(+b.dataset.li,'daily')));
+  const s = currentStreak();
+  document.getElementById('daily-note').textContent = doneN===4
+    ? 'Sfida completata! Domani ne arrivano quattro nuove.' + (s>1 ? ' Serie attuale: '+s+' giorni.' : '')
+    : 'Quattro puzzle uguali per tutti, che cambiano ogni giorno. Valgono +50% di punti.' + (s>0 ? ' Serie attuale: '+s+(s===1?' giorno.':' giorni.') : '');
+}
+function renderStreakChip(){
+  daily = loadDaily();
+  const s = currentStreak(), chip = document.getElementById('streak-chip');
+  chip.style.display = s>0 ? '' : 'none'; chip.textContent = '🔥 '+s;
+  document.getElementById('lv-chip').textContent = 'Livello '+Math.min(MAXLV, progress.lv.max|0 || 1);
+}
+
+/* ═══════════ CLASSIFICA ═══════════ */
+function renderMyStats(){
+  document.getElementById('my-total').textContent = progress.total;
+  document.getElementById('my-solved').textContent = progress.solved.reduce((a,b)=>a+b,0) + Object.keys(progress.lv.done).length;
+  document.getElementById('my-streak').textContent = currentStreak();
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function renderBoardGlobal(){
+  const el = document.getElementById('board-body-global');
+  if (!window.ClassificaGlobale){ el.innerHTML='<tr><td colspan="3" style="text-align:center;padding:18px;color:var(--muted)">Classifica non raggiungibile</td></tr>'; return; }
+  el.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:16px;color:var(--muted)">Caricamento...</td></tr>';
+  ClassificaGlobale.top(GAME_ID, 10).then(function(rows){
+    if (!rows.length){ el.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;color:var(--muted)">Nessun punteggio globale ancora. Sii il primo!</td></tr>'; return; }
+    el.innerHTML = rows.map((r,i)=>{
+      const rank = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+      return '<tr><td>'+rank+'</td><td>'+esc((r.player_name||'PLAYER').toString().toUpperCase())+'</td><td>'+esc(r.score)+'</td></tr>';
+    }).join('');
+  });
+}
+
+/* ═══════════ DEMO ANIMATA (schermata iniziale) ═══════════ */
+let demoTimer=null;
+function startDemo(){
+  const host = document.getElementById('demo');
+  const b = makeBoard(host, {}, null, {demo:true});
+  const t0 = genTubes(4242, 3, 2); const path = solve(t0, 5000) || [];
+  let t, k;
+  function reset(){ t=t0.map(x=>x.slice()); k=0; host.classList.remove('winning'); b.draw({tubes:t}); }
+  reset(); clearInterval(demoTimer);
+  demoTimer=setInterval(function(){
+    if (!document.getElementById('screen-start').classList.contains('active')) return;
+    if (k>path.length+2){ reset(); return; }
+    if (k<path.length){ const [a,c]=path[k]; const n=pour(t,a,c); b.draw({tubes:t, pop:{b:c,n}}); }
+    else if (k===path.length){ b.win(); }
+    k++;
+  }, 650);
+}
+// premio provette: dopo una vittoria avvisa se ne hai guadagnata una
+const _kitOnWin = onWin;
+onWin = function(){
+  const before = tubesEarned();
+  _kitOnWin();
+  if (tubesEarned()>before){
+    const n=document.getElementById('win-note'); n.style.display=''; n.textContent='🧪 Hai guadagnato una provetta extra! Usala nei momenti difficili.';
+  }
+};
+/* ═══════════ INIT ═══════════ */
+document.addEventListener('DOMContentLoaded', function(){
+  bindBoard(); startDemo(); renderStreakChip();
+  const $ = id => document.getElementById(id);
+  $('input-name-global').value = lsGet(NKEY) || '';
+
+  $('btn-lv').addEventListener('click', openMap);
+  $('btn-map-back').addEventListener('click', ()=>{ renderStreakChip(); showScreen('start'); });
+  $('worlds').addEventListener('click', function(e){ const b=e.target.closest('.lv'); if (b && !b.disabled) startLevel(+b.dataset.l); });
+  $('coach-x').addEventListener('click', ()=>setCoach(null));
+  $('coach-skip').addEventListener('click', function(){
+    progress.lv.done[1] = 1; progress.lv.stars[1] = Math.max(progress.lv.stars[1]|0, 1);
+    progress.lv.max = Math.max(progress.lv.max, 2); saveProgress();
+    pauseTimer(); clearInterval(timerInt); tut = null; setCoach(null); openMap();
+  });
+  $('btn-retry').addEventListener('click', ()=>{ $('overlay').classList.remove('open'); startLevel(cur.L); });
+  $('btn-play').addEventListener('click', ()=>{ renderLevels(); showScreen('levels'); });
+  $('btn-daily').addEventListener('click', ()=>{ renderDaily(); showScreen('daily'); });
+  $('btn-goboard').addEventListener('click', ()=>{ renderMyStats(); renderBoardGlobal(); showScreen('board'); });
+  $('btn-levels-back').addEventListener('click', ()=>showScreen('start'));
+  $('btn-daily-back').addEventListener('click', ()=>{ renderStreakChip(); showScreen('start'); });
+  $('btn-board-back').addEventListener('click', ()=>showScreen('start'));
+  $('btn-game-back').addEventListener('click', ()=>{
+    pauseTimer(); clearInterval(timerInt);
+    if (cur && cur.mode==='level') openMap();
+    else if (cur && cur.mode==='daily'){ renderDaily(); showScreen('daily'); } else { renderLevels(); showScreen('levels'); }
+  });
+
+  $('btn-undo').addEventListener('click', undo);
+  $('btn-clear').addEventListener('click', clearAll);
+  $('btn-hint').addEventListener('click', useHint);
+  $('btn-mute').addEventListener('click', ()=>{ muted=!muted; lsSet(MKEY, muted?'1':'0'); $('btn-mute').textContent = muted?'🔇':'🔊'; });
+
+  $('btn-next').addEventListener('click', ()=>{
+    $('overlay').classList.remove('open');
+    if (cur.lost){ restartGame(); return; }
+    if (cur.mode==='level'){ if (cur.L>=MAXLV) openMap(); else startLevel(cur.L+1); return; }
+    if (cur.mode==='daily'){
+      daily = loadDaily();
+      const nextLi = [0,1,2,3].find(i=>daily.done[i]===undefined);
+      if (nextLi===undefined){ renderDaily(); showScreen('daily'); } else startPuzzle(nextLi,'daily');
+    } else startPuzzle(cur.li,'free');
+  });
+  $('btn-win-menu').addEventListener('click', ()=>{
+    $('overlay').classList.remove('open');
+    if (cur.mode==='level') openMap();
+    else if (cur.mode==='daily'){ renderDaily(); showScreen('daily'); } else { renderLevels(); showScreen('levels'); }
+  });
+
+  $('btn-save-global').addEventListener('click', function(){
+    const btn = this;
+    const name = ($('input-name-global').value || '').trim() || 'PLAYER';
+    if (progress.total<=0){ showToast('Risolvi almeno un puzzle prima!'); return; }
+    if (!window.ClassificaGlobale){ showToast('Classifica non raggiungibile'); return; }
+    lsSet(NKEY, name);
+    btn.disabled = true; btn.textContent = 'Salvataggio...';
+    ClassificaGlobale.invia(GAME_ID, name, progress.total).then(function(res){
+      btn.textContent = res && res.ok ? '✓ Salvato' : 'Errore, riprova';
+      if (res && res.ok) renderBoardGlobal();
+      setTimeout(()=>{ btn.disabled=false; btn.textContent='🌍 Salva i miei punti totali'; }, 2500);
+    });
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (!cur || cur.solved) return;
+    if (document.hidden) pauseTimer();
+    else if (document.getElementById('screen-game').classList.contains('active')) resumeTimer();
+  });
+});
+
+
+/*FITJS*/
+(function(){ const $=id=>document.getElementById(id); let last=-1;
+  function fit(){ const sg=$('screen-game'); if(!sg||!sg.classList.contains('active')) return; const bd=$('board'); if(!bd) return;
+    const el=bd.querySelector('canvas')||bd; const r=el.getBoundingClientRect(); if(!r.height) return;
+    let bottom=0; for (const c of sg.children){ if (getComputedStyle(c).display==='none') continue; const b=c.getBoundingClientRect().bottom; if (b>bottom) bottom=b; }
+    const chrome=Math.round(bottom+window.scrollY-r.height+8);
+    if (Math.abs(chrome-last)>1){ last=chrome; sg.style.setProperty('--chrome',chrome+'px'); } }
+  setInterval(fit,250); window.addEventListener('resize',fit); window.addEventListener('orientationchange',fit);
+})();
+</script>
+</body>
+</html>
