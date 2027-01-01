@@ -1,0 +1,867 @@
+<!--
+  Creato con Claude AI Anthropic
+  GamesHTML.it
+  Prompt: Nicola Barbanti
+-->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/number-match');}}catch(e){}})();</script>
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Number Match – GamesHTML.it</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&family=Nunito:wght@700;800&display=swap');
+
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --border: #e2e6ec;
+    --text: #1a1d23;
+    --muted: #8892a0;
+    --accent: #2b8fff;
+    --accent2: #00c9a7;
+    --danger: #ff4d6d;
+    --cell-size: 52px;
+    --gap: 5px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  .ad-slot {
+    width: 100%;
+    height: 90px;
+    background: #f0f0f0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: .05em;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  #ad-banner-bottom { border-top: 1px solid var(--border); border-bottom: none; }
+
+  #app {
+    width: 100%;
+    max-width: 520px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0 10px;
+  }
+
+  .screen { display: none; flex-direction: column; align-items: center; flex: 1; }
+  .screen.active { display: flex; }
+
+  /* START */
+  #screen-start { justify-content: center; gap: 24px; padding: 32px 20px; text-align: center; }
+  .logo-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px,10vw,58px);
+    font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--text);
+  }
+  .logo-title span { color: var(--accent); }
+  .logo-sub { font-size: 11px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; }
+  .rules-box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 22px; text-align: left; width: 100%; max-width: 360px;
+  }
+  .rules-box h3 {
+    font-family: 'Syne', sans-serif; font-size: 13px; color: var(--accent);
+    letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .rules-box ul { list-style: none; font-size: 13px; line-height: 1.7; color: #3a4050; }
+  .rules-box ul li::before { content: '→ '; color: var(--accent); }
+
+  /* BUTTONS */
+  .btn {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px;
+    letter-spacing: .08em; text-transform: uppercase; border: none; border-radius: 12px;
+    padding: 14px 38px; cursor: pointer; transition: transform .12s, box-shadow .12s;
+  }
+  .btn:active { transform: scale(.96); }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 18px rgba(43,143,255,.35); }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+
+  /* HUD */
+  #hud {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 4px 6px; gap: 8px;
+  }
+  .hud-block { display: flex; flex-direction: column; align-items: center; min-width: 56px; }
+  .hud-label { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .hud-value { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.1; }
+  .hud-value.accent { color: var(--accent); }
+  #btn-mute {
+    background: none; border: 1.5px solid var(--border); border-radius: 8px;
+    width: 36px; height: 36px; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: background .15s;
+  }
+  #btn-mute:hover { background: #eef3ff; }
+
+  /* NUMBER TRACKER */
+  #num-tracker {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 10px;
+    display: flex;
+    gap: 3px;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .nt-item {
+    display: flex; flex-direction: column; align-items: center;
+    flex: 1; gap: 3px; transition: opacity .4s;
+  }
+  .nt-item.done { opacity: .3; }
+  .nt-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(11px, 2.5vw, 14px);
+    font-weight: 800; color: var(--text);
+    position: relative; line-height: 1;
+  }
+  .nt-item.done .nt-label::after {
+    content: '';
+    position: absolute;
+    left: -2px; right: -2px; top: 50%;
+    height: 2.5px; background: var(--danger);
+    transform: translateY(-50%); border-radius: 2px;
+  }
+  .nt-bar-bg {
+    width: 100%; height: 4px; background: #e8ecf0; border-radius: 3px; overflow: hidden;
+  }
+  .nt-bar-fill {
+    height: 100%; border-radius: 3px; background: var(--accent2); transition: width .3s ease;
+  }
+  .nt-item.done .nt-bar-fill { background: var(--danger); width: 100% !important; }
+  .nt-count { font-size: 8px; color: var(--muted); }
+
+  /* GRID */
+  #grid-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(9, var(--cell-size));
+    gap: var(--gap);
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  }
+  .cell {
+    width: var(--cell-size); height: var(--cell-size);
+    border-radius: 8px; border: 1.5px solid var(--border); background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 800; color: var(--text);
+    cursor: pointer; user-select: none;
+    transition: background .1s, border-color .1s, transform .1s, opacity .2s;
+    position: relative;
+  }
+  .cell.empty { border-color: transparent; background: transparent; pointer-events: none; color: transparent; }
+  .cell.selected {
+    background: #e8f2ff; border-color: var(--accent); color: var(--accent);
+    transform: scale(1.07); box-shadow: 0 0 0 3px rgba(43,143,255,.18); z-index: 2;
+  }
+  .cell.matched { animation: pop-out .35s forwards; }
+  .cell.hint-hi { background: #fffbe6; border-color: #f5c542; color: #b8900a; }
+
+  @keyframes pop-out {
+    0%   { transform: scale(1.12); opacity: 1; }
+    60%  { transform: scale(.6);   opacity: .4; }
+    100% { transform: scale(0);    opacity: 0; }
+  }
+
+  /* CONTROLS */
+  #controls { width: 100%; display: flex; gap: 8px; padding: 8px 4px; align-items: center; justify-content: center; }
+  #btn-add { flex: 1; padding: 12px 0; font-size: 13px; border-radius: 10px; }
+  #btn-hint { padding: 12px 18px; font-size: 13px; border-radius: 10px; }
+  #hint-count { font-size: 12px; color: var(--muted); }
+
+  /* GAME OVER */
+  #screen-gameover { justify-content: center; gap: 20px; padding: 32px 20px; text-align: center; }
+  .go-title { font-family: 'Syne', sans-serif; font-size: clamp(32px,9vw,52px); font-weight: 800; color: var(--danger); }
+  .go-score-big { font-family: 'Syne', sans-serif; font-size: clamp(48px,14vw,80px); font-weight: 800; color: var(--text); line-height: 1; }
+  .go-label { font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+  /* LEADERBOARD */
+  #screen-board { justify-content: flex-start; padding: 24px 16px; gap: 16px; }
+  .board-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; }
+  #board-table { width: 100%; border-collapse: collapse; }
+  #board-table th { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+  #board-table td { padding: 9px 10px; font-size: 15px; border-bottom: 1px solid #f0f2f5; }
+  #board-table tr.highlight td { color: var(--accent); font-weight: 700; }
+  #board-table tr:first-child td { font-size: 18px; }
+
+  /* NAME MODAL */
+  #name-modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.35); z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  #name-modal.open { display: flex; }
+  .name-box {
+    background: #fff; border-radius: 18px; padding: 30px 28px;
+    width: min(340px, 90vw); text-align: center;
+    box-shadow: 0 12px 40px rgba(0,0,0,.15);
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .name-box h2 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+  .name-box p { font-size: 13px; color: var(--muted); }
+  #name-input { display: flex; gap: 10px; justify-content: center; }
+  .letter-inp {
+    width: 50px; height: 60px; border: 2px solid var(--border); border-radius: 10px;
+    font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800;
+    text-align: center; text-transform: uppercase; outline: none; transition: border-color .15s;
+  }
+  .letter-inp:focus { border-color: var(--accent); }
+
+  /* TOAST */
+  #toast {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(.7);
+    background: var(--accent); color: #fff;
+    font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+    padding: 14px 30px; border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(43,143,255,.4);
+    opacity: 0; pointer-events: none; z-index: 200;
+    transition: opacity .25s, transform .25s; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  @media (max-width: 500px) {
+    :root { --cell-size: clamp(32px, calc((100vw - 44px) / 9), 52px); --gap: 3px; }
+    .cell { font-size: clamp(14px, 3.8vw, 22px); border-radius: 6px; }
+    #grid { padding: 7px; border-radius: 12px; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<div id="ad-banner-top" class="ad-slot">AD BANNER 728×90</div>
+
+<div id="app">
+
+  <!-- START -->
+  <div id="screen-start" class="screen active">
+    <div>
+      <div class="logo-title">Number<br><span>Match</span></div>
+      <div class="logo-sub" style="margin-top:6px">GamesHTML.it</div>
+    </div>
+    <div class="rules-box">
+      <h3>Come si gioca</h3>
+      <ul>
+        <li>Tocca due numeri uguali → eliminati</li>
+        <li>Tocca due numeri che sommano 10 → eliminati</li>
+        <li>Collegati in linea retta (H, V o diagonale) con celle vuote in mezzo</li>
+        <li>Oppure fine/inizio riga consecutiva senza numeri intermedi</li>
+        <li><strong>+</strong> aggiunge i numeri rimasti in fondo</li>
+        <li>Elimina tutto per avanzare di fase</li>
+      </ul>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn btn-primary" onclick="startGame()">GIOCA</button>
+      <button class="btn btn-secondary" onclick="showBoard()">🏆 CLASSIFICA</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="screen-game" class="screen">
+    <div id="hud">
+      <div class="hud-block">
+        <span class="hud-label">Fase</span>
+        <span class="hud-value accent" id="hud-phase">1</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Score</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+      <div class="hud-block">
+        <span class="hud-label">Record</span>
+        <span class="hud-value" id="hud-best">0</span>
+      </div>
+      <button id="btn-mute" onclick="toggleMute()">🔊</button>
+    </div>
+
+    <!-- tracker numeri 1-9 -->
+    <div id="num-tracker"></div>
+
+    <div id="grid-wrap">
+      <div id="grid"></div>
+    </div>
+
+    <div id="controls">
+      <button class="btn btn-secondary" id="btn-add" onclick="addNumbers()">＋ AGGIUNGI NUMERI</button>
+      <button class="btn btn-secondary" id="btn-hint" onclick="showHint()">💡 <span id="hint-count">3</span></button>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="screen-gameover" class="screen">
+    <div class="go-title">GAME OVER</div>
+    <div>
+      <div class="go-label">Punteggio</div>
+      <div class="go-score-big" id="go-score">0</div>
+    </div>
+    <div>
+      <div class="go-label">Fase raggiunta</div>
+      <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;" id="go-phase">1</div>
+    </div>
+    <button class="btn btn-primary" onclick="startGame()">RIGIOCA</button>
+    <button class="btn btn-secondary" onclick="showBoard()">🏆 CLASSIFICA</button>
+    <button class="btn btn-secondary" onclick="showScreen('start')">MENU</button>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="screen-board" class="screen">
+    <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
+      <div class="board-title">🏆 Top 10</div>
+      <button class="btn btn-secondary" style="padding:8px 16px;font-size:12px;" onclick="showScreen('start')">← MENU</button>
+    </div>
+    <table id="board-table">
+      <thead><tr><th>#</th><th>Nome</th><th>Score</th><th>Fase</th></tr></thead>
+      <tbody id="board-body"></tbody>
+    </table>
+
+    <div style="width:100%;margin-top:22px;">
+      <div class="board-title" style="font-size:19px;">🌍 Classifica Globale</div>
+      <div id="global-save-wrap" style="margin:12px 0;display:flex;flex-direction:column;gap:8px;">
+        <input type="text" id="input-name-global" maxlength="12" placeholder="Il tuo nome" autocomplete="off" spellcheck="false"
+          style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1.5px solid var(--border);font-family:'DM Mono',monospace;font-size:14px;text-align:center;">
+        <button class="btn btn-secondary" id="btn-save-global" style="width:100%;">🌍 Salva punteggio globale</button>
+        <div id="global-save-hint" style="display:none;font-size:11px;color:var(--muted);text-align:center;">Gioca una partita per salvare il punteggio nella classifica globale.</div>
+      </div>
+      <table id="board-table-global" style="width:100%;border-collapse:collapse;">
+        <thead><tr><th>#</th><th>Nome</th><th>Score</th></tr></thead>
+        <tbody id="board-body-global"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<div id="ad-banner-bottom" class="ad-slot">AD BANNER 728×90</div>
+<div id="toast"></div>
+
+<div id="name-modal">
+  <div class="name-box">
+    <h2>🎉 Nuovo Record!</h2>
+    <p>Inserisci le tue iniziali (3 lettere)</p>
+    <div id="name-input">
+      <input class="letter-inp" maxlength="1" id="l1" oninput="nextLetter(this,'l2')">
+      <input class="letter-inp" maxlength="1" id="l2" oninput="nextLetter(this,'l3')">
+      <input class="letter-inp" maxlength="1" id="l3" oninput="nextLetter(this,null)">
+    </div>
+    <button class="btn btn-primary" onclick="saveName()" style="width:100%">SALVA</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  NUMBER MATCH — GamesHTML.it
+//  Creato con Claude AI Anthropic | Prompt: Nicola Barbanti
+// ═══════════════════════════════════════════════════════════
+
+const COLS = 9;
+let grid = [];
+let selected = null;
+let score = 0;
+let phase = 1;
+let hints = 3;
+let muted = false;
+let gameActive = false;
+let pendingScore = 0;
+let pendingPhase = 1;
+
+// Traccia quante copie di ogni numero (1-9) sono ancora in griglia
+// Ogni numero parte con 2 copie per "blocco base" (ma alla fase 1 ne mettiamo di più)
+let numCounts = {};   // { 1: n, 2: n, ... 9: n }
+let numTotals = {};   // totale iniziale per la fase corrente
+
+/* ── AUDIO ── */
+let audioCtx = null;
+const ADD_LIMIT = 5;
+let addUsed = 0;
+
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function beep(freq, dur, type='square', vol=.18) {
+  if (muted) return;
+  try {
+    const ctx = getAudio();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + dur);
+    o.start(ctx.currentTime); o.stop(ctx.currentTime + dur);
+  } catch(e){}
+}
+function sfxSelect()  { beep(660,.08,'square',.12); }
+function sfxMatch()   { beep(880,.06); setTimeout(()=>beep(1100,.1,'square',.15),60); }
+function sfxAdd()     { beep(330,.12,'sawtooth',.1); }
+function sfxGameOver(){ beep(220,.2,'sawtooth',.2); setTimeout(()=>beep(165,.3,'sawtooth',.2),210); }
+function sfxRecord()  { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'square',.18),i*110)); }
+function sfxLevelUp() { [523,659,784,880].forEach((f,i)=>setTimeout(()=>beep(f,.12,'square',.15),i*80)); }
+function sfxElim()    { beep(520,.06,'sine',.2); setTimeout(()=>beep(780,.1,'sine',.18),70); }
+
+function stopMusic() {}
+function toggleMute() {
+  muted = !muted;
+  document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+  if (muted) stopMusic();
+}
+
+/* ── SCREENS ── */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+function showBoard(highlight) {
+  renderBoard(highlight);
+  updateGlobalSaveUI();
+  renderBoardGlobal();
+  showScreen('board');
+}
+
+/* ── LEADERBOARD GLOBALE (Supabase) ── */
+let globalSaved = false;
+function currentSavableScore() {
+  return gameActive ? score : pendingScore;
+}
+function updateGlobalSaveUI() {
+  const btn = document.getElementById('btn-save-global');
+  const hint = document.getElementById('global-save-hint');
+  const input = document.getElementById('input-name-global');
+  if (!btn) return;
+  const s = currentSavableScore();
+  const canSave = s > 0;
+  globalSaved = false;
+  btn.textContent = '🌍 Salva punteggio globale';
+  btn.disabled = !canSave;
+  btn.style.opacity = canSave ? '1' : '.45';
+  btn.style.cursor = canSave ? 'pointer' : 'not-allowed';
+  hint.style.display = canSave ? 'none' : 'block';
+  input.style.display = canSave ? '' : 'none';
+}
+function renderBoardGlobal() {
+  const el = document.getElementById('board-body-global');
+  if (!el || !window.ClassificaGlobale) return;
+  el.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:16px;color:#aaa">Caricamento...</td></tr>';
+  ClassificaGlobale.top('number-match', 10).then(function(rows) {
+    if (!rows.length) { el.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;color:#aaa">Nessun punteggio globale ancora</td></tr>'; return; }
+    el.innerHTML = rows.map((r,i) => {
+      const rank = i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+      return `<tr><td>${rank}</td><td>${(r.player_name||'PLAYER').toString().toUpperCase()}</td><td>${r.score}</td></tr>`;
+    }).join('');
+  });
+}
+document.addEventListener('DOMContentLoaded', function() {
+  const btn = document.getElementById('btn-save-global');
+  if (!btn) return;
+  btn.addEventListener('click', function() {
+    if (globalSaved) return;
+    const s = currentSavableScore();
+    if (s <= 0) return;
+    const name = (document.getElementById('input-name-global').value || 'PLAYER').trim() || 'PLAYER';
+    if (window.ClassificaGlobale) {
+      globalSaved = true;
+      btn.disabled = true;
+      ClassificaGlobale.invia('number-match', name, s).then(function() {
+        btn.textContent = '✓ Salvato';
+        renderBoardGlobal();
+      });
+    }
+  });
+});
+
+/* ── LEADERBOARD ── */
+function getBoard() { try { return JSON.parse(localStorage.getItem('nm_board')||'[]'); } catch(e){ return []; } }
+function saveBoard(b) { localStorage.setItem('nm_board', JSON.stringify(b)); }
+function getBest() { return parseInt(localStorage.getItem('nm_best')||'0'); }
+function setBest(v) { localStorage.setItem('nm_best', v); }
+function isNewRecord(sc) { const b=getBoard(); return b.length<10||sc>b[b.length-1].score; }
+function insertRecord(name,sc,ph) {
+  const b=getBoard();
+  b.push({name:name.toUpperCase(),score:sc,phase:ph,date:Date.now()});
+  b.sort((a,b)=>b.score-a.score);
+  if(b.length>10) b.splice(10);
+  saveBoard(b);
+  if(sc>getBest()) setBest(sc);
+}
+function renderBoard(highlightScore) {
+  const b=getBoard();
+  const tbody=document.getElementById('board-body');
+  if(!b.length){
+    tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:20px;color:#aaa">Nessun record ancora</td></tr>';
+    return;
+  }
+  tbody.innerHTML=b.map((r,i)=>{
+    const hl=highlightScore!==undefined&&r.score===highlightScore&&r.phase===pendingPhase?' class="highlight"':'';
+    return `<tr${hl}><td>${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</td><td>${r.name}</td><td>${r.score}</td><td>${r.phase}</td></tr>`;
+  }).join('');
+}
+
+/* ── NAME INPUT ── */
+function nextLetter(el,nextId) {
+  el.value=el.value.replace(/[^a-zA-Z]/g,'');
+  if(el.value&&nextId) document.getElementById(nextId).focus();
+}
+function openNameModal() {
+  ['l1','l2','l3'].forEach(id=>{document.getElementById(id).value='';});
+  document.getElementById('name-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('l1').focus(),100);
+}
+function saveName() {
+  const n=['l1','l2','l3'].map(id=>document.getElementById(id).value||'_').join('');
+  document.getElementById('name-modal').classList.remove('open');
+  insertRecord(n,pendingScore,pendingPhase);
+  if (window.ClassificaGlobale) ClassificaGlobale.invia('number-match', n, pendingScore);
+  sfxRecord(); showBoard(pendingScore);
+}
+
+/* ── GRID GENERATION ── */
+
+// Genera un array di numeri mescolati.
+// targetCells = numero esatto di celle da riempire (multiplo di 9 già garantito dal chiamante)
+// I numeri vengono generati a coppie (1-9) ripetute finché non si riempie
+function makeNumbers(targetCells) {
+  // coppie base: ogni numero 1-9 compare almeno una volta in coppia
+  const base = [];
+  for (let i=1;i<=9;i++) base.push(i,i);
+  // se servono più numeri, aggiungiamo coppie extra casuali
+  while (base.length < targetCells) {
+    const n = Math.ceil(Math.random()*9);
+    base.push(n,n);
+  }
+  // taglia esattamente a targetCells (pari, quindi ok)
+  // in realtà tagliamo dopo shuffle per non perdere balance
+  // shuffle Fisher-Yates
+  for (let i=base.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [base[i],base[j]]=[base[j],base[i]];
+  }
+  return base.slice(0, targetCells);
+}
+
+function padToRows(arr) {
+  const rem = arr.length % COLS;
+  if (rem !== 0) for (let i=0;i<COLS-rem;i++) arr.push(0);
+  return arr;
+}
+
+function initGrid() {
+  // Fase 1: 4 righe e mezza = 4*9 + 4 = 40 celle → arrotondo a 40 (non multiplo di 9)
+  // Le rimanenti 5 celle della riga parziale saranno 0 (padding)
+  // Per semplicità facciamo 40 numeri + 5 zeri padding = 45 celle (5 righe)
+  // Ma vogliamo che le prime 40 siano numeri e le ultime 5 vuote.
+  // Fasi successive: partono con 2 righe base (18 celle)
+  let numCount;
+  if (phase === 1) {
+    numCount = 40; // 4 righe intere (36) + mezza riga (4) = 40
+  } else {
+    // fasi successive scalano leggermente
+    numCount = 18 + Math.min((phase-1)*4, 22);
+  }
+  // assicuriamo pari (coppie)
+  if (numCount % 2 !== 0) numCount++;
+
+  const nums = makeNumbers(numCount);
+  // pad a multiplo di 9
+  grid = padToRows([...nums]);
+  rebuildCounts();
+}
+
+/* ── NUM COUNTS ── */
+function rebuildCounts() {
+  numCounts = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+  for (const v of grid) if (v>0) numCounts[v]++;
+  // salva i totali iniziali solo se stiamo iniziando (numTotals vuoto o reset)
+  numTotals = {...numCounts};
+}
+
+function updateCounts(removedA, removedB) {
+  const prev = {...numCounts};
+  if (removedA>0) numCounts[removedA]--;
+  if (removedB>0) numCounts[removedB]--;
+  renderTracker();
+  // check se un numero è appena arrivato a 0
+  for (let n=1;n<=9;n++) {
+    if (prev[n]>0 && numCounts[n]===0) {
+      setTimeout(()=>showToast(`✓ N°${n} eliminato!`, '#00c9a7'), 400);
+      sfxElim();
+    }
+  }
+}
+
+/* ── TRACKER RENDER ── */
+function renderTracker() {
+  const container = document.getElementById('num-tracker');
+  container.innerHTML = '';
+  for (let n=1;n<=9;n++) {
+    const total = numTotals[n] || 0;
+    const remaining = numCounts[n] || 0;
+    const eliminated = total > 0 && remaining === 0;
+    const pct = total > 0 ? Math.round(((total-remaining)/total)*100) : 0;
+
+    const item = document.createElement('div');
+    item.className = 'nt-item' + (eliminated ? ' done' : '');
+    item.innerHTML = `
+      <span class="nt-label">${n}</span>
+      <div class="nt-bar-bg"><div class="nt-bar-fill" style="width:${pct}%"></div></div>
+      <span class="nt-count">${remaining}</span>
+    `;
+    container.appendChild(item);
+  }
+}
+
+/* ── MATCH LOGIC ── */
+function valuesMatch(a,b) { return (a===b)||(a+b===10); }
+
+// ═══════════════════════════════════════════════
+//  areConnected — H, V, Diagonale, Wrap di riga
+// ═══════════════════════════════════════════════
+function areConnected(i,j) {
+  if (i===j) return false;
+  if (i>j) [i,j]=[j,i];
+  const ri=Math.floor(i/COLS), ci=i%COLS;
+  const rj=Math.floor(j/COLS), cj=j%COLS;
+
+  // 1. Stessa riga
+  if (ri===rj) {
+    for (let c=ci+1;c<cj;c++) if(grid[ri*COLS+c]!==0) return false;
+    return true;
+  }
+  // 2. Stessa colonna
+  if (ci===cj) {
+    for (let r=ri+1;r<rj;r++) if(grid[r*COLS+ci]!==0) return false;
+    return true;
+  }
+  // 3. Diagonale
+  const dr=rj-ri, dc=cj-ci;
+  if (Math.abs(dr)===Math.abs(dc)) {
+    const stepC=dc>0?1:-1;
+    for (let s=1;s<dr;s++) {
+      const r=ri+s, c=ci+s*stepC;
+      if(grid[r*COLS+c]!==0) return false;
+    }
+    return true;
+  }
+  // 4. Wrap riga
+  if (rj===ri+1) {
+    for (let c=ci+1;c<COLS;c++) if(grid[ri*COLS+c]!==0) return false;
+    for (let c=0;c<cj;c++) if(grid[rj*COLS+c]!==0) return false;
+    return true;
+  }
+  return false;
+}
+
+function findPairs() {
+  const pairs=[];
+  const active=grid.map((v,i)=>v!==0?i:-1).filter(i=>i>=0);
+  for (let a=0;a<active.length;a++)
+    for (let b=a+1;b<active.length;b++) {
+      const i=active[a],j=active[b];
+      if(valuesMatch(grid[i],grid[j])&&areConnected(i,j)) pairs.push([i,j]);
+    }
+  return pairs;
+}
+
+/* ── COMPATTA GRIGLIA (rimuove righe completamente vuote) ── */
+function compactGrid() {
+  const rows = [];
+  const total = Math.ceil(grid.length / COLS);
+  for (let r=0;r<total;r++) {
+    const row = grid.slice(r*COLS, r*COLS+COLS);
+    // tieni la riga solo se contiene almeno un numero > 0
+    if (row.some(v=>v!==0)) rows.push(...row);
+  }
+  grid = padToRows(rows);
+  // se grid è rimasto vuoto lascialo vuoto
+  if (grid.every(v=>v===0)) grid = [];
+}
+
+/* ── RENDER ── */
+function render() {
+  const container=document.getElementById('grid');
+  container.innerHTML='';
+  grid.forEach((val,idx)=>{
+    const div=document.createElement('div');
+    div.className='cell'+(val===0?' empty':'');
+    div.textContent=val||'';
+    div.dataset.idx=idx;
+    if(val!==0) div.addEventListener('click',()=>onCellClick(idx));
+    container.appendChild(div);
+  });
+  document.getElementById('hud-score').textContent=score;
+  document.getElementById('hud-phase').textContent=phase;
+  document.getElementById('hud-best').textContent=Math.max(getBest(),score);
+  document.getElementById('hint-count').textContent=hints;
+  renderTracker();
+  updateAddButton();
+}
+
+function getCellEl(idx) { return document.querySelector(`.cell[data-idx="${idx}"]`); }
+
+/* ── CELL CLICK ── */
+function onCellClick(idx) {
+  if (!gameActive||grid[idx]===0) return;
+  if (selected===null) {
+    selected=idx; getCellEl(idx)?.classList.add('selected'); sfxSelect(); return;
+  }
+  if (selected===idx) {
+    getCellEl(idx)?.classList.remove('selected'); selected=null; return;
+  }
+  const a=selected,b=idx;
+  if (valuesMatch(grid[a],grid[b])&&areConnected(a,b)) {
+    getCellEl(a)?.classList.remove('selected');
+    getCellEl(a)?.classList.add('matched');
+    getCellEl(b)?.classList.add('matched');
+    sfxMatch();
+    const pts=(grid[a]===grid[b])?grid[a]*2:10;
+    score+=pts;
+    const va=grid[a], vb=grid[b];
+    setTimeout(()=>{
+      grid[a]=0; grid[b]=0; selected=null;
+      updateCounts(va,vb);
+      compactGrid();           // ← rimuove righe vuote
+      trimTrailingEmpties();
+      render();
+      checkPhaseComplete();
+    },320);
+  } else {
+    getCellEl(selected)?.classList.remove('selected');
+    selected=b; getCellEl(b)?.classList.add('selected'); sfxSelect();
+  }
+}
+
+function trimTrailingEmpties() {
+  while(grid.length>0&&grid[grid.length-1]===0) grid.pop();
+}
+
+/* ── PHASE COMPLETE ── */
+function checkPhaseComplete() {
+  if(grid.every(v=>v===0)||grid.length===0) {
+    phase++;
+    hints=Math.max(1,4-Math.floor(phase/3));
+    addUsed=0;
+    score+=50;
+    showToast('⭐ FASE '+phase+'!');
+    sfxLevelUp();
+    setTimeout(()=>{ initGrid(); render(); },700);
+  }
+}
+
+/* ── ADD NUMBERS ── */
+function addNumbers() {
+  if(!gameActive) return;
+  if(addUsed >= ADD_LIMIT) { showToast('Limite raggiunto!','var(--danger)'); return; }
+  const remaining=grid.filter(v=>v!==0);
+  if(!remaining.length) return;
+
+  // Appende i numeri rimanenti DIRETTAMENTE in coda al grid attuale,
+  // senza padding intermedio: così riempiono prima i buchi dell'ultima riga parziale
+  // poi iniziano righe nuove solo quando serve.
+  const newGrid = [...grid, ...remaining];
+  // ora porta il tutto a multiplo di 9 aggiungendo zeri solo alla fine
+  const rem = newGrid.length % COLS;
+  if(rem !== 0) for(let i=0;i<COLS-rem;i++) newGrid.push(0);
+  grid = newGrid;
+
+  addUsed++;
+  updateAddButton();
+  rebuildCounts();
+  sfxAdd(); render();
+}
+
+function updateAddButton() {
+  const btn = document.getElementById('btn-add');
+  const left = ADD_LIMIT - addUsed;
+  btn.textContent = left > 0 ? `＋ AGGIUNGI NUMERI (${left})` : '＋ ESAURITO';
+  btn.disabled = left <= 0;
+  btn.style.opacity = left <= 0 ? '.4' : '1';
+}
+
+/* ── HINT ── */
+let hintTimeout=null;
+function showHint() {
+  if(hints<=0) return;
+  if(hintTimeout) clearTimeout(hintTimeout);
+  document.querySelectorAll('.hint-hi').forEach(el=>el.classList.remove('hint-hi'));
+  const pairs=findPairs();
+  if(!pairs.length){ showToast('Nessuna mossa!'); return; }
+  hints--;
+  const [i,j]=pairs[Math.floor(Math.random()*pairs.length)];
+  getCellEl(i)?.classList.add('hint-hi');
+  getCellEl(j)?.classList.add('hint-hi');
+  beep(440,.1,'sine',.15);
+  hintTimeout=setTimeout(()=>{
+    document.querySelectorAll('.hint-hi').forEach(el=>el.classList.remove('hint-hi'));
+  },1800);
+  render();
+}
+
+/* ── TOAST ── */
+let toastTimer=null;
+function showToast(msg, bg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background = bg || 'var(--accent)';
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),1600);
+}
+
+/* ── GAME OVER ── */
+function triggerGameOver() {
+  gameActive=false; stopMusic(); sfxGameOver();
+  pendingScore=score; pendingPhase=phase;
+  document.getElementById('go-score').textContent=score;
+  document.getElementById('go-phase').textContent=phase;
+  if(score>getBest()) setBest(score);
+  showScreen('gameover');
+  setTimeout(()=>{ if(isNewRecord(score)) openNameModal(); else showBoard(); },600);
+}
+
+/* ── START ── */
+function startGame() {
+  score=0; phase=1; hints=3; selected=null; addUsed=0;
+  gameActive=true;
+  initGrid();
+  render();
+  showScreen('game');
+  document.getElementById('hud-best').textContent=getBest();
+  if(!muted) {}
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('hud-best').textContent=getBest();
+  document.body.addEventListener('pointerdown',()=>{
+    if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
+  },{once:true});
+});
+</script>
+</body>
+</html>

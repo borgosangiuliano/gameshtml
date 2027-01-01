@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/ningiaslash-2');}}catch(e){}})();</script>
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="../favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NINJA SLASH</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+:root{
+  --red:#ff2200;--orange:#ff6600;--yellow:#ffaa00;
+  --bomb:#00ff88;--bg:#060610;--panel:rgba(10,5,5,0.9);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Orbitron',monospace;touch-action:none;}
+.hidden{display:none!important;}
+
+/* ── SCREENS ── */
+.screen{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+
+/* ── SCANLINES ── */
+body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,34,0,0.018) 3px,rgba(255,34,0,0.018) 4px);
+  pointer-events:none;z-index:9999;}
+
+/* ── NEON TEXT ── */
+.neon-red{color:var(--red);text-shadow:0 0 8px var(--red),0 0 25px var(--red),0 0 60px rgba(255,34,0,0.5);}
+.neon-orange{color:var(--orange);text-shadow:0 0 8px var(--orange),0 0 25px var(--orange);}
+.title-main{font-size:clamp(2.5rem,12vw,6rem);font-weight:900;letter-spacing:0.15em;text-align:center;
+  animation:titleFlicker 3s ease-in-out infinite;}
+.title-sub{font-size:clamp(0.7rem,3vw,1.1rem);letter-spacing:0.4em;opacity:0.7;margin:6px 0 28px;}
+@keyframes titleFlicker{0%,95%,100%{opacity:1;}96%,98%{opacity:0.7;}97%,99%{opacity:0.9;}}
+
+/* ── BUTTONS ── */
+.btn{
+  background:transparent;border:2px solid var(--red);color:var(--red);
+  font-family:'Orbitron',monospace;font-weight:700;letter-spacing:0.15em;
+  padding:16px 36px;font-size:clamp(0.75rem,3vw,1rem);cursor:pointer;
+  text-transform:uppercase;min-height:60px;min-width:160px;
+  box-shadow:0 0 12px rgba(255,34,0,0.3),inset 0 0 12px rgba(255,34,0,0.05);
+  transition:all 0.15s;position:relative;overflow:hidden;
+}
+.btn:active{background:rgba(255,34,0,0.15);box-shadow:0 0 28px rgba(255,34,0,0.6);}
+.btn.orange{border-color:var(--orange);color:var(--orange);box-shadow:0 0 12px rgba(255,102,0,0.3);}
+.btn.orange:active{background:rgba(255,102,0,0.15);}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+
+/* ── START SCREEN ── */
+.start-rules{border:1px solid rgba(255,34,0,0.2);padding:14px 20px;margin:0 0 20px;max-width:340px;width:100%;}
+.rule-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:clamp(0.55rem,2.2vw,0.7rem);border-bottom:1px solid rgba(255,34,0,0.08);}
+.rule-row:last-child{border:none;}
+.rule-row span:first-child{color:rgba(255,102,0,0.6);letter-spacing:0.1em;}
+.rule-row span:last-child{color:var(--orange);}
+
+/* ── GAME CANVAS ── */
+#gameScreen{padding:0;background:var(--bg);}
+#gameCanvas{position:absolute;top:0;left:0;width:100%;height:100%;cursor:crosshair;touch-action:none;}
+
+/* ── HUD ── */
+#hud{
+  position:fixed;top:0;left:0;right:0;height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;background:rgba(6,6,16,0.85);border-bottom:1px solid rgba(255,34,0,0.2);
+  z-index:100;
+}
+.hud-item{display:flex;flex-direction:column;align-items:center;min-width:60px;}
+.hud-lbl{font-size:0.42rem;color:rgba(255,102,0,0.45);letter-spacing:0.2em;margin-bottom:1px;}
+.hud-val{font-size:clamp(0.85rem,3.5vw,1.1rem);font-weight:700;}
+#comboDisplay{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+  font-size:clamp(1.2rem,5vw,2rem);font-weight:900;letter-spacing:0.1em;
+  pointer-events:none;z-index:200;opacity:0;transition:opacity 0.3s;
+}
+#pauseBtn{
+  position:fixed;top:8px;right:14px;width:40px;height:40px;
+  background:transparent;border:1px solid rgba(255,34,0,0.4);color:var(--red);
+  font-size:1rem;cursor:pointer;border-radius:4px;z-index:101;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── LIVES ── */
+.heart{display:inline-block;font-size:1.1rem;transition:transform 0.2s;}
+#livesDisplay{display:flex;gap:4px;align-items:center;}
+
+/* ── PAUSE OVERLAY ── */
+#pauseOverlay{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.88);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;z-index:500;
+}
+.pause-title{font-size:clamp(2rem,8vw,4rem);font-weight:900;letter-spacing:0.3em;margin-bottom:28px;}
+
+/* ── GAME OVER ── */
+.go-score{font-size:clamp(2.5rem,10vw,5rem);font-weight:900;margin:12px 0;}
+.go-info{font-size:0.65rem;letter-spacing:0.25em;color:rgba(255,102,0,0.5);margin-bottom:20px;}
+#nameInput{
+  background:transparent;border:none;border-bottom:2px solid var(--red);
+  color:var(--red);font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:700;
+  text-align:center;letter-spacing:0.35em;text-transform:uppercase;width:240px;
+  outline:none;text-shadow:0 0 8px var(--red);caret-color:var(--red);margin:8px 0;
+}
+.name-hint{font-size:0.5rem;color:rgba(255,34,0,0.35);letter-spacing:0.2em;}
+
+/* ── HOF ── */
+.hof-entry{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid rgba(255,34,0,0.1);}
+.hof-rank{width:28px;text-align:center;}
+.hof-name{flex:1;color:rgba(255,140,0,0.9);letter-spacing:0.12em;font-size:clamp(0.65rem,2.5vw,0.85rem);}
+.hof-score{color:var(--red);font-weight:700;font-size:clamp(0.65rem,2.5vw,0.85rem);}
+.hof-lv{color:rgba(255,102,0,0.4);font-size:0.6em;margin-left:4px;}
+.medal-gold{color:#ffd700;text-shadow:0 0 8px #ffd700;}
+.medal-silver{color:#c0c0c0;text-shadow:0 0 6px #c0c0c0;}
+.medal-bronze{color:#cd7f32;text-shadow:0 0 6px #cd7f32;}
+.hof-list{width:100%;max-width:420px;border:1px solid rgba(255,34,0,0.15);}
+
+/* ── SLASH TRAIL ── */
+#slashCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:300;}
+
+/* ── PARTICLES / EFFECTS ── */
+.effect-label{
+  position:fixed;pointer-events:none;font-weight:900;z-index:400;
+  animation:floatUp 0.9s ease-out forwards;
+}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-70px) scale(1.4);}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<!-- ── START ── -->
+<div id="startScreen" class="screen">
+  <div class="title-main neon-red">NINJA</div>
+  <div class="title-main neon-orange" style="margin-top:-20px;font-size:clamp(2rem,9vw,5rem);">SLASH</div>
+  <div class="title-sub neon-orange">◆ SWIPE TO DESTROY ◆</div>
+  <div class="start-rules">
+    <div class="rule-row"><span>✦ TAGLIA</span><span>Frutta / Gemme → punti</span></div>
+    <div class="rule-row"><span>💣 EVITA</span><span>Bombe → perdi vita</span></div>
+    <div class="rule-row"><span>⭐ BONUS</span><span>Oro → x3 punti</span></div>
+    <div class="rule-row"><span>⚡ COMBO</span><span>Più tagli in un gesto</span></div>
+    <div class="rule-row"><span>💔 FRUTTA MANCATA</span><span>-50 punti (no vita)</span></div>
+    <div class="rule-row"><span>🍎 LEVEL UP</span><span>Ogni 10 frutti tagliati</span></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn" id="startBtn">▶ INIZIA</button>
+    <button class="btn orange" id="hofBtn">🏆 CLASSIFICA</button>
+  </div>
+</div>
+
+<!-- ── HALL OF FAME ── -->
+<div id="hofScreen" class="screen hidden">
+  <div class="title-main neon-red" style="font-size:clamp(1.2rem,5vw,2.5rem);margin-bottom:4px;">HALL OF FAME</div>
+  <div class="title-sub neon-orange" style="margin-bottom:16px;">TOP 7 NINJA</div>
+  <div class="hof-list" id="hofList"></div>
+  <div style="margin-top:22px;text-align:center;font-size:0.75rem;letter-spacing:0.2em;color:rgba(255,102,0,0.5);">🌍 CLASSIFICA GLOBALE</div>
+  <div class="hof-list" id="hofListGlobal"></div>
+  <div class="btn-row" style="margin-top:20px;">
+    <button class="btn" id="hofBackBtn">◀ INDIETRO</button>
+    <button class="btn orange" id="hofClearBtn">🗑 RESET</button>
+  </div>
+</div>
+
+<!-- ── GAME ── -->
+<div id="gameScreen" class="screen hidden">
+  <canvas id="gameCanvas"></canvas>
+  <canvas id="slashCanvas"></canvas>
+
+  <div id="hud">
+    <div class="hud-item">
+      <div class="hud-lbl">SCORE</div>
+      <div class="hud-val neon-red" id="scoreVal">0</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-lbl">VITE</div>
+      <div id="livesDisplay"></div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-lbl">LIVELLO</div>
+      <div class="hud-val neon-orange" id="levelVal">1</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-lbl">FRUTTI</div>
+      <div class="hud-val" id="fruitVal" style="color:#ffaa00;">0/10</div>
+    </div>
+    <div style="width:44px;"></div>
+  </div>
+  <button id="pauseBtn">⏸</button>
+
+  <div id="comboDisplay" class="neon-orange"></div>
+
+  <!-- PAUSE OVERLAY -->
+  <div id="pauseOverlay" class="hidden">
+    <div class="pause-title neon-red">PAUSA</div>
+    <div class="btn-row">
+      <button class="btn" id="resumeBtn">▶ RIPRENDI</button>
+      <button class="btn orange" id="quitBtn">✕ ESCI</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── GAME OVER ── -->
+<div id="gameOverScreen" class="screen hidden">
+  <div class="title-main neon-red" style="font-size:clamp(1.5rem,7vw,3.5rem);">GAME OVER</div>
+  <div class="go-info">PUNTEGGIO FINALE</div>
+  <div class="go-score neon-red" id="goScore">0</div>
+  <div class="go-info">LIVELLO <span id="goLevel" style="color:var(--orange);">1</span> &nbsp;|&nbsp; FRUTTI <span id="goFruits" style="color:var(--orange);">0</span> &nbsp;|&nbsp; COMBO MAX <span id="goCombo" style="color:var(--orange);">x1</span></div>
+  <div style="margin:16px 0;text-align:center;">
+    <div class="name-hint">INSERISCI IL TUO NOME (MAX 8 CARATTERI)</div>
+    <input type="text" id="nameInput" maxlength="8" placeholder="NINJA" autocomplete="off" spellcheck="false">
+    <div class="name-hint">PREMI INVIO O TOCCA SALVA</div>
+  </div>
+  <div class="btn-row">
+    <button class="btn" id="saveBtn">💾 SALVA</button>
+    <button class="btn" id="restartBtn">▶ RIGIOCA</button>
+    <button class="btn orange" id="goHofBtn">🏆 CLASSIFICA</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// NINJA SLASH — Game Engine
+// ═══════════════════════════════════════════════════════
+
+// ── STATE ──
+let gameState = 'idle'; // idle | playing | paused | gameover
+let score = 0, level = 1, lives = 3, combo = 1, maxCombo = 1;
+let fruitsThisLevel = 0, totalFruits = 0;
+let objects = [], effects = [], slashTrail = [];
+let frameId = null, lastTime = 0, accumulator = 0;
+let spawnTimer = 0, spawnInterval = 1200;
+let comboTimer = 0, comboTimeout = 1200;
+let saved = false;
+
+// ── CANVAS ──
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const slashCvs = document.getElementById('slashCanvas');
+const sCtx = slashCvs.getContext('2d');
+let W = 0, H = 0;
+
+function resizeCanvases() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W; canvas.height = H;
+  slashCvs.width = W; slashCvs.height = H;
+}
+
+// ── OBJECT TYPES ──
+const TYPES = {
+  fruit:  { emojis:['🍎','🍊','🍋','🍇','🍉','🥭','🍓','🍑'], color:'#ff4400', points:100, size:64, bomb:false, gold:false },
+  gem:    { emojis:['💎','🔷','🔶'],                              color:'#00aaff', points:60,  size:54, bomb:false, gold:false },
+  gold:   { emojis:['⭐','🌟'],                                   color:'#ffcc00', points:150, size:60, bomb:false, gold:true  },
+  bomb:   { emojis:['BOMB'],                                      color:'#ff0000', points:-1,  size:52, bomb:true,  gold:false },
+};
+
+// ── SPAWN ──
+function spawnObject() {
+  // Weighted random type based on level
+  const roll = Math.random();
+  let type;
+  // Bombs grow with level: level1=5%, level5=15%, level10=25%, cap at 35%
+  const bombChance = Math.min(0.05 + (level - 1) * 0.03, 0.35);
+  const goldChance = 0.08;
+  const gemChance  = 0.18;
+  if (roll < bombChance)                        type = 'bomb';
+  else if (roll < bombChance + goldChance)      type = 'gold';
+  else if (roll < bombChance + goldChance + gemChance) type = 'gem';
+  else                                          type = 'fruit';
+
+  const def = TYPES[type];
+  const emoji = def.emojis[Math.floor(Math.random() * def.emojis.length)];
+
+  // Random edge spawn
+  const edge = Math.floor(Math.random() * 3); // 0=bottom, 1=left, 2=right
+  let x, y, vx, vy;
+  const speed = 200 + level * 25 + Math.random() * 80;
+  const angle = Math.random() * 0.6 - 0.3; // spread
+
+  if (edge === 0) { // bottom
+    x = W * 0.15 + Math.random() * W * 0.7;
+    y = H + def.size;
+    const spread = (Math.random() - 0.5) * 0.8;
+    vx = Math.sin(spread) * speed;
+    vy = -(Math.cos(spread) * speed) * (0.9 + Math.random() * 0.4);
+  } else if (edge === 1) { // left
+    x = -def.size;
+    y = H * 0.3 + Math.random() * H * 0.5;
+    vx = speed * 0.7;
+    vy = -speed * (0.3 + Math.random() * 0.5);
+  } else { // right
+    x = W + def.size;
+    y = H * 0.3 + Math.random() * H * 0.5;
+    vx = -speed * 0.7;
+    vy = -speed * (0.3 + Math.random() * 0.5);
+  }
+
+  objects.push({
+    type, emoji, color: def.color, points: def.points,
+    size: def.size, bomb: def.bomb, gold: def.gold,
+    x, y, vx, vy,
+    gravity: 350 + Math.random() * 80,
+    rotation: 0,
+    rotSpeed: (Math.random() - 0.5) * 4,
+    alpha: 1, slashed: false,
+    glow: def.bomb ? 0 : 1,
+  });
+}
+
+// ── UPDATE ──
+function update(dt) {
+  spawnTimer += dt * 1000;
+  if (spawnTimer >= spawnInterval) {
+    spawnTimer = 0;
+    spawnObject();
+    spawnInterval = Math.max(350, 1400 - level * 80);
+    if (level >= 4 && Math.random() < 0.25) spawnObject();
+    if (level >= 7 && Math.random() < 0.20) spawnObject();
+  }
+
+  // Combo timeout
+  if (combo > 1) {
+    comboTimer += dt * 1000;
+    if (comboTimer >= comboTimeout) resetCombo();
+  }
+
+  // Update objects
+  objects = objects.filter(o => {
+    o.vy += o.gravity * dt;
+    o.x += o.vx * dt;
+    o.y += o.vy * dt;
+    o.rotation += o.rotSpeed * dt;
+    if (o.slashed) { o.alpha -= dt * 4; return o.alpha > 0; }
+    // Remove if off-screen
+    if (o.y > H + 120) {
+      if (!o.slashed && !o.bomb) missedFruit(o);
+      return false;
+    }
+    return true;
+  });
+
+  // Update effects
+  effects = effects.filter(e => {
+    e.life -= dt;
+    return e.life > 0;
+  });
+
+  // Fade slash trail
+  slashTrail = slashTrail.filter(p => {
+    p.alpha -= dt * 3;
+    return p.alpha > 0;
+  });
+}
+
+// ── DRAW ──
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Background grid (subtle)
+  ctx.strokeStyle = 'rgba(255,34,0,0.04)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Objects
+  objects.forEach(o => {
+    ctx.save();
+    ctx.globalAlpha = o.alpha;
+    ctx.translate(o.x, o.y);
+    ctx.rotate(o.rotation);
+
+    // Glow ring
+    if (!o.bomb) {
+      ctx.shadowColor = o.color;
+      ctx.shadowBlur = 18 + Math.sin(Date.now()*0.005) * 6;
+    } else {
+      ctx.shadowColor = '#00ff88';
+      ctx.shadowBlur = 20 + Math.sin(Date.now()*0.008) * 8;
+    }
+
+    ctx.shadowBlur = 0;
+    if (o.bomb) {
+      // Draw realistic bomb: black sphere + red stripe + fuse + spark
+      const r = o.size / 2;
+      // Body
+      const bodyGrad = ctx.createRadialGradient(-r*0.25, -r*0.25, r*0.05, 0, 0, r);
+      bodyGrad.addColorStop(0, '#555');
+      bodyGrad.addColorStop(0.4, '#222');
+      bodyGrad.addColorStop(1, '#000');
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI*2);
+      ctx.fillStyle = bodyGrad;
+      ctx.fill();
+      // Red danger stripe
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = '#cc0000';
+      ctx.fillRect(-r, -r*0.18, r*2, r*0.36);
+      ctx.restore();
+      // Shine
+      ctx.beginPath();
+      ctx.arc(-r*0.28, -r*0.28, r*0.22, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fill();
+      // Red outline ring
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI*2);
+      ctx.strokeStyle = '#ff0000';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#ff0000';
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      // Fuse (top-right)
+      ctx.beginPath();
+      ctx.moveTo(r*0.55, -r*0.55);
+      ctx.quadraticCurveTo(r*0.9, -r*0.9, r*0.7, -r*1.3);
+      ctx.strokeStyle = '#886600';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      // Spark at tip of fuse (animated)
+      const sparkT = (Date.now() * 0.008) % (Math.PI*2);
+      ctx.beginPath();
+      ctx.arc(r*0.7 + Math.sin(sparkT)*2, -r*1.3 + Math.cos(sparkT)*2, 4, 0, Math.PI*2);
+      ctx.fillStyle = '#ffcc00';
+      ctx.shadowColor = '#ffaa00';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // SKULL icon (simple)
+      ctx.fillStyle = 'rgba(255,0,0,0.8)';
+      ctx.font = `bold ${Math.floor(r*0.7)}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('☠', 0, r*0.08);
+    } else {
+      ctx.font = `${o.size}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(o.emoji, 0, 0);
+    }
+    ctx.restore();
+  });
+
+  // Slash trail on slash canvas
+  sCtx.clearRect(0, 0, W, H);
+  if (slashTrail.length > 1) {
+    for (let i = 1; i < slashTrail.length; i++) {
+      const p = slashTrail[i];
+      const pp = slashTrail[i-1];
+      const t = i / slashTrail.length;
+      sCtx.beginPath();
+      sCtx.moveTo(pp.x, pp.y);
+      sCtx.lineTo(p.x, p.y);
+      sCtx.strokeStyle = `rgba(255,${Math.floor(100+t*155)},0,${p.alpha * t})`;
+      sCtx.lineWidth = (1 - t) * 8 + 2;
+      sCtx.lineCap = 'round';
+      sCtx.shadowColor = '#ff6600';
+      sCtx.shadowBlur = 12;
+      sCtx.stroke();
+    }
+  }
+}
+
+// ── GAME LOOP ──
+function tick(timestamp) {
+  if (gameState !== 'playing') return;
+  if (lastTime === 0) lastTime = timestamp;
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+  lastTime = timestamp;
+  update(dt);
+  draw();
+  frameId = requestAnimationFrame(tick);
+}
+
+// ── START GAME ──
+function startGame() {
+  saved = false;
+  score = 0; level = 1; lives = 3; combo = 1; maxCombo = 1;
+  fruitsThisLevel = 0; totalFruits = 0;
+  objects = []; effects = []; slashTrail = [];
+  spawnTimer = 0; spawnInterval = 1400;
+  comboTimer = 0; gameState = 'idle';
+
+  cancelAnimationFrame(frameId);
+  frameId = null;
+
+  showScreen('gameScreen');
+  document.getElementById('pauseOverlay').classList.add('hidden');
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    resizeCanvases();
+    updateHUD();
+    renderLives();
+    gameState = 'playing';
+    lastTime = 0;
+    frameId = requestAnimationFrame(tick);
+  }));
+}
+
+// ── BOMB HIT → LOSE LIFE ──
+function loseLife() {
+  lives--;
+  renderLives();
+  resetCombo();
+  // Red flash
+  flashScreen('#ff000033');
+  showFloatingText(W/2, H/3, '💔 VITA PERSA!', '#ff0000', '1.8rem');
+  if (lives <= 0) endGame();
+}
+
+// ── MISSED FRUIT → POINTS PENALTY ──
+function missedFruit(o) {
+  const penalty = Math.floor(o.points * 0.5);
+  score = Math.max(0, score - penalty);
+  resetCombo();
+  updateHUD();
+  // Show penalty at bottom of screen
+  const px = Math.max(60, Math.min(W - 60, o.x));
+  showFloatingText(px, H - 80, '-' + penalty, '#ff4400', '1.1rem');
+}
+
+// ── SCREEN FLASH ──
+function flashScreen(color) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:450;background:'+color+';';
+  document.body.appendChild(el);
+  el.animate([{opacity:1},{opacity:0}],{duration:300,easing:'ease-out'}).onfinish = ()=>el.remove();
+}
+
+// ── END GAME ──
+function endGame() {
+  gameState = 'gameover';
+  cancelAnimationFrame(frameId);
+  document.getElementById('goScore').textContent = score;
+  document.getElementById('goLevel').textContent = level;
+  document.getElementById('goFruits').textContent = totalFruits;
+  document.getElementById('goCombo').textContent = 'x' + maxCombo;
+  document.getElementById('nameInput').value = '';
+  document.getElementById('saveBtn').textContent = '💾 SALVA';
+  saved = false;
+  showScreen('gameOverScreen');
+}
+
+// ── PAUSE ──
+function pauseGame() {
+  if (gameState !== 'playing') return;
+  gameState = 'paused';
+  cancelAnimationFrame(frameId);
+  document.getElementById('pauseOverlay').classList.remove('hidden');
+}
+
+function resumeGame() {
+  if (gameState !== 'paused') return;
+  document.getElementById('pauseOverlay').classList.add('hidden');
+  gameState = 'playing';
+  lastTime = 0;
+  frameId = requestAnimationFrame(tick);
+}
+
+// ── HUD ──
+function updateHUD() {
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('levelVal').textContent = level;
+  document.getElementById('fruitVal').textContent = fruitsThisLevel + '/10';
+}
+
+function renderLives() {
+  const el = document.getElementById('livesDisplay');
+  el.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = i < lives ? '❤️' : '🖤';
+    el.appendChild(h);
+  }
+}
+
+// ── COMBO ──
+function addCombo() {
+  comboTimer = 0;
+  combo++;
+  if (combo > maxCombo) maxCombo = combo;
+  const el = document.getElementById('comboDisplay');
+  el.textContent = 'COMBO x' + combo + '!';
+  el.style.opacity = 1;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.opacity = 0; }, 800);
+  updateHUD();
+}
+
+function resetCombo() {
+  combo = 1;
+  comboTimer = 0;
+  updateHUD();
+}
+
+// ── SLASH HIT DETECTION ──
+function checkSlash(x1, y1, x2, y2) {
+  let hit = 0;
+  objects.forEach(o => {
+    if (o.slashed) return;
+    // Distance from segment to center
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.sqrt(dx*dx + dy*dy);
+    if (len < 1) return;
+    const t = Math.max(0, Math.min(1, ((o.x-x1)*dx + (o.y-y1)*dy) / (len*len)));
+    const cx = x1 + t*dx - o.x;
+    const cy = y1 + t*dy - o.y;
+    const dist = Math.sqrt(cx*cx + cy*cy);
+    if (dist < o.size * 0.6) {
+      o.slashed = true;
+      if (o.bomb) {
+        loseLife();
+        showFloatingText(o.x, o.y, '💥 BOMBA!', '#00ff88', '1.5rem');
+        spawnParticles(o.x, o.y, '#00ff88', 8);
+      } else {
+        const multiplier = combo * (o.gold ? 3 : 1);
+        const pts = o.points * multiplier;
+        score += pts;
+        // Track fruits for level progression
+        if (o.type === 'fruit') {
+          fruitsThisLevel++;
+          totalFruits++;
+          if (fruitsThisLevel >= 10) {
+            fruitsThisLevel = 0;
+            level++;
+            showLevelUp();
+          }
+        }
+        updateHUD();
+        const label = o.gold ? `⭐ +${pts}` : (combo > 1 ? `x${combo} +${pts}` : `+${pts}`);
+        const labelColor = o.gold ? '#ffcc00' : (combo > 1 ? '#ffaa00' : '#ff6600');
+        showFloatingText(o.x, o.y - 30, label, labelColor, combo > 1 ? '1.4rem' : '1rem');
+        spawnParticles(o.x, o.y, o.color, 6);
+        hit++;
+      }
+    }
+  });
+  if (hit > 1) addCombo();
+  else if (hit === 1 && combo > 1) addCombo();
+  else if (hit === 1) { comboTimer = 0; updateHUD(); }
+}
+
+// ── PARTICLES ──
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
+    const speed = 60 + Math.random() * 120;
+    const el = document.createElement('div');
+    el.style.cssText = `
+      position:fixed;width:6px;height:6px;border-radius:50%;
+      background:${color};box-shadow:0 0 8px ${color};
+      left:${x}px;top:${y}px;pointer-events:none;z-index:350;
+      transform:translate(-50%,-50%);
+    `;
+    document.body.appendChild(el);
+    const tx = Math.cos(angle) * speed;
+    const ty = Math.sin(angle) * speed;
+    el.animate([
+      {transform:`translate(-50%,-50%) translate(0,0)`,opacity:1},
+      {transform:`translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px))`,opacity:0}
+    ], {duration:500, easing:'ease-out', fill:'forwards'}).onfinish = () => el.remove();
+  }
+}
+
+// ── FLOATING TEXT ──
+function showFloatingText(x, y, text, color, size) {
+  const el = document.createElement('div');
+  el.className = 'effect-label';
+  el.style.cssText = `left:${x}px;top:${y}px;color:${color};font-size:${size};
+    text-shadow:0 0 10px ${color};transform:translate(-50%,-50%);font-weight:900;`;
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+// ── LEVEL UP ──
+function showLevelUp() {
+  flashScreen('#ffaa0022');
+  showFloatingText(W/2, H/2 - 30, '🥷 LEVEL ' + level + '!', '#ffaa00', '2.8rem');
+  showFloatingText(W/2, H/2 + 30, '+BOMBE +VELOCITÀ', '#ff4400', '1rem');
+}
+
+// ── SLASH INPUT ──
+let isSlashing = false;
+let lastSlashPt = null;
+
+function onPointerDown(ex, ey) {
+  if (gameState !== 'playing') return;
+  isSlashing = true;
+  lastSlashPt = {x: ex, y: ey};
+  slashTrail = [{x: ex, y: ey, alpha: 1}];
+}
+
+function onPointerMove(ex, ey) {
+  if (!isSlashing || gameState !== 'playing') return;
+  if (lastSlashPt) {
+    checkSlash(lastSlashPt.x, lastSlashPt.y, ex, ey);
+    slashTrail.push({x: ex, y: ey, alpha: 1});
+    if (slashTrail.length > 24) slashTrail.shift();
+  }
+  lastSlashPt = {x: ex, y: ey};
+}
+
+function onPointerUp() {
+  isSlashing = false;
+  lastSlashPt = null;
+  if (combo === 1) slashTrail = [];
+}
+
+// Touch
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  onPointerDown(t.clientX, t.clientY);
+}, {passive: false});
+
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  onPointerMove(t.clientX, t.clientY);
+}, {passive: false});
+
+canvas.addEventListener('touchend', e => {
+  e.preventDefault();
+  onPointerUp();
+}, {passive: false});
+
+// Mouse fallback
+canvas.addEventListener('mousedown', e => onPointerDown(e.clientX, e.clientY));
+canvas.addEventListener('mousemove', e => { if (e.buttons) onPointerMove(e.clientX, e.clientY); });
+canvas.addEventListener('mouseup', onPointerUp);
+
+// ── SCREEN MANAGEMENT ──
+function showScreen(id) {
+  ['startScreen','hofScreen','gameScreen','gameOverScreen'].forEach(s => {
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+}
+
+// ── HOF ──
+function getHOF() { try { return JSON.parse(localStorage.getItem('ninjaSlashHOF') || '[]'); } catch(e) { return []; } }
+function saveHOF(h) { localStorage.setItem('ninjaSlashHOF', JSON.stringify(h)); }
+function addHOF(name, sc, lv, mc) {
+  let h = getHOF();
+  h.push({name: (name.toUpperCase() || 'NINJA').substring(0,8), score: sc, level: lv, maxCombo: mc});
+  h.sort((a,b) => b.score - a.score);
+  h = h.slice(0,7);
+  saveHOF(h);
+}
+function renderHOF() {
+  const h = getHOF();
+  const el = document.getElementById('hofList');
+  if (!h.length) {
+    el.innerHTML = '<div style="text-align:center;color:rgba(255,34,0,0.3);padding:30px;letter-spacing:0.2em;font-size:0.8rem;">NESSUN RECORD</div>';
+    return;
+  }
+  el.innerHTML = h.map((e,i) => {
+    const medals = ['🥇','🥈','🥉'];
+    const cls = ['medal-gold','medal-silver','medal-bronze'];
+    const rank = i < 3 ? `<span class="${cls[i]}">${medals[i]}</span>` : `<span style="color:rgba(255,102,0,0.4)">${i+1}</span>`;
+    return `<div class="hof-entry">
+      <div class="hof-rank">${rank}</div>
+      <div class="hof-name">${e.name}</div>
+      <div style="text-align:right;">
+        <div class="hof-score">${e.score}</div>
+        <div class="hof-lv">LVL ${e.level} · MAX ${e.maxCombo ? 'x'+e.maxCombo : 'x1'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── HOF GLOBALE (Supabase) ──
+function renderHOFGlobal() {
+  const el = document.getElementById('hofListGlobal');
+  if (!el || !window.ClassificaGlobale) return;
+  el.innerHTML = '<div style="text-align:center;color:rgba(255,102,0,0.3);padding:20px;">Caricamento...</div>';
+  ClassificaGlobale.top('ningiaslash-2', 7).then(function(rows) {
+    if (!rows.length) { el.innerHTML = '<div style="text-align:center;color:rgba(255,102,0,0.3);padding:30px;letter-spacing:0.2em;font-size:0.8rem;">NESSUN RECORD GLOBALE</div>'; return; }
+    const medals = ['🥇','🥈','🥉'];
+    const cls = ['medal-gold','medal-silver','medal-bronze'];
+    el.innerHTML = rows.map((e,i) => {
+      const rank = i < 3 ? `<span class="${cls[i]}">${medals[i]}</span>` : `<span style="color:rgba(255,102,0,0.4)">${i+1}</span>`;
+      return `<div class="hof-entry">
+        <div class="hof-rank">${rank}</div>
+        <div class="hof-name">${(e.player_name||'NINJA').toString().toUpperCase()}</div>
+        <div style="text-align:right;"><div class="hof-score">${e.score}</div></div>
+      </div>`;
+    }).join('');
+  });
+}
+
+// ── SAVE ──
+function saveName() {
+  if (saved) return;
+  const name = document.getElementById('nameInput').value.trim() || 'NINJA';
+  addHOF(name, score, level, maxCombo);
+  saved = true;
+  document.getElementById('saveBtn').textContent = '✓ SALVATO';
+  if (window.ClassificaGlobale) {
+    ClassificaGlobale.invia('ningiaslash-2', name, score).then(() => renderHOFGlobal());
+  }
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+    if (gameState === 'playing') pauseGame();
+    else if (gameState === 'paused') resumeGame();
+  }
+  if (e.key === 'Enter' && gameState === 'gameover') saveName();
+});
+
+// ── BUTTON WIRING ──
+function wire(id, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); fn(); }, {passive: false});
+  el.addEventListener('click', fn);
+}
+
+wire('startBtn',   startGame);
+wire('hofBtn',     () => { renderHOF(); renderHOFGlobal(); showScreen('hofScreen'); });
+wire('hofBackBtn', () => showScreen('startScreen'));
+wire('hofClearBtn',() => { if(confirm('Reset classifica?')) { localStorage.removeItem('ninjaSlashHOF'); renderHOF(); } });
+wire('pauseBtn',   () => { if(gameState==='playing') pauseGame(); });
+wire('resumeBtn',  resumeGame);
+wire('quitBtn',    () => { gameState='idle'; cancelAnimationFrame(frameId); showScreen('startScreen'); });
+wire('saveBtn',    saveName);
+wire('restartBtn', startGame);
+wire('goHofBtn',   () => { renderHOF(); renderHOFGlobal(); showScreen('hofScreen'); });
+
+// ── NAME INPUT ──
+document.getElementById('nameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') saveName();
+});
+
+// ── RESIZE ──
+window.addEventListener('resize', () => {
+  if (gameState === 'playing' || gameState === 'paused') resizeCanvases();
+});
+
+// ── BOOT ──
+resizeCanvases();
+</script>
+<script>/*homefix*/(function(){
+var done=new WeakSet();
+function hit(e){var r=document.createRange(),res=false;
+ for(var n=e.firstChild;n;n=n.nextSibling){if(n.nodeType!==3||!n.textContent.trim())continue;r.selectNodeContents(n);
+  var rs=r.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width>1&&q.left<50&&q.right>12&&q.top<50&&q.bottom>12)res=true}}
+ return res}
+function tick(){try{
+ var left=false;
+ var all=document.body.getElementsByTagName('*');
+ for(var i=0;i<all.length;i++){var e=all[i];
+  if(e.closest('a[href="/giochi"]')||e.tagName==='SCRIPT'||e.tagName==='STYLE')continue;
+  var cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.2)continue;
+  if(!hit(e))continue;
+  left=true;
+  var a=e,p=null;
+  while(a&&a!==document.body){var r=a.getBoundingClientRect();
+   if(r.top<70&&r.left<=20&&r.width>=innerWidth*.55&&!done.has(a)){p=a;break}
+   a=a.parentElement}
+  if(p){done.add(p);var pl=parseFloat(getComputedStyle(p).paddingLeft)||0;
+   if(pl<50){p.style.boxSizing='border-box';p.style.paddingLeft='50px'}}
+ }
+ if(left){var h=document.querySelector('a[href="/giochi"]');if(h&&!h.__s){h.__s=1;h.style.width='30px';h.style.height='30px';h.style.top='4px';h.style.left='4px';h.style.fontSize='15px';h.style.opacity='.55'}}
+ }catch(x){}}
+setInterval(tick,900);setTimeout(tick,200);
+})();</script>
+</body>
+</html>
