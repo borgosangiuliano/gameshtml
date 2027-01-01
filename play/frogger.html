@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/frogger');}}catch(e){}})();</script>
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+
+<meta charset="UTF-8">
+<link rel="icon" type="image/x-icon" href="../favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/img/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>FROGGER</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  :root {
+    --green: #00ff41;
+    --yellow: #ffe600;
+    --red: #ff2244;
+    --blue: #00cfff;
+    --dark: #0a0a0f;
+    --panel: #111120;
+    --border: #2a2a4a;
+    --orange: #ff8800;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Press Start 2P', monospace, sans-serif;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* Pixel font fallback inline */
+  @font-face {
+    font-family: 'PixelFallback';
+    src: local('Courier New');
+  }
+
+  .ad-slot {
+    width: 100%;
+    height: 90px;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 11px;
+    font-family: sans-serif;
+    letter-spacing: 1px;
+    border-top: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
+    flex-shrink: 0;
+  }
+
+  #game-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    flex: 1;
+    padding: 8px 0;
+  }
+
+  #canvas-container {
+    position: relative;
+    display: inline-block;
+  }
+
+  canvas {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    touch-action: none;
+  }
+
+  /* ── OVERLAY SCREENS ── */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.88);
+    z-index: 10;
+    padding: 16px;
+    text-align: center;
+    overflow-y: auto;
+  }
+  .screen.hidden { display: none; }
+
+  .screen h1 {
+    font-size: clamp(22px, 5vw, 40px);
+    color: var(--green);
+    text-shadow: 0 0 12px var(--green), 0 0 30px var(--green);
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; text-shadow: 0 0 12px var(--green), 0 0 30px var(--green); }
+    50%      { opacity:.75; text-shadow: 0 0 6px var(--green); }
+  }
+
+  .screen .subtitle {
+    font-size: clamp(7px, 1.6vw, 11px);
+    color: var(--yellow);
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+  }
+
+  .frog-big {
+    font-size: clamp(36px, 8vw, 64px);
+    margin: 8px 0;
+    filter: drop-shadow(0 0 10px #00ff41);
+    animation: hop 0.7s ease-in-out infinite alternate;
+  }
+  @keyframes hop {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-8px); }
+  }
+
+  .instructions {
+    font-size: clamp(6px, 1.4vw, 9px);
+    color: #aaa;
+    line-height: 2;
+    margin-bottom: 18px;
+    max-width: 340px;
+  }
+  .instructions span { color: var(--blue); }
+
+  .btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(8px, 1.8vw, 12px);
+    padding: 10px 24px;
+    border: 2px solid var(--green);
+    background: transparent;
+    color: var(--green);
+    cursor: pointer;
+    letter-spacing: 2px;
+    margin: 6px;
+    transition: all .15s;
+    text-transform: uppercase;
+  }
+  .btn:hover, .btn:active {
+    background: var(--green);
+    color: #000;
+    box-shadow: 0 0 16px var(--green);
+  }
+  .btn.secondary {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .btn.secondary:hover, .btn.secondary:active {
+    background: var(--blue);
+    color: #000;
+    box-shadow: 0 0 16px var(--blue);
+  }
+  .btn.danger {
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .btn.danger:hover, .btn.danger:active {
+    background: var(--red);
+    color: #fff;
+    box-shadow: 0 0 16px var(--red);
+  }
+
+  /* HUD */
+  #hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 10px;
+    background: rgba(0,0,0,0.7);
+    font-size: clamp(6px, 1.5vw, 9px);
+    color: #fff;
+    z-index: 5;
+    pointer-events: none;
+  }
+  #hud .hud-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  #hud .hud-label { color: #888; font-size: .8em; }
+  #hud .hud-val { color: var(--yellow); }
+  #hud .hud-val.timer-low { color: var(--red); animation: blink .4s step-end infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  /* LIVES */
+  #lives-display { color: var(--green); letter-spacing: 1px; }
+
+  /* GAME OVER */
+  #go-score { font-size: clamp(14px, 3vw, 22px); color: var(--yellow); margin: 10px 0; }
+  #go-best  { font-size: clamp(7px, 1.5vw, 10px); color: #aaa; margin-bottom: 16px; }
+
+  /* LEADERBOARD */
+  #lb-screen { background: rgba(0,0,0,0.95); }
+  #lb-screen h2 { font-size: clamp(12px, 2.8vw, 20px); color: var(--yellow); margin-bottom: 14px; text-shadow: 0 0 8px var(--yellow); }
+  #lb-list { list-style: none; width: 100%; max-width: 320px; margin-bottom: 16px; }
+  #lb-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 10px;
+    font-size: clamp(7px, 1.5vw, 10px);
+    border-bottom: 1px solid #222;
+    color: #ccc;
+  }
+  #lb-list li.highlight { color: var(--green); background: rgba(0,255,65,0.07); }
+  #lb-list li .rank { color: #666; width: 28px; }
+  #lb-list li .lb-name { flex:1; text-align:left; letter-spacing: 2px; }
+  #lb-list li .lb-pts { color: var(--yellow); }
+
+  /* NAME ENTRY */
+  #name-entry { margin-bottom: 14px; }
+  #name-entry p { font-size: clamp(7px, 1.5vw, 9px); color: var(--green); margin-bottom: 10px; }
+  #name-display {
+    font-size: clamp(20px, 4vw, 28px);
+    color: var(--yellow);
+    letter-spacing: 12px;
+    margin-bottom: 8px;
+    text-shadow: 0 0 10px var(--yellow);
+  }
+  #name-display span.cursor { animation: blink .6s step-end infinite; color: var(--green); }
+
+  /* Touch D-pad */
+  #dpad {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    z-index: 6;
+    user-select: none;
+    touch-action: none;
+  }
+  #dpad .dpad-row { display: flex; justify-content: center; }
+  #dpad button {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    margin: 2px;
+    transition: background .1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #dpad button:active { background: rgba(0,255,65,0.3); }
+
+  @media (max-width: 520px) {
+    #dpad { display: block; }
+  }
+  @media (pointer: coarse) {
+    #dpad { display: block; }
+  }
+
+  /* GLOBAL LEADERBOARD */
+  #lb-global-title { font-size: clamp(8px, 1.7vw, 11px); color: var(--blue); margin: 16px 0 8px; letter-spacing: 2px; }
+  #lb-list-global { list-style: none; width: 100%; max-width: 320px; margin-bottom: 10px; }
+  #lb-list-global li {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 10px;
+    font-size: clamp(7px, 1.5vw, 10px);
+    border-bottom: 1px solid #222;
+    color: #ccc;
+  }
+  #lb-list-global li .rank { color: #666; width: 28px; }
+  #lb-list-global li .lb-name { flex:1; text-align:left; letter-spacing: 2px; }
+  #lb-list-global li .lb-pts { color: var(--blue); }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<div id="ad-banner-top" class="ad-slot">[ AD BANNER TOP — 728×90 ]</div>
+
+<div id="game-wrapper">
+<div id="canvas-container">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-item">
+      <span class="hud-label">SCORE</span>
+      <span class="hud-val" id="hud-score">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">LIVES</span>
+      <span class="hud-val" id="hud-lives">🐸🐸🐸</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">BEST</span>
+      <span class="hud-val" id="hud-best">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">LEVEL</span>
+      <span class="hud-val" id="hud-level">1</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">TIME</span>
+      <span class="hud-val" id="hud-timer">60</span>
+    </div>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="screen" id="start-screen">
+    <div class="frog-big">🐸</div>
+    <h1>FROGGER</h1>
+    <div class="subtitle">ARCADE CLASSICO</div>
+    <div class="instructions">
+      <span>↑ ↓ ← →</span> oppure <span>W A S D</span><br>
+      Porta la rana al sicuro!<br>
+      Evita le auto 🚗 sul traffico<br>
+      Salta sui tronchi 🪵 nel fiume<br>
+      +10 pts ogni passo • +50 arrivo
+    </div>
+    <button class="btn" id="btn-start">▶ GIOCA</button>
+    <button class="btn secondary" id="btn-lb-start">🏆 CLASSIFICA</button>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div class="screen hidden" id="go-screen">
+    <div class="frog-big" style="animation:none; filter:grayscale(1)">💀</div>
+    <h1 style="color:var(--red); text-shadow:0 0 12px var(--red)">GAME OVER</h1>
+    <div id="go-score">SCORE: 0</div>
+    <div id="go-best">BEST: 0</div>
+    <button class="btn" id="btn-replay">↺ RIGIOCA</button>
+    <button class="btn secondary" id="btn-lb-go">🏆 CLASSIFICA</button>
+  </div>
+
+  <!-- LEADERBOARD SCREEN -->
+  <div class="screen hidden" id="lb-screen">
+    <h2>🏆 TOP 10 🏆</h2>
+    <div id="name-entry" class="hidden">
+      <p>NUOVO RECORD! INSERISCI IL TUO NOME (3 LETTERE):</p>
+      <div id="name-display"><span id="nd-l1">_</span><span id="nd-l2">_</span><span id="nd-l3">_</span><span class="cursor">|</span></div>
+    </div>
+    <ul id="lb-list"></ul>
+    <div id="lb-global-title">🌍 CLASSIFICA GLOBALE</div>
+    <ul id="lb-list-global"></ul>
+    <button class="btn secondary" id="btn-lb-close">✕ CHIUDI</button>
+  </div>
+
+  <!-- D-PAD touch -->
+  <div id="dpad">
+    <div class="dpad-row"><button id="dp-up">▲</button></div>
+    <div class="dpad-row">
+      <button id="dp-left">◄</button>
+      <button style="background:transparent;border-color:transparent;"></button>
+      <button id="dp-right">►</button>
+    </div>
+    <div class="dpad-row"><button id="dp-down">▼</button></div>
+  </div>
+
+</div><!-- canvas-container -->
+</div><!-- game-wrapper -->
+
+<div id="ad-banner-bottom" class="ad-slot">[ AD BANNER BOTTOM — 728×90 ]</div>
+
+<script>
+(function(){
+'use strict';
+
+// ─── CANVAS SETUP ────────────────────────────────────────────────────────────
+const canvas = document.getElementById('gameCanvas');
+const ctx    = canvas.getContext('2d');
+
+const BASE_W = 420;
+const HUD_H  = 26;
+const ROWS   = 14;      // total rows (0=top safe, 13=bottom safe)
+const CELL   = 30;      // px per row/col
+const COLS   = Math.floor(BASE_W / CELL); // 14
+const BASE_H = ROWS * CELL + HUD_H;
+
+let scale = 1;
+
+function resizeCanvas() {
+  const maxW = Math.min(window.innerWidth, 520);
+  scale = maxW / BASE_W;
+  const w = BASE_W * scale;
+  const h = BASE_H * scale;
+  canvas.width  = BASE_W;
+  canvas.height = BASE_H;
+  canvas.style.width  = w + 'px';
+  canvas.style.height = h + 'px';
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// ─── CONSTANTS ───────────────────────────────────────────────────────────────
+const LANE_TYPES = [
+  // row 0:  safe zone (top, goal)
+  { type:'safe',   color:'#1a2a1a' },
+  // rows 1-5: water (river)
+  { type:'water',  color:'#0a1a2f' },
+  { type:'water',  color:'#0a1a2f' },
+  { type:'water',  color:'#0a1a2f' },
+  { type:'water',  color:'#0a1a2f' },
+  { type:'water',  color:'#0a1a2f' },
+  // row 6: median (safe)
+  { type:'safe',   color:'#1a2a1a' },
+  // rows 7-12: road (traffic)
+  { type:'road',   color:'#1c1c1c' },
+  { type:'road',   color:'#1c1c1c' },
+  { type:'road',   color:'#1c1c1c' },
+  { type:'road',   color:'#1c1c1c' },
+  { type:'road',   color:'#1c1c1c' },
+  { type:'road',   color:'#1c1c1c' },
+  // row 13: safe (start)
+  { type:'safe',   color:'#1a2a1a' },
+];
+
+// Goal slots top row
+const GOAL_COLS = [1, 3, 5, 7, 9, 11]; // even-spaced goals (6 max)
+const GOAL_W    = CELL - 4;
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = 'start'; // start | playing | dead | gameover | leaderboard
+let score, bestScore, lives, level, timer, timerInterval;
+let goalsReached = new Set();
+let frog, obstacles;
+let lastTime, animFrame;
+let deathAnim = 0;
+let nameChars, nameIdx;
+let pendingScore = 0;
+
+// ─── LOAD BEST SCORE ─────────────────────────────────────────────────────────
+function loadBest() {
+  bestScore = parseInt(localStorage.getItem('frogger_best') || '0');
+  document.getElementById('hud-best').textContent = bestScore;
+}
+function saveBest() {
+  if (score > bestScore) {
+    bestScore = score;
+    localStorage.setItem('frogger_best', bestScore);
+  }
+}
+
+// ─── LEADERBOARD ─────────────────────────────────────────────────────────────
+function getLeaderboard() {
+  try { return JSON.parse(localStorage.getItem('frogger_lb') || '[]'); }
+  catch(e) { return []; }
+}
+function saveLeaderboard(lb) {
+  localStorage.setItem('frogger_lb', JSON.stringify(lb));
+}
+function isNewRecord(s) {
+  const lb = getLeaderboard();
+  if (lb.length < 10) return s > 0;
+  return s > lb[lb.length-1].score;
+}
+function addToLeaderboard(name, s) {
+  const lb = getLeaderboard();
+  lb.push({ name: name.toUpperCase(), score: s });
+  lb.sort((a,b) => b.score - a.score);
+  lb.splice(10);
+  saveLeaderboard(lb);
+}
+function renderLeaderboard(highlight) {
+  const lb = getLeaderboard();
+  const ul = document.getElementById('lb-list');
+  ul.innerHTML = '';
+  for (let i = 0; i < Math.max(lb.length, 5); i++) {
+    const li = document.createElement('li');
+    const entry = lb[i];
+    const medals = ['🥇','🥈','🥉'];
+    const rankTxt = medals[i] || (i+1)+'.';
+    if (entry) {
+      if (highlight !== undefined && i === highlight) li.classList.add('highlight');
+      li.innerHTML = `<span class="rank">${rankTxt}</span><span class="lb-name">${entry.name}</span><span class="lb-pts">${entry.score}</span>`;
+    } else {
+      li.innerHTML = `<span class="rank">${rankTxt}</span><span class="lb-name" style="color:#333">---</span><span class="lb-pts" style="color:#333">0</span>`;
+    }
+    ul.appendChild(li);
+  }
+}
+
+// ─── NAME ENTRY ──────────────────────────────────────────────────────────────
+function startNameEntry(s) {
+  pendingScore = s;
+  nameChars = ['','',''];
+  nameIdx   = 0;
+  document.getElementById('name-entry').classList.remove('hidden');
+  updateNameDisplay();
+  document.addEventListener('keydown', onNameKey);
+}
+function updateNameDisplay() {
+  for (let i=0;i<3;i++) {
+    document.getElementById('nd-l'+(i+1)).textContent = nameChars[i] || '_';
+  }
+}
+function onNameKey(e) {
+  const key = e.key.toUpperCase();
+  if (/^[A-Z0-9]$/.test(key) && nameIdx < 3) {
+    nameChars[nameIdx] = key;
+    nameIdx++;
+    updateNameDisplay();
+    if (nameIdx === 3) confirmName();
+  } else if (e.key === 'Backspace' && nameIdx > 0) {
+    nameIdx--;
+    nameChars[nameIdx] = '';
+    updateNameDisplay();
+  } else if (e.key === 'Enter' && nameIdx === 3) {
+    confirmName();
+  }
+}
+function confirmName() {
+  document.removeEventListener('keydown', onNameKey);
+  const name = nameChars.join('').padEnd(3,'?');
+  addToLeaderboard(name, pendingScore);
+  document.getElementById('name-entry').classList.add('hidden');
+  const lb = getLeaderboard();
+  const hi = lb.findIndex(e => e.name===name && e.score===pendingScore);
+  renderLeaderboard(hi);
+  if (window.ClassificaGlobale) {
+    ClassificaGlobale.invia('frogger', name, pendingScore).then(renderLeaderboardGlobal);
+  }
+}
+
+// ─── LEADERBOARD GLOBALE ─────────────────────────────────────────────────────
+function renderLeaderboardGlobal() {
+  const ul = document.getElementById('lb-list-global');
+  if (!ul || !window.ClassificaGlobale) return;
+  ul.innerHTML = '<li><span class="lb-name" style="color:#555">Caricamento...</span></li>';
+  ClassificaGlobale.top('frogger', 10).then(rows => {
+    ul.innerHTML = '';
+    if (!rows.length) {
+      ul.innerHTML = '<li><span class="lb-name" style="color:#555">Nessun record globale</span></li>';
+      return;
+    }
+    const medals = ['🥇','🥈','🥉'];
+    rows.forEach((r,i) => {
+      const li = document.createElement('li');
+      const rankTxt = medals[i] || (i+1)+'.';
+      li.innerHTML = `<span class="rank">${rankTxt}</span><span class="lb-name">${(r.player_name||'PLAYER').toUpperCase()}</span><span class="lb-pts">${r.score}</span>`;
+      ul.appendChild(li);
+    });
+  });
+}
+
+// ─── OBSTACLE FACTORIES ──────────────────────────────────────────────────────
+// Difficulty curve: very gentle at lvl 1, meaningful ramp from lvl 3+
+// speedMult: 1.0 at lvl1 → ~1.15 at lvl2 → ~1.35 at lvl3 → ~2.2 at lvl8
+// gapMult:   gaps shrink slowly (more traffic density at higher levels)
+function makeObstacles(lvl) {
+  const obs = [];
+  // Soft exponential ramp: slow start, meaningful challenge from lvl 4+
+  const speedMult = 0.42 + 0.58 * Math.pow(lvl / 3.5, 0.85);
+  // Gap shrinks: lvl1=big gaps, lvl5+=tight
+  const gapMult   = Math.max(0.45, 1.35 - (lvl - 1) * 0.13);
+  // Extra vehicle count starts at lvl 4
+  const extraCars = lvl >= 4 ? 1 : 0;
+
+  // ── Water lanes (rows 1-5): logs & turtles ──
+  // Lvl 1: slow, long logs, huge gaps → easy to ride
+  // Lvl 5+: faster, shorter logs, tighter
+  const waterDefs = [
+    { row:1, dir:1,  spd:0.55, type:'log',    len:4, gap:4.5 },
+    { row:2, dir:-1, spd:0.45, type:'log',    len:3, gap:4.0 },
+    { row:3, dir:1,  spd:0.38, type:'turtle', len:3, gap:3.5 },
+    { row:4, dir:-1, spd:0.60, type:'log',    len:5, gap:5.5 },
+    { row:5, dir:1,  spd:0.48, type:'turtle', len:4, gap:4.0 },
+  ];
+  waterDefs.forEach(d => {
+    const speed   = d.spd * speedMult;
+    // Log length shrinks a bit at higher levels (harder to stay on)
+    const len     = lvl >= 5 ? Math.max(2, d.len - 1) : d.len;
+    const gap     = d.gap * gapMult;
+    const spacing = (len + gap) * CELL;
+    const count   = 3 + extraCars;
+    let x = d.dir === 1 ? -len*CELL : BASE_W;
+    for (let i = 0; i < count; i++) {
+      obs.push({
+        row: d.row,
+        x:   x + i * spacing * d.dir * (-1),
+        y:   d.row * CELL + HUD_H,
+        w:   len * CELL, h: CELL,
+        vx:  d.dir * speed,
+        type: d.type, len, on: true
+      });
+    }
+  });
+
+  // ── Road lanes (rows 7-12): cars & trucks ──
+  // Lvl 1: slow, wide gaps, few vehicles
+  // Lvl 5+: fast, dense, dangerous
+  const roadDefs = [
+    { row:7,  dir:-1, spd:0.55, type:'car',   len:1, gap:5.0 },
+    { row:8,  dir:1,  spd:0.45, type:'truck', len:2, gap:5.5 },
+    { row:9,  dir:-1, spd:0.70, type:'car',   len:1, gap:4.5 },
+    { row:10, dir:1,  spd:0.42, type:'car',   len:1, gap:5.0 },
+    { row:11, dir:-1, spd:0.65, type:'truck', len:2, gap:6.0 },
+    { row:12, dir:1,  spd:0.50, type:'car',   len:1, gap:4.0 },
+  ];
+  roadDefs.forEach(d => {
+    const speed   = d.spd * speedMult;
+    const gap     = d.gap * gapMult;
+    const spacing = (d.len + gap) * CELL;
+    const count   = 3 + extraCars;
+    for (let i = 0; i < count; i++) {
+      const startX = d.dir === 1
+        ? -d.len * CELL + i * spacing
+        : BASE_W + i * spacing;
+      obs.push({
+        row: d.row,
+        x:   startX,
+        y:   d.row * CELL + HUD_H,
+        w:   d.len * CELL, h: CELL,
+        vx:  d.dir * speed,
+        type: d.type, len: d.len, on: true
+      });
+    }
+  });
+
+  return obs;
+}
+
+// ─── INIT GAME ───────────────────────────────────────────────────────────────
+function levelTimer() { return Math.max(40, 90 - (level - 1) * 12); }
+
+function initGame() {
+  score       = 0;
+  lives       = 3;
+  level       = 1;
+  timer       = levelTimer();
+  goalsReached = new Set();
+  frog = {
+    col: Math.floor(COLS/2),
+    row: ROWS - 1,
+    x:   Math.floor(COLS/2) * CELL,
+    y:   (ROWS-1) * CELL + HUD_H,
+    alive: true,
+    onLog: null,
+  };
+  obstacles = makeObstacles(level);
+  updateHUD();
+}
+
+function resetFrog() {
+  frog.col  = Math.floor(COLS/2);
+  frog.row  = ROWS - 1;
+  frog.x    = frog.col * CELL;
+  frog.y    = frog.row * CELL + HUD_H;
+  frog.alive = true;
+  frog.onLog = null;
+  timer = levelTimer();
+}
+
+function updateHUD() {
+  document.getElementById('hud-score').textContent = score;
+  document.getElementById('hud-best').textContent  = Math.max(bestScore, score);
+  document.getElementById('hud-level').textContent = level;
+  const tEl = document.getElementById('hud-timer');
+  tEl.textContent = timer;
+  tEl.className = 'hud-val' + (timer <= 10 ? ' timer-low' : '');
+  // lives frogs
+  document.getElementById('hud-lives').textContent = '🐸'.repeat(Math.max(0,lives));
+}
+
+// ─── MOVEMENT ────────────────────────────────────────────────────────────────
+function moveFrog(dr, dc) {
+  if (state !== 'playing' || !frog.alive) return;
+  const nr = frog.row + dr;
+  const nc = frog.col + dc;
+  if (nr < 0 || nr >= ROWS) return;
+  if (nc < 0 || nc >= COLS) return;
+  frog.row = nr;
+  frog.col = nc;
+  frog.x   = nc * CELL;
+  frog.y   = nr * CELL + HUD_H;
+  frog.onLog = null;
+  // score for moving forward
+  if (dr < 0) { score += 10; updateHUD(); }
+  checkGoal();
+}
+
+// ─── GOAL CHECK ──────────────────────────────────────────────────────────────
+function checkGoal() {
+  if (frog.row === 0) {
+    // Must land in a goal slot
+    const col = frog.col;
+    if (GOAL_COLS.includes(col) && !goalsReached.has(col)) {
+      goalsReached.add(col);
+      score += 50 + timer * 2;
+      updateHUD();
+      flashGoal(col);
+      if (goalsReached.size >= GOAL_COLS.length) {
+        nextLevel();
+      } else {
+        resetFrog();
+      }
+    } else if (!GOAL_COLS.includes(col)) {
+      killFrog('wall');
+    } else {
+      // Already filled — treat as wall
+      killFrog('wall');
+    }
+  }
+}
+
+function flashGoal(col) {
+  // visual handled in draw
+}
+
+function nextLevel() {
+  level++;
+  goalsReached = new Set();
+  timer = levelTimer();
+  obstacles = makeObstacles(level);
+  resetFrog();
+}
+
+// ─── KILL / DEATH ─────────────────────────────────────────────────────────────
+function killFrog(reason) {
+  if (!frog.alive) return;
+  frog.alive = false;
+  lives--;
+  deathAnim = 45; // frames
+  updateHUD();
+  saveBest();
+  setTimeout(() => {
+    if (lives <= 0) {
+      triggerGameOver();
+    } else {
+      frog.alive = true;
+      resetFrog();
+    }
+  }, 900);
+}
+
+function triggerGameOver() {
+  state = 'gameover';
+  clearInterval(timerInterval);
+  cancelAnimationFrame(animFrame);
+  document.getElementById('go-score').textContent = 'SCORE: ' + score;
+  document.getElementById('go-best').textContent  = 'BEST:  ' + Math.max(bestScore, score);
+  saveBest();
+  document.getElementById('go-screen').classList.remove('hidden');
+  // Auto-open leaderboard after 600ms
+  setTimeout(() => {
+    document.getElementById('go-screen').classList.add('hidden');
+    openLeaderboardAfterGame();
+  }, 600);
+}
+
+function openLeaderboardAfterGame() {
+  renderLeaderboard();
+  renderLeaderboardGlobal();
+  if (isNewRecord(score)) {
+    startNameEntry(score);
+  } else {
+    addToLeaderboard('---', score); // won't qualify but that's fine
+    renderLeaderboard();
+    // Actually don't add if not in top 10
+  }
+  document.getElementById('lb-screen').classList.remove('hidden');
+  state = 'leaderboard';
+}
+
+// ─── TIMER ───────────────────────────────────────────────────────────────────
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (state !== 'playing') return;
+    timer--;
+    updateHUD();
+    if (timer <= 0) killFrog('timeout');
+  }, 1000);
+}
+
+// ─── UPDATE ──────────────────────────────────────────────────────────────────
+function update(dt) {
+  if (state !== 'playing') return;
+
+  // Move obstacles
+  obstacles.forEach(o => {
+    o.x += o.vx * dt * 60;
+    // Wrap around
+    if (o.vx > 0 && o.x > BASE_W + o.w) o.x = -o.w - 4;
+    if (o.vx < 0 && o.x < -o.w - 4)     o.x = BASE_W + 4;
+  });
+
+  if (!frog.alive) { deathAnim = Math.max(0, deathAnim - 1); return; }
+
+  const laneType = LANE_TYPES[frog.row].type;
+  const fx = frog.x + CELL/2;
+  const fy = frog.y + CELL/2;
+
+  if (laneType === 'water') {
+    // Must be on a log/turtle
+    let onSomething = false;
+    obstacles.forEach(o => {
+      if (o.row === frog.row && o.type !== 'car' && o.type !== 'truck') {
+        if (fx > o.x && fx < o.x + o.w) {
+          onSomething = true;
+          // Ride the log
+          frog.x += o.vx * dt * 60;
+          frog.col = Math.round(frog.x / CELL);
+          // Check off sides
+          if (frog.x < 0 || frog.x > BASE_W - CELL) {
+            killFrog('water');
+          }
+        }
+      }
+    });
+    if (!onSomething) killFrog('water');
+  } else if (laneType === 'road') {
+    // Check car collisions
+    obstacles.forEach(o => {
+      if (o.row === frog.row) {
+        if (fx > o.x + 2 && fx < o.x + o.w - 2 &&
+            fy > o.y + 2  && fy < o.y + CELL - 2) {
+          killFrog('car');
+        }
+      }
+    });
+  }
+}
+
+// ─── DRAW ─────────────────────────────────────────────────────────────────────
+function draw() {
+  ctx.clearRect(0, 0, BASE_W, BASE_H);
+
+  // Draw lanes
+  for (let r = 0; r < ROWS; r++) {
+    const lane = LANE_TYPES[r];
+    ctx.fillStyle = lane.color;
+    ctx.fillRect(0, r*CELL+HUD_H, BASE_W, CELL);
+
+    // Road dashes
+    if (lane.type === 'road') {
+      ctx.fillStyle = 'rgba(255,255,100,0.07)';
+      ctx.fillRect(0, r*CELL+HUD_H + CELL/2 - 1, BASE_W, 2);
+    }
+    // Water shimmer
+    if (lane.type === 'water') {
+      ctx.fillStyle = 'rgba(0,160,220,0.06)';
+      ctx.fillRect(0, r*CELL+HUD_H, BASE_W, CELL);
+      drawWaterWaves(r);
+    }
+  }
+
+  // Goal area details (row 0)
+  drawGoalArea();
+
+  // Draw obstacles
+  obstacles.forEach(o => drawObstacle(o));
+
+  // Draw frog
+  drawFrog();
+
+  // HUD background
+  ctx.fillStyle = 'rgba(0,0,0,0.0)';
+  ctx.fillRect(0, 0, BASE_W, HUD_H);
+
+  // Scanlines effect (subtle)
+  for (let y = HUD_H; y < BASE_H; y += 4) {
+    ctx.fillStyle = 'rgba(0,0,0,0.06)';
+    ctx.fillRect(0, y, BASE_W, 2);
+  }
+}
+
+function drawWaterWaves(row) {
+  const t = Date.now() * 0.001;
+  ctx.strokeStyle = 'rgba(0,200,255,0.12)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < BASE_W; x += 24) {
+    const xx = x + Math.sin(t * 1.5 + row) * 4;
+    ctx.beginPath();
+    ctx.moveTo(xx, row*CELL+HUD_H + CELL*0.4);
+    ctx.bezierCurveTo(xx+6, row*CELL+HUD_H + CELL*0.3,
+                      xx+12, row*CELL+HUD_H + CELL*0.5,
+                      xx+16, row*CELL+HUD_H + CELL*0.4);
+    ctx.stroke();
+  }
+}
+
+function drawGoalArea() {
+  // Lily pad spots
+  GOAL_COLS.forEach(col => {
+    const x = col * CELL;
+    const y = HUD_H;
+    const filled = goalsReached.has(col);
+
+    // Pad outline
+    ctx.fillStyle = filled ? '#00cc33' : '#0d3d0d';
+    ctx.strokeStyle = filled ? '#00ff41' : '#1a5c1a';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x+3, y+3, CELL-6, CELL-6, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    if (filled) {
+      // Frog silhouette inside
+      ctx.font = `${CELL-8}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🐸', x+CELL/2, y+CELL/2);
+    }
+  });
+
+  // Trees/bushes in between
+  for (let c = 0; c < COLS; c++) {
+    if (!GOAL_COLS.includes(c)) {
+      ctx.fillStyle = '#0d2d0d';
+      ctx.fillRect(c*CELL, HUD_H, CELL, CELL);
+      // bush
+      ctx.fillStyle = '#1a4a1a';
+      ctx.beginPath();
+      ctx.arc(c*CELL+CELL/2, HUD_H+CELL/2, CELL/2-4, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawObstacle(o) {
+  const y = o.y;
+  const x = o.x;
+
+  if (o.type === 'log') {
+    // Log body
+    const grad = ctx.createLinearGradient(x, y+4, x, y+CELL-4);
+    grad.addColorStop(0, '#8B5E3C');
+    grad.addColorStop(0.5, '#6B4226');
+    grad.addColorStop(1, '#5a3420');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.roundRect(x+1, y+6, o.w-2, CELL-12, 8);
+    ctx.fill();
+    // Wood grain
+    ctx.strokeStyle = 'rgba(60,30,10,0.4)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < o.len; i++) {
+      ctx.beginPath();
+      ctx.moveTo(x + i*CELL, y+8);
+      ctx.lineTo(x + i*CELL, y+CELL-8);
+      ctx.stroke();
+    }
+    // End caps
+    ctx.fillStyle = '#a0703a';
+    ctx.beginPath();
+    ctx.ellipse(x+8, y+CELL/2, 5, CELL/2-6, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x+o.w-8, y+CELL/2, 5, CELL/2-6, 0, 0, Math.PI*2);
+    ctx.fill();
+
+  } else if (o.type === 'turtle') {
+    for (let i = 0; i < o.len; i++) {
+      const tx = x + i * CELL + CELL/2;
+      const ty = y + CELL/2;
+      // Shell
+      ctx.fillStyle = '#228833';
+      ctx.beginPath();
+      ctx.ellipse(tx, ty, CELL/2-4, CELL/2-5, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = '#114422';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      // Shell pattern
+      ctx.fillStyle = '#33aa44';
+      ctx.beginPath();
+      ctx.ellipse(tx, ty-2, CELL/2-8, CELL/2-9, 0, 0, Math.PI*2);
+      ctx.fill();
+      // Head
+      ctx.fillStyle = '#44bb33';
+      ctx.beginPath();
+      ctx.arc(tx + (o.vx > 0 ? 10 : -10), ty, 4, 0, Math.PI*2);
+      ctx.fill();
+      // Eyes
+      ctx.fillStyle = '#fff';
+      const ex = tx + (o.vx > 0 ? 12 : -12);
+      ctx.beginPath(); ctx.arc(ex, ty-2, 2, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.beginPath(); ctx.arc(ex, ty-2, 1, 0, Math.PI*2); ctx.fill();
+    }
+
+  } else if (o.type === 'car') {
+    const colors = ['#ff2244','#ff8800','#ffee00','#cc44ff','#00cfff'];
+    const ci = Math.abs(Math.floor(o.x / 200) % colors.length);
+    // Body
+    ctx.fillStyle = colors[ci];
+    ctx.beginPath();
+    ctx.roundRect(x+2, y+8, o.w-4, CELL-12, 5);
+    ctx.fill();
+    // Roof
+    ctx.fillStyle = darken(colors[ci], 0.3);
+    ctx.beginPath();
+    ctx.roundRect(x+6, y+4, o.w-12, CELL/2-2, 4);
+    ctx.fill();
+    // Windows
+    ctx.fillStyle = 'rgba(180,230,255,0.7)';
+    ctx.beginPath();
+    ctx.roundRect(x+8, y+5, o.w-16, CELL/2-5, 3);
+    ctx.fill();
+    // Wheels
+    ctx.fillStyle = '#222';
+    [[3,CELL-7],[o.w-9,CELL-7]].forEach(([wx,wy]) => {
+      ctx.beginPath();
+      ctx.arc(x+wx+3, y+wy, 4, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#555';
+      ctx.beginPath();
+      ctx.arc(x+wx+3, y+wy, 2, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#222';
+    });
+    // Headlights
+    ctx.fillStyle = 'rgba(255,255,180,0.9)';
+    const hl = o.vx > 0 ? x+o.w-6 : x+2;
+    ctx.beginPath(); ctx.ellipse(hl, y+CELL/2, 3, 4, 0, 0, Math.PI*2); ctx.fill();
+
+  } else if (o.type === 'truck') {
+    // Cab
+    const tcabW = CELL;
+    const tcabX = o.vx > 0 ? x+o.w-tcabW : x;
+    ctx.fillStyle = '#884400';
+    ctx.beginPath();
+    ctx.roundRect(tcabX+2, y+4, tcabW-4, CELL-8, 4);
+    ctx.fill();
+    ctx.fillStyle = '#552200';
+    ctx.beginPath();
+    ctx.roundRect(tcabX+2, y+4, tcabW-4, CELL/2, 4);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(180,220,255,0.6)';
+    ctx.beginPath();
+    ctx.roundRect(tcabX+5, y+6, tcabW-10, CELL/2-4, 3);
+    ctx.fill();
+    // Trailer
+    const trW  = o.w - tcabW;
+    const trX  = o.vx > 0 ? x : x+tcabW;
+    ctx.fillStyle = '#aaaaaa';
+    ctx.beginPath();
+    ctx.roundRect(trX+2, y+7, trW-4, CELL-14, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(trX+2+trW*0.33, y+7);
+    ctx.lineTo(trX+2+trW*0.33, y+CELL-7);
+    ctx.moveTo(trX+2+trW*0.66, y+7);
+    ctx.lineTo(trX+2+trW*0.66, y+CELL-7);
+    ctx.stroke();
+    // Wheels
+    ctx.fillStyle = '#222';
+    [[tcabX+4, CELL-6],[tcabX+tcabW-10, CELL-6],
+     [trX+6, CELL-6],[trX+trW-12, CELL-6]].forEach(([wx,wy]) => {
+      ctx.beginPath();
+      ctx.arc(x === tcabX ? wx : wx, y+wy, 4, 0, Math.PI*2);
+      ctx.fill();
+    });
+  }
+}
+
+function darken(hex, amt) {
+  let r = parseInt(hex.slice(1,3),16);
+  let g = parseInt(hex.slice(3,5),16);
+  let b = parseInt(hex.slice(5,7),16);
+  r = Math.max(0, Math.floor(r*(1-amt)));
+  g = Math.max(0, Math.floor(g*(1-amt)));
+  b = Math.max(0, Math.floor(b*(1-amt)));
+  return `rgb(${r},${g},${b})`;
+}
+
+function drawFrog() {
+  const fx = frog.x;
+  const fy = frog.y;
+
+  if (!frog.alive && deathAnim > 0) {
+    // Death explosion
+    const t = 1 - deathAnim/45;
+    ctx.save();
+    ctx.translate(fx+CELL/2, fy+CELL/2);
+    ctx.scale(1 + t, 1 + t);
+    ctx.globalAlpha = 1 - t;
+    ctx.font = `${CELL}px serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('💥', 0, 0);
+    ctx.restore();
+    return;
+  }
+
+  if (!frog.alive) return;
+
+  // Frog body
+  ctx.save();
+  ctx.translate(fx+CELL/2, fy+CELL/2);
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(2, 4, CELL/2-4, 4, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Body
+  ctx.fillStyle = '#22cc44';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, CELL/2-3, CELL/2-4, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#33ee55';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, CELL/2-6, CELL/2-7, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Eyes
+  [-6,6].forEach(ex => {
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ex, -6, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.arc(ex, -6, 2, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(ex-0.5, -6.5, 0.8, 0, Math.PI*2); ctx.fill();
+  });
+
+  // Legs
+  ctx.strokeStyle = '#11aa33';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  [[-8,4],[-8,-2],[8,4],[8,-2]].forEach(([lx,ly]) => {
+    ctx.beginPath(); ctx.moveTo(lx/2, ly); ctx.lineTo(lx, ly+3); ctx.stroke();
+  });
+
+  ctx.restore();
+}
+
+// ─── GAME LOOP ────────────────────────────────────────────────────────────────
+function gameLoop(ts) {
+  if (!lastTime) lastTime = ts;
+  const dt = Math.min((ts - lastTime) / 1000, 0.05);
+  lastTime = ts;
+
+  update(dt);
+  draw();
+
+  animFrame = requestAnimationFrame(gameLoop);
+}
+
+// ─── START / STOP ─────────────────────────────────────────────────────────────
+function startGame() {
+  hideAllScreens();
+  loadBest();
+  initGame();
+  state = 'playing';
+  lastTime = null;
+  startTimer();
+  animFrame = requestAnimationFrame(gameLoop);
+}
+
+function hideAllScreens() {
+  ['start-screen','go-screen','lb-screen'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+}
+
+// ─── INPUT ────────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  // Ignore during name entry
+  if (state === 'leaderboard' && !document.getElementById('name-entry').classList.contains('hidden')) return;
+  if (state !== 'playing') return;
+  const map = {
+    'ArrowUp':'up','ArrowDown':'down','ArrowLeft':'left','ArrowRight':'right',
+    'w':'up','s':'down','a':'left','d':'right',
+    'W':'up','S':'down','A':'left','D':'right',
+  };
+  const dir = map[e.key];
+  if (!dir) return;
+  e.preventDefault();
+  if (dir==='up')    moveFrog(-1, 0);
+  if (dir==='down')  moveFrog( 1, 0);
+  if (dir==='left')  moveFrog( 0,-1);
+  if (dir==='right') moveFrog( 0, 1);
+});
+
+// D-Pad
+function bindDpad(id, dr, dc) {
+  const btn = document.getElementById(id);
+  btn.addEventListener('touchstart', e => { e.preventDefault(); moveFrog(dr,dc); }, {passive:false});
+  btn.addEventListener('mousedown',  e => { moveFrog(dr,dc); });
+}
+bindDpad('dp-up',   -1, 0);
+bindDpad('dp-down',  1, 0);
+bindDpad('dp-left',  0,-1);
+bindDpad('dp-right', 0, 1);
+
+// Swipe support
+let touchX, touchY;
+canvas.addEventListener('touchstart', e => {
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+  e.preventDefault();
+}, {passive:false});
+canvas.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+  if (Math.abs(dx) > Math.abs(dy)) {
+    moveFrog(0, dx>0?1:-1);
+  } else {
+    moveFrog(dy>0?1:-1, 0);
+  }
+  e.preventDefault();
+}, {passive:false});
+
+// ─── UI BUTTONS ───────────────────────────────────────────────────────────────
+document.getElementById('btn-start').addEventListener('click', startGame);
+document.getElementById('btn-replay').addEventListener('click', () => {
+  document.getElementById('go-screen').classList.add('hidden');
+  startGame();
+});
+document.getElementById('btn-lb-start').addEventListener('click', () => {
+  renderLeaderboard();
+  renderLeaderboardGlobal();
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('lb-screen').classList.remove('hidden');
+  state = 'leaderboard';
+});
+document.getElementById('btn-lb-go').addEventListener('click', () => {
+  document.getElementById('go-screen').classList.add('hidden');
+  renderLeaderboard();
+  renderLeaderboardGlobal();
+  document.getElementById('lb-screen').classList.remove('hidden');
+  state = 'leaderboard';
+});
+document.getElementById('btn-lb-close').addEventListener('click', () => {
+  document.getElementById('lb-screen').classList.add('hidden');
+  document.getElementById('name-entry').classList.add('hidden');
+  document.removeEventListener('keydown', onNameKey);
+  if (state === 'leaderboard') {
+    // Go back appropriately
+    cancelAnimationFrame(animFrame);
+    document.getElementById('start-screen').classList.remove('hidden');
+    state = 'start';
+  }
+});
+
+// Keyboard for name entry (letter keys shown in display)
+// Virtual keyboard for name entry on touch
+document.getElementById('name-display').addEventListener('click', () => {
+  if (state === 'leaderboard' && !document.getElementById('name-entry').classList.contains('hidden')) {
+    const letter = prompt('Inserisci una lettera (A-Z):','');
+    if (letter && /^[A-Za-z0-9]$/.test(letter) && nameIdx < 3) {
+      nameChars[nameIdx] = letter.toUpperCase();
+      nameIdx++;
+      updateNameDisplay();
+      if (nameIdx === 3) confirmName();
+    }
+  }
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+loadBest();
+// Draw static frame on start screen
+(function drawStatic() {
+  ctx.clearRect(0,0,BASE_W,BASE_H);
+  for (let r=0;r<ROWS;r++) {
+    const lane = LANE_TYPES[r];
+    ctx.fillStyle = lane.color;
+    ctx.fillRect(0, r*CELL+HUD_H, BASE_W, CELL);
+    if (lane.type === 'water') {
+      ctx.fillStyle = 'rgba(0,160,220,0.06)';
+      ctx.fillRect(0, r*CELL+HUD_H, BASE_W, CELL);
+    }
+  }
+  drawGoalArea();
+  for (let y=HUD_H;y<BASE_H;y+=4) {
+    ctx.fillStyle='rgba(0,0,0,0.06)';
+    ctx.fillRect(0,y,BASE_W,2);
+  }
+  // Static frog on start
+  ctx.font=`${CELL}px serif`;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText('🐸', BASE_W/2, (ROWS-1)*CELL+HUD_H+CELL/2);
+})();
+
+})();
+</script>
+<script>/*homefix*/(function(){
+var done=new WeakSet();
+function hit(e){var r=document.createRange(),res=false;
+ for(var n=e.firstChild;n;n=n.nextSibling){if(n.nodeType!==3||!n.textContent.trim())continue;r.selectNodeContents(n);
+  var rs=r.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width>1&&q.left<50&&q.right>12&&q.top<50&&q.bottom>12)res=true}}
+ return res}
+function tick(){try{
+ var left=false;
+ var all=document.body.getElementsByTagName('*');
+ for(var i=0;i<all.length;i++){var e=all[i];
+  if(e.closest('a[href="/giochi"]')||e.tagName==='SCRIPT'||e.tagName==='STYLE')continue;
+  var cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.2)continue;
+  if(!hit(e))continue;
+  left=true;
+  var a=e,p=null;
+  while(a&&a!==document.body){var r=a.getBoundingClientRect();
+   if(r.top<70&&r.left<=20&&r.width>=innerWidth*.55&&!done.has(a)){p=a;break}
+   a=a.parentElement}
+  if(p){done.add(p);var pl=parseFloat(getComputedStyle(p).paddingLeft)||0;
+   if(pl<50){p.style.boxSizing='border-box';p.style.paddingLeft='50px'}}
+ }
+ if(left){var h=document.querySelector('a[href="/giochi"]');if(h&&!h.__s){h.__s=1;h.style.width='30px';h.style.height='30px';h.style.top='4px';h.style.left='4px';h.style.fontSize='15px';h.style.opacity='.55'}}
+ }catch(x){}}
+setInterval(tick,900);setTimeout(tick,200);
+})();</script>
+</body>
+</html>

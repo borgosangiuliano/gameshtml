@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex, follow">
+<script>(function(){try{if(window.top===window.self&&location.search.indexOf('solo=1')<0){location.replace('/giochi/flappybird');}}catch(e){}})();</script>
+<style>.ad-slot,[id^="ad-banner"]{display:none!important}</style>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Flappy Bird – GamesHTML.it</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: #1a1a2e;
+    display: flex; flex-direction: column;
+    align-items: center;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .ad-slot {
+    width: 100%; max-width: 480px;
+    height: 90px;
+    background: #f0f0f0;
+    display: flex; align-items: center; justify-content: center;
+    color: #999; font-size: 13px; font-style: italic;
+    flex-shrink: 0;
+  }
+  #ad-banner-top  { border-radius: 6px 6px 0 0; }
+  #ad-banner-bottom { border-radius: 0 0 6px 6px; }
+  #game-wrapper {
+    position: relative;
+    flex: 1;
+    width: 100%; max-width: 480px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  #gameCanvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+  .overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(15,15,40,0.88);
+    backdrop-filter: blur(2px);
+    padding: 20px; z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+
+  /* START */
+  .game-title {
+    font-size: clamp(2.2rem,8vw,3.2rem); font-weight: 900;
+    color: #FFD700;
+    text-shadow: 0 0 20px #ff9900, 3px 3px 0 #c47a00;
+    letter-spacing: 2px; text-align: center; line-height: 1.1; margin-bottom: 6px;
+  }
+  .subtitle { font-size: clamp(0.72rem,2.4vw,0.88rem); color: #aabbff; margin-bottom: 10px; letter-spacing: 3px; text-transform: uppercase; }
+  .bird-emoji { font-size: clamp(2.8rem,10vw,4.5rem); margin-bottom: 10px; animation: bobble 1s ease-in-out infinite alternate; }
+  @keyframes bobble { from { transform: translateY(-6px) rotate(-5deg); } to { transform: translateY(6px) rotate(5deg); } }
+
+  .level-strip { display: flex; gap: 5px; margin: 8px 0 14px; flex-wrap: wrap; justify-content: center; }
+  .lv-chip {
+    padding: 3px 9px; border-radius: 20px;
+    font-size: clamp(0.58rem,1.7vw,0.7rem); font-weight: 800;
+    letter-spacing: 1px; text-transform: uppercase;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.06);
+  }
+
+  .btn {
+    padding: 13px 32px; border: none; border-radius: 50px;
+    font-size: clamp(0.95rem,3.5vw,1.12rem); font-weight: 800;
+    cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+    transition: transform 0.1s; margin: 5px;
+    touch-action: manipulation;
+  }
+  .btn:active { transform: scale(0.94); }
+  .btn-play { background: linear-gradient(135deg,#FFD700,#ff9900); color: #1a1a2e; box-shadow: 0 4px 20px rgba(255,153,0,0.5); }
+  .btn-rank { background: transparent; color: #aabbff; border: 2px solid #aabbff; font-size: clamp(0.75rem,2.3vw,0.9rem); padding: 9px 22px; }
+  .best-badge { background: rgba(255,215,0,0.12); border: 1px solid rgba(255,215,0,0.3); border-radius: 20px; padding: 5px 16px; color: #FFD700; font-size: clamp(0.72rem,2.1vw,0.83rem); font-weight: 700; margin-bottom: 8px; }
+  .instructions { color: #7788cc; font-size: clamp(0.68rem,1.9vw,0.78rem); text-align: center; margin-top: 10px; line-height: 1.7; }
+
+  /* GAME OVER */
+  .go-title { font-size: clamp(1.9rem,7.5vw,2.9rem); font-weight: 900; color: #ff4466; text-shadow: 0 0 20px #ff4466, 3px 3px 0 #991133; text-align: center; margin-bottom: 4px; }
+  .score-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; padding: 14px 28px; margin: 12px 0; text-align: center; min-width: 210px; }
+  .score-label { color: #7788cc; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+  .score-value { color: #fff; font-size: clamp(1.9rem,7.5vw,2.7rem); font-weight: 900; }
+  .score-best  { color: #FFD700; font-size: 0.84rem; font-weight: 700; margin-top: 4px; }
+  .new-record  { font-size: clamp(0.8rem,2.8vw,0.95rem); font-weight: 800; color: #FFD700; text-transform: uppercase; letter-spacing: 2px; animation: pulse 0.6s ease-in-out infinite alternate; }
+  @keyframes pulse { from { opacity:.6; transform:scale(.97); } to { opacity:1; transform:scale(1.03); } }
+  #finalLevel  { color: #aabbff; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-top: 6px; }
+
+  /* LEADERBOARD */
+  .lb-title { font-size: clamp(1.15rem,4.5vw,1.65rem); font-weight: 900; color: #FFD700; text-shadow: 0 0 10px #ff9900; text-align: center; margin-bottom: 12px; letter-spacing: 2px; text-transform: uppercase; }
+  .lb-table { width: 100%; max-width: 300px; border-collapse: collapse; }
+  .lb-table tr { border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .lb-table tr:last-child { border-bottom: none; }
+  .lb-table td { padding: 8px 6px; font-size: clamp(0.76rem,2.3vw,0.9rem); color: #ccd6ff; }
+  .lb-table .rank-col { font-weight: 900; color: #FFD700; width: 32px; }
+  .lb-table .name-col { font-weight: 700; font-family: monospace; font-size: clamp(0.85rem,2.8vw,1.02rem); letter-spacing: 3px; }
+  .lb-table .lv-col   { font-size: 0.88rem; text-align: center; width: 28px; }
+  .lb-table .pts-col  { text-align: right; font-weight: 800; color: #fff; }
+  .lb-table tr.highlight td { color: #FFD700 !important; }
+  .lb-empty { color: #556; font-size: 0.82rem; text-align: center; margin: 16px 0; }
+
+  /* NAME ENTRY */
+  #nameEntry { display: flex; flex-direction: column; align-items: center; background: rgba(15,15,50,0.96); border: 2px solid #FFD700; border-radius: 20px; padding: 20px 24px; max-width: 295px; width: 90%; }
+  #nameEntry h3 { color: #FFD700; font-size: 0.98rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+  #nameEntry p  { color: #aabbff; font-size: 0.76rem; margin-bottom: 13px; text-align: center; }
+  .letter-boxes { display: flex; gap: 9px; margin-bottom: 14px; }
+  .letter-box { width: 48px; height: 56px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,215,0,0.4); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 900; color: #fff; font-family: monospace; cursor: pointer; transition: border-color 0.15s; }
+  .letter-box.active { border-color: #FFD700; background: rgba(255,215,0,0.1); }
+  .alpha-grid { display: grid; grid-template-columns: repeat(9,1fr); gap: 4px; margin-bottom: 12px; width: 100%; }
+  .alpha-btn { padding: 6px 0; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; color: #ccd6ff; font-size: clamp(0.66rem,1.9vw,0.82rem); font-weight: 700; cursor: pointer; text-align: center; touch-action: manipulation; transition: background 0.1s; }
+  .alpha-btn:active, .alpha-btn:hover { background: rgba(255,215,0,0.2); color: #FFD700; }
+  .alpha-btn.del { background: rgba(255,60,60,0.15); color: #ff6688; border-color: rgba(255,60,60,0.3); }
+  .btn-confirm-name { background: linear-gradient(135deg,#FFD700,#ff9900); color: #1a1a2e; border: none; padding: 10px 26px; border-radius: 50px; font-size: 0.9rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; touch-action: manipulation; }
+  .btn-confirm-name:disabled { opacity: .4; cursor: default; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="../assets/js/classifica-globale.js"></script>
+</head>
+<body>
+<a href="/giochi" target="_top" title="Torna ai giochi" aria-label="Torna ai giochi" style="position:fixed;top:12px;left:12px;z-index:999999;width:40px;height:40px;border-radius:50%;background:rgba(15,15,20,0.6);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);transition:transform .15s ease,background .15s ease;" onmouseover="this.style.background='rgba(15,15,20,0.85)';this.style.transform='scale(1.08)'" onmouseout="this.style.background='rgba(15,15,20,0.6)';this.style.transform='scale(1)'">🏠</a>
+
+
+<div id="ad-banner-top" class="ad-slot">Spazio Pubblicitario – 728×90</div>
+
+<div id="game-wrapper">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- START -->
+  <div id="startScreen" class="overlay">
+    <div class="bird-emoji">🐦</div>
+    <div class="game-title">FLAPPY<br>BIRD</div>
+    <div class="subtitle">GamesHTML.it</div>
+    <div class="best-badge" id="startBest">🏆 Best: 0</div>
+    <div class="level-strip" id="levelStrip"></div>
+    <button class="btn btn-play"  id="startBtn">▶ GIOCA</button>
+    <button class="btn btn-rank"  id="startRankBtn">🏅 Classifica</button>
+    <div class="instructions">Tocca / Clicca / Spazio per volare<br>Passa tra i tubi senza toccarli!</div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="gameOverScreen" class="overlay hidden">
+    <div class="go-title">GAME OVER</div>
+    <div class="score-box">
+      <div class="score-label">Punteggio</div>
+      <div class="score-value" id="finalScore">0</div>
+      <div class="score-best"  id="finalBest">🏆 Best: 0</div>
+      <div id="finalLevel"></div>
+      <div class="new-record hidden" id="newRecordBadge">⭐ NUOVO RECORD! ⭐</div>
+    </div>
+    <button class="btn btn-play" id="replayBtn">↺ RIGIOCA</button>
+    <button class="btn btn-rank" id="goRankBtn">🏅 Classifica</button>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div id="leaderboardScreen" class="overlay hidden">
+    <div class="lb-title">🏅 Classifica Top 10</div>
+    <table class="lb-table" id="lbTable"></table>
+    <div class="lb-empty hidden" id="lbEmpty">Nessun punteggio ancora.<br>Sii il primo campione!</div>
+    <div style="margin:14px 0 6px;text-align:center;font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:#aabbff;">🌍 Classifica Globale</div>
+    <table class="lb-table" id="lbTableGlobal"></table>
+    <div class="lb-empty hidden" id="lbEmptyGlobal">Nessun punteggio globale ancora.</div>
+    <button class="btn btn-play" style="margin-top:14px;padding:10px 24px;font-size:0.9rem;" id="lbCloseBtn">✕ Chiudi</button>
+  </div>
+
+  <!-- NAME ENTRY -->
+  <div class="overlay hidden" id="nameEntryOverlay" style="z-index:20;background:rgba(10,10,30,0.96);">
+    <div id="nameEntry">
+      <h3>🏆 Nuovo Record!</h3>
+      <p>Inserisci le tue 3 lettere</p>
+      <div class="letter-boxes">
+        <div class="letter-box active" id="lb0">_</div>
+        <div class="letter-box" id="lb1">_</div>
+        <div class="letter-box" id="lb2">_</div>
+      </div>
+      <div class="alpha-grid" id="alphaGrid"></div>
+      <button class="btn-confirm-name" id="confirmNameBtn" disabled>SALVA</button>
+    </div>
+  </div>
+</div>
+
+<div id="ad-banner-bottom" class="ad-slot">Spazio Pubblicitario – 728×90</div>
+
+<script>
+(function(){
+'use strict';
+
+// ─── LEVELS ──────────────────────────────────────────────────────────────────
+// Each level unlocks at `scoreAt` points.
+// Physics, pipe geometry and colors all change per level.
+const LEVELS = [
+  {
+    id:1, name:'FACILE', emoji:'🌤', scoreAt:0,
+    pipeGap:190, pipeVel:-2.3, pipeFreq:110, gravity:0.33, jump:-6.7,
+    sky:['#1a1a4e','#2d6fa8','#4ac8ea'],
+    pipeTop:'#3dda50', pipeMid:'#2ecc40', pipeDark:'#239930',
+    groundTop:'#5dbb63', groundDirt:'#a07840',
+    desc:'Gap ampio, velocita bassa'
+  },
+  {
+    id:2, name:'NORMALE', emoji:'🌥', scoreAt:10,
+    pipeGap:162, pipeVel:-2.95, pipeFreq:93, gravity:0.385, jump:-7.25,
+    sky:['#163060','#1e5590','#2d8ac0'],
+    pipeTop:'#2ecc71', pipeMid:'#27ae60', pipeDark:'#1e8449',
+    groundTop:'#52a85a', groundDirt:'#926e36',
+    desc:'Velocita media, gap ridotto'
+  },
+  {
+    id:3, name:'DIFFICILE', emoji:'🌩', scoreAt:25,
+    pipeGap:136, pipeVel:-3.65, pipeFreq:80, gravity:0.43, jump:-7.75,
+    sky:['#0d1b3e','#152d60','#1d5590'],
+    pipeTop:'#f39c12', pipeMid:'#e67e22', pipeDark:'#ca6f1e',
+    groundTop:'#7a9a50', groundDirt:'#806030',
+    desc:'Tubi arancioni, gap stretto'
+  },
+  {
+    id:4, name:'ESPERTO', emoji:'⚡', scoreAt:45,
+    pipeGap:114, pipeVel:-4.45, pipeFreq:70, gravity:0.47, jump:-8.05,
+    sky:['#0a0a2a','#160a40','#220a60'],
+    pipeTop:'#ff6b6b', pipeMid:'#e74c3c', pipeDark:'#c0392b',
+    groundTop:'#6a8a44', groundDirt:'#604a28',
+    desc:'Tubi rossi, molto veloce'
+  },
+  {
+    id:5, name:'INFERNO', emoji:'🔥', scoreAt:70,
+    pipeGap:96, pipeVel:-5.25, pipeFreq:60, gravity:0.52, jump:-8.45,
+    sky:['#1a0505','#380808','#5a0a0a'],
+    pipeTop:'#9b59b6', pipeMid:'#8e44ad', pipeDark:'#6c3483',
+    groundTop:'#4a5a30', groundDirt:'#503a20',
+    desc:'Livello massimo — sopravvivi!'
+  },
+];
+
+function getLevelForScore(s){
+  let lv = LEVELS[0];
+  for(const l of LEVELS){ if(s >= l.scoreAt) lv = l; else break; }
+  return lv;
+}
+
+// ─── CONSTANTS ───────────────────────────────────────────────────────────────
+const PIPE_W   = 60;
+const BIRD_R   = 18;
+const GROUND_H = 56;
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let canvas, ctx, W, H;
+let state        = 'start';
+let bird         = {};
+let pipes        = [];
+let score        = 0;
+let bestScore    = 0;
+let frame        = 0;
+let raf          = null;
+let birdAnim     = 0;
+let bgOffset     = 0;
+let newRecordIdx = -1;
+let currentLevel = LEVELS[0];
+let prevLevelId  = 1;
+let levelUpTimer = 0;
+let flashTimer   = 0;
+
+// ─── STORAGE ─────────────────────────────────────────────────────────────────
+const LS_SCORES = 'fb_scores_v2';
+const LS_BEST   = 'fb_best_v2';
+function loadScores(){ try{ return JSON.parse(localStorage.getItem(LS_SCORES)||'[]'); }catch(e){ return []; } }
+function saveScores(a){ localStorage.setItem(LS_SCORES, JSON.stringify(a)); }
+function loadBest(){ return parseInt(localStorage.getItem(LS_BEST)||'0',10); }
+function saveBest(v){ localStorage.setItem(LS_BEST, String(v)); }
+
+// ─── CANVAS ──────────────────────────────────────────────────────────────────
+function initCanvas(){
+  canvas = document.getElementById('gameCanvas');
+  ctx    = canvas.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+}
+function resize(){
+  const wrap = document.getElementById('game-wrapper');
+  W = wrap.clientWidth;
+  H = wrap.clientHeight;
+  canvas.width  = W;
+  canvas.height = H;
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function initGame(){
+  bird         = { x: W*0.22, y: H*0.45, vy: 0, angle: 0 };
+  pipes        = [];
+  score        = 0;
+  frame        = 0;
+  birdAnim     = 0;
+  bgOffset     = 0;
+  currentLevel = LEVELS[0];
+  prevLevelId  = 1;
+  levelUpTimer = 0;
+  flashTimer   = 0;
+}
+
+// ─── JUMP ────────────────────────────────────────────────────────────────────
+function jump(){
+  if(state === 'start'){
+    state = 'playing';
+    hideAllOverlays();
+    bird.vy = currentLevel.jump;
+  } else if(state === 'playing'){
+    bird.vy = currentLevel.jump;
+  }
+}
+
+// ─── PIPES ───────────────────────────────────────────────────────────────────
+function spawnPipe(){
+  const gap    = currentLevel.pipeGap;
+  const minTop = H * 0.13;
+  const maxTop = H - GROUND_H - gap - H*0.13;
+  const topH   = minTop + Math.random()*(maxTop - minTop);
+  pipes.push({ x: W + PIPE_W, topH, gap, passed: false });
+}
+
+// ─── COLLISION ───────────────────────────────────────────────────────────────
+function collides(){
+  const bx = bird.x, by = bird.y, r = BIRD_R - 4;
+  if(by + r >= H - GROUND_H || by - r <= 0) return true;
+  for(const p of pipes){
+    if(bx + r > p.x && bx - r < p.x + PIPE_W){
+      if(by - r < p.topH || by + r > p.topH + p.gap) return true;
+    }
+  }
+  return false;
+}
+
+// ─── UPDATE ──────────────────────────────────────────────────────────────────
+function update(){
+  if(state !== 'playing') return;
+  frame++;
+
+  // level-up check
+  const newLv = getLevelForScore(score);
+  if(newLv.id !== prevLevelId){
+    prevLevelId  = newLv.id;
+    currentLevel = newLv;
+    levelUpTimer = 130;
+    flashTimer   = 14;
+  }
+  if(levelUpTimer > 0) levelUpTimer--;
+  if(flashTimer   > 0) flashTimer--;
+
+  // slight within-level speed creep so it never feels static
+  const vel = currentLevel.pipeVel * (1 + score * 0.002);
+  bgOffset += vel * 0.2;
+
+  // bird physics
+  bird.vy += currentLevel.gravity;
+  bird.y  += bird.vy;
+  bird.angle = Math.min(Math.PI/4, Math.max(-Math.PI/4, bird.vy * 0.08));
+  birdAnim  += 0.3;
+
+  // pipes
+  if(frame % currentLevel.pipeFreq === 0) spawnPipe();
+  for(const p of pipes){
+    p.x += vel;
+    if(!p.passed && p.x + PIPE_W < bird.x){ p.passed = true; score++; }
+  }
+  pipes = pipes.filter(p => p.x > -PIPE_W - 10);
+
+  if(collides()) triggerGameOver();
+}
+
+// ─── DRAW ────────────────────────────────────────────────────────────────────
+function skyGrad(){
+  const sk = currentLevel.sky;
+  const g  = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,   sk[0]);
+  g.addColorStop(0.65,sk[1]);
+  g.addColorStop(1,   sk[2]);
+  return g;
+}
+
+function drawBg(){
+  ctx.fillStyle = skyGrad();
+  ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  const stars = [[30,40],[80,80],[140,30],[200,65],[260,20],[330,55],[390,35],[440,75],[460,15],
+                 [70,120],[180,100],[280,130],[370,90],[W-40,60],[W-90,110]];
+  for(const [sx,sy] of stars){
+    ctx.beginPath(); ctx.arc(sx, sy+Math.sin(frame*0.02+sx)*1.5, 1.5, 0, Math.PI*2); ctx.fill();
+  }
+  drawCloud(((bgOffset*0.4)+W)%(W+120)-60,  H*0.1, 0.9);
+  drawCloud(((bgOffset*0.25)+W*0.55)%(W+100)-50, H*0.2, 0.65);
+  drawCloud(((bgOffset*0.35)+W*0.2)%(W+110)-55,  H*0.3, 0.75);
+}
+
+function drawCloud(x,y,s){
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.beginPath();
+  ctx.arc(0,0,30,0,Math.PI*2); ctx.arc(32,5,22,0,Math.PI*2);
+  ctx.arc(-28,6,18,0,Math.PI*2); ctx.arc(14,-14,16,0,Math.PI*2);
+  ctx.fill(); ctx.restore();
+}
+
+function drawGround(){
+  const gy = H - GROUND_H;
+  const lv = currentLevel;
+  ctx.fillStyle = lv.groundTop;  ctx.fillRect(0,gy,W,GROUND_H);
+  ctx.fillStyle = lv.groundDirt; ctx.fillRect(0,gy+14,W,GROUND_H-14);
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(0,gy,W,3);
+  ctx.strokeStyle = 'rgba(0,0,0,0.07)'; ctx.lineWidth=2;
+  for(let i=0;i<6;i++){
+    const lx = ((bgOffset*2.5)+i*(W/5))%W;
+    ctx.beginPath(); ctx.moveTo(lx,gy+16); ctx.lineTo(lx+26,gy+16); ctx.stroke();
+  }
+}
+
+function drawPipe(p){
+  const lv   = currentLevel;
+  const cw   = PIPE_W, ch = p.topH;
+  const boty = p.topH + p.gap;
+  const bothH= H - GROUND_H - boty;
+  const capW = cw+10, capH=18, capX=p.x-5, CR=6;
+
+  function grad(){
+    const g = ctx.createLinearGradient(p.x,0,p.x+cw,0);
+    g.addColorStop(0,lv.pipeMid); g.addColorStop(0.4,lv.pipeTop); g.addColorStop(1,lv.pipeDark);
+    return g;
+  }
+  // top
+  ctx.fillStyle = grad(); ctx.fillRect(p.x,0,cw,ch);
+  ctx.fillStyle = 'rgba(255,255,255,0.13)'; ctx.fillRect(p.x+5,0,9,ch-capH);
+  ctx.fillStyle = lv.pipeDark; rRect(capX,ch-capH,capW,capH,[0,0,CR,CR]);
+  ctx.strokeStyle='rgba(0,0,0,0.16)'; ctx.lineWidth=1.5; ctx.strokeRect(p.x,0,cw,ch);
+  // bottom
+  ctx.fillStyle = grad(); ctx.fillRect(p.x,boty,cw,bothH);
+  ctx.fillStyle = 'rgba(255,255,255,0.13)'; ctx.fillRect(p.x+5,boty+capH,9,bothH-capH);
+  ctx.fillStyle = lv.pipeDark; rRect(capX,boty,capW,capH,[CR,CR,0,0]);
+  ctx.strokeStyle='rgba(0,0,0,0.16)'; ctx.lineWidth=1.5; ctx.strokeRect(p.x,boty,cw,bothH);
+}
+
+function rRect(x,y,w,h,radii){
+  const [tl,tr,br,bl]=radii;
+  ctx.beginPath();
+  ctx.moveTo(x+tl,y); ctx.lineTo(x+w-tr,y); ctx.arcTo(x+w,y,x+w,y+tr,tr);
+  ctx.lineTo(x+w,y+h-br); ctx.arcTo(x+w,y+h,x+w-br,y+h,br);
+  ctx.lineTo(x+bl,y+h); ctx.arcTo(x,y+h,x,y+h-bl,bl);
+  ctx.lineTo(x,y+tl); ctx.arcTo(x,y,x+tl,y,tl);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawBird(){
+  ctx.save();
+  ctx.translate(bird.x,bird.y); ctx.rotate(bird.angle);
+  const wo = Math.sin(birdAnim)*5;
+  ctx.fillStyle='#FFD700'; ctx.beginPath(); ctx.ellipse(0,0,BIRD_R,BIRD_R-3,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-4,-6,8,5,-.3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#f5a623'; ctx.beginPath(); ctx.ellipse(-4,4+wo,10,6,0.3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(8,-5,6,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#1a1a2e'; ctx.beginPath(); ctx.arc(9.5,-5,3,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(10.5,-6,1.2,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ff8800'; ctx.beginPath(); ctx.moveTo(16,-3); ctx.lineTo(24,0); ctx.lineTo(16,3); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+// ─── HUD ─────────────────────────────────────────────────────────────────────
+function drawHUD(){
+  const lv = currentLevel;
+
+  // score
+  const fs = Math.min(W*0.1,46);
+  ctx.textAlign='center';
+  ctx.font=`bold ${fs}px 'Segoe UI',Arial`;
+  ctx.fillStyle='rgba(0,0,0,0.3)'; ctx.fillText(String(score),W/2+2,58);
+  ctx.fillStyle='#fff';            ctx.fillText(String(score),W/2,56);
+
+  // progress bar (to next level) — under score number
+  const next = LEVELS.find(l=>l.scoreAt>score);
+  if(next){
+    const prev = getLevelForScore(score);
+    const pct  = Math.min(1,(score-prev.scoreAt)/(next.scoreAt-prev.scoreAt));
+    const bw   = Math.min(W*0.34,115), bh=5, bx=W/2-bw/2, by2=63;
+    ctx.fillStyle='rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.roundRect(bx,by2,bw,bh,3); ctx.fill();
+    ctx.fillStyle='#FFD700';
+    ctx.beginPath(); ctx.roundRect(bx,by2,bw*pct,bh,3); ctx.fill();
+  }
+
+  // level badge — top-right
+  const badgeTxt = `${lv.emoji} LV${lv.id} ${lv.name}`;
+  const bfs = Math.min(W*0.037,14);
+  ctx.font=`bold ${bfs}px 'Segoe UI',Arial`;
+  ctx.textAlign='right';
+  const bw2 = ctx.measureText(badgeTxt).width+18, bh2=22, bxr=W-8, byr=10;
+  ctx.fillStyle='rgba(0,0,0,0.5)';
+  ctx.beginPath(); ctx.roundRect(bxr-bw2,byr,bw2,bh2,11); ctx.fill();
+  ctx.fillStyle='#FFD700';
+  ctx.fillText(badgeTxt,bxr-9,byr+15);
+
+  // next level hint (tiny, below badge)
+  if(next){
+    ctx.font=`${Math.min(W*0.027,10)}px 'Segoe UI',Arial`;
+    ctx.fillStyle='rgba(255,255,255,0.4)';
+    ctx.fillText(`${next.emoji} LV${next.id} tra ${next.scoreAt-score} pt`,bxr-8,byr+bh2+11);
+  }
+  ctx.textAlign='left';
+
+  // white flash on level-up
+  if(flashTimer>0){
+    ctx.globalAlpha=(flashTimer/14)*0.38;
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha=1;
+  }
+
+  // level-up banner
+  if(levelUpTimer>0){
+    const prog  = levelUpTimer/130;
+    const alpha = prog<0.15?prog/0.15:prog>0.75?(1-prog)/0.25:1;
+    const scale = 1+Math.sin(prog*Math.PI)*0.07;
+    ctx.save();
+    ctx.globalAlpha=Math.min(1,alpha);
+    ctx.translate(W/2,H*0.36); ctx.scale(scale,scale);
+    const txt = `${lv.emoji}  LIVELLO ${lv.id}: ${lv.name}  ${lv.emoji}`;
+    const fz  = Math.min(W*0.06,25);
+    ctx.font=`900 ${fz}px 'Segoe UI',Arial`;
+    ctx.textAlign='center';
+    const tw = Math.max(ctx.measureText(txt).width,150);
+    ctx.fillStyle='rgba(0,0,0,0.72)';
+    ctx.beginPath(); ctx.roundRect(-tw/2-18,-fz-4,tw+36,fz+34,18); ctx.fill();
+    ctx.strokeStyle='#FFD700'; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='#FFD700'; ctx.fillText(txt,0,0);
+    ctx.font=`${Math.min(W*0.03,11)}px 'Segoe UI',Arial`;
+    ctx.fillStyle='rgba(255,255,255,0.6)';
+    ctx.fillText(lv.desc,0,fz+9);
+    ctx.restore();
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawBg();
+  for(const p of pipes) drawPipe(p);
+  drawGround();
+  if(state==='playing'||state==='over') drawBird();
+  if(state==='playing') drawHUD();
+  if(state==='start'){
+    birdAnim+=0.15;
+    bird.y=H*0.45+Math.sin(birdAnim)*8;
+    drawBird();
+  }
+}
+
+function loop(){ update(); draw(); raf=requestAnimationFrame(loop); }
+function startLoop(){ if(raf) cancelAnimationFrame(raf); loop(); }
+
+// ─── GAME OVER ───────────────────────────────────────────────────────────────
+function triggerGameOver(){
+  state='over';
+  bestScore=loadBest();
+  const isNew=score>bestScore;
+  if(isNew){ bestScore=score; saveBest(bestScore); }
+  document.getElementById('finalScore').textContent=score;
+  document.getElementById('finalBest').textContent='🏆 Best: '+bestScore;
+  document.getElementById('newRecordBadge').classList.toggle('hidden',!isNew);
+  document.getElementById('finalLevel').textContent=`${currentLevel.emoji} Livello raggiunto: ${currentLevel.name}`;
+  document.getElementById('gameOverScreen').classList.remove('hidden');
+  if(isNew) setTimeout(showNameEntry,600);
+  else      setTimeout(()=>showLeaderboard(),600);
+}
+
+// ─── OVERLAYS ────────────────────────────────────────────────────────────────
+function hideAllOverlays(){
+  ['startScreen','gameOverScreen','leaderboardScreen','nameEntryOverlay']
+    .forEach(id=>document.getElementById(id).classList.add('hidden'));
+}
+function showLeaderboard(){
+  hideAllOverlays();
+  document.getElementById('leaderboardScreen').classList.remove('hidden');
+  renderLeaderboard(newRecordIdx);
+  renderLeaderboardGlobal();
+}
+
+// ─── LEADERBOARD GLOBALE ─────────────────────────────────────────────────────
+function renderLeaderboardGlobal(){
+  const table=document.getElementById('lbTableGlobal');
+  const empty=document.getElementById('lbEmptyGlobal');
+  if(!table||!window.ClassificaGlobale) return;
+  table.innerHTML='';
+  empty.classList.add('hidden');
+  ClassificaGlobale.top('flappybird', 10).then(function(rows){
+    if(!rows.length){ empty.classList.remove('hidden'); return; }
+    const medals=['🥇','🥈','🥉'];
+    table.innerHTML = rows.map((r,i)=>`<tr>
+      <td class="rank-col">${medals[i]||'#'+(i+1)}</td>
+      <td class="name-col">${(r.player_name||'PLAYER').toUpperCase()}</td>
+      <td class="lv-col"></td>
+      <td class="pts-col">${r.score}</td>
+    </tr>`).join('');
+  });
+}
+function showStart(){
+  hideAllOverlays();
+  bestScore=loadBest();
+  document.getElementById('startBest').textContent='🏆 Best: '+bestScore;
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+
+// ─── LEVEL STRIP ─────────────────────────────────────────────────────────────
+function buildLevelStrip(){
+  const strip=document.getElementById('levelStrip');
+  strip.innerHTML='';
+  LEVELS.forEach(lv=>{
+    const c=document.createElement('div');
+    c.className='lv-chip';
+    c.textContent=`${lv.emoji} LV${lv.id} ${lv.name}`;
+    c.title=`${lv.desc} — sblocca a ${lv.scoreAt} pt`;
+    strip.appendChild(c);
+  });
+}
+
+// ─── LEADERBOARD ─────────────────────────────────────────────────────────────
+function renderLeaderboard(highlight){
+  const scores=loadScores();
+  const table=document.getElementById('lbTable');
+  const empty=document.getElementById('lbEmpty');
+  table.innerHTML='';
+  if(!scores.length){ empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  const medals=['🥇','🥈','🥉'];
+  scores.slice(0,10).forEach((s,i)=>{
+    const tr=document.createElement('tr');
+    tr.className=(i===highlight)?'highlight':'';
+    tr.innerHTML=`<td class="rank-col">${medals[i]||'#'+(i+1)}</td>
+                  <td class="name-col">${s.name}</td>
+                  <td class="lv-col">${s.lvEmoji||''}</td>
+                  <td class="pts-col">${s.score}</td>`;
+    table.appendChild(tr);
+  });
+}
+
+// ─── NAME ENTRY ──────────────────────────────────────────────────────────────
+let nameLetters=['','',''], activeLetter=0;
+function showNameEntry(){
+  hideAllOverlays();
+  nameLetters=['','','']; activeLetter=0;
+  nameConfirmed=false;
+  document.getElementById('confirmNameBtn').textContent='SALVA';
+  updateLetterBoxes();
+  document.getElementById('nameEntryOverlay').classList.remove('hidden');
+  document.getElementById('confirmNameBtn').disabled=true;
+}
+function updateLetterBoxes(){
+  for(let i=0;i<3;i++){
+    const el=document.getElementById('lb'+i);
+    el.textContent=nameLetters[i]||'_';
+    el.classList.toggle('active',i===activeLetter);
+  }
+  document.getElementById('confirmNameBtn').disabled=nameLetters.filter(Boolean).length<3;
+}
+function buildAlphaGrid(){
+  const grid=document.getElementById('alphaGrid');
+  grid.innerHTML='';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l=>{
+    const b=document.createElement('button');
+    b.className='alpha-btn'; b.textContent=l;
+    b.addEventListener('pointerdown',e=>{ e.preventDefault(); typeLetter(l); });
+    grid.appendChild(b);
+  });
+  const del=document.createElement('button');
+  del.className='alpha-btn del'; del.textContent='⌫';
+  del.addEventListener('pointerdown',e=>{ e.preventDefault(); deleteLetter(); });
+  grid.appendChild(del);
+}
+function typeLetter(l){
+  if(activeLetter<3){ nameLetters[activeLetter]=l; if(activeLetter<2) activeLetter++; updateLetterBoxes(); }
+}
+function deleteLetter(){
+  if(nameLetters[activeLetter]===''&&activeLetter>0) activeLetter--;
+  nameLetters[activeLetter]=''; updateLetterBoxes();
+}
+let nameConfirmed=false;
+function confirmName(){
+  if(nameConfirmed) return;
+  nameConfirmed=true;
+  document.getElementById('confirmNameBtn').textContent='✓ SALVATO';
+  document.getElementById('confirmNameBtn').disabled=true;
+  const name=nameLetters.join('').toUpperCase().padEnd(3,'_');
+  const scores=loadScores();
+  scores.push({ name, score, lvEmoji:currentLevel.emoji, lvName:currentLevel.name });
+  scores.sort((a,b)=>b.score-a.score);
+  scores.splice(10);
+  saveScores(scores);
+  newRecordIdx=scores.findIndex(s=>s.name===name&&s.score===score);
+  if(window.ClassificaGlobale) ClassificaGlobale.invia('flappybird', name, score).then(renderLeaderboardGlobal);
+  showLeaderboard();
+}
+
+// ─── INPUT ───────────────────────────────────────────────────────────────────
+function handleInput(){
+  if(state==='over') return;
+  jump();
+}
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'||e.code==='ArrowUp'){ e.preventDefault(); handleInput(); }
+  if(!document.getElementById('nameEntryOverlay').classList.contains('hidden')){
+    const k=e.key.toUpperCase();
+    if(/^[A-Z]$/.test(k)) typeLetter(k);
+    if(e.code==='Backspace') deleteLetter();
+    if(e.code==='Enter'&&nameLetters.filter(Boolean).length===3) confirmName();
+  }
+});
+
+// ─── BOOT ────────────────────────────────────────────────────────────────────
+initCanvas();
+buildAlphaGrid();
+buildLevelStrip();
+
+canvas.addEventListener('pointerdown',e=>{ e.preventDefault(); handleInput(); });
+canvas.addEventListener('touchstart', e=>{ e.preventDefault(); handleInput(); },{passive:false});
+
+document.getElementById('startBtn').addEventListener('click',    ()=>jump());
+document.getElementById('startRankBtn').addEventListener('click',()=>{ newRecordIdx=-1; showLeaderboard(); });
+document.getElementById('replayBtn').addEventListener('click',   ()=>{ initGame(); state='start'; showStart(); });
+document.getElementById('goRankBtn').addEventListener('click',   ()=>showLeaderboard());
+document.getElementById('lbCloseBtn').addEventListener('click',  ()=>{
+  hideAllOverlays();
+  if(state==='over') document.getElementById('gameOverScreen').classList.remove('hidden');
+  else showStart();
+});
+document.getElementById('confirmNameBtn').addEventListener('click',confirmName);
+for(let i=0;i<3;i++){
+  document.getElementById('lb'+i).addEventListener('pointerdown',e=>{ e.preventDefault(); activeLetter=i; updateLetterBoxes(); });
+}
+
+bestScore=loadBest();
+initGame();
+state='start';
+showStart();
+startLoop();
+
+})();
+</script>
+</body>
+</html>
